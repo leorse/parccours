@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fredoka, Geist, Geist_Mono, Nunito } from "next/font/google";
 import { SessionProvider } from "@/components/SessionProvider";
 import "./globals.css";
 
@@ -11,6 +11,19 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",
 	subsets: ["latin"],
+});
+
+// Polices des écrans de leçon : Fredoka (titres, boutons, nombres), Nunito (texte courant).
+const fredoka = Fredoka({
+	variable: "--font-fredoka",
+	subsets: ["latin"],
+	weight: ["500", "600"],
+});
+
+const nunito = Nunito({
+	variable: "--font-nunito",
+	subsets: ["latin"],
+	weight: ["600", "700", "800"],
 });
 
 // Fonction (et non `metadata` statique) pour être évaluée à chaque requête :
@@ -32,11 +45,11 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en">
+		<html lang="fr">
 			<head>
 				<link rel="icon" href="/favicon.svg" type="image/svg+xml"></link>
 			</head>
-			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+			<body className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable} ${nunito.variable} antialiased`}>
 				<SessionProvider>{children}</SessionProvider>
 			</body>
 		</html>

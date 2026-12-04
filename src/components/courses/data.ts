@@ -32,6 +32,9 @@ const COURSES: Record<string, string[]> = {
   ],
   "math/3ème/5": ["Notion de fonction", "Image et antécédent", "Fonctions linéaires et affines"],
   "math/3ème/6": ["Cosinus, sinus et tangente", "Calculer une longueur", "Calculer un angle"],
+  "math/3ème/7": ["Développer et réduire", "Factoriser avec les identités remarquables", "Résoudre une équation produit"],
+  "math/6ème/3": ["Droites parallèles et perpendiculaires", "Tracer des cercles", "Mesurer et construire des angles"],
+  "histoire-geo/3ème/2": ["Une guerre mondiale (1939-1945)", "La France dans la guerre", "Génocides et crimes de masse"],
 };
 
 // En attendant le vrai contenu des autres chapitres.

@@ -6,11 +6,10 @@ import { mulberry32, round } from "../space/sky";
 import { landPalette } from "../space/color";
 import { BAND, sideBands, useViewportSpan } from "../space/viewport";
 import { opposite, travelVars, type TravelDir } from "../space/travel";
-import { getPark } from "./data";
+import { getPark, hash } from "./data";
+import { Birch, Bush, ConeTree, Lamp, PARK_OUTLINE, RoundTree, Tuft, type LampState } from "../space/decor";
 
-const OUTLINE = "#22301b";
-const POST = "#2b2b3a";
-const TRUNK = "#8a5a3a";
+const OUTLINE = PARK_OUTLINE;
 
 type Land = ReturnType<typeof landPalette>;
 
@@ -22,6 +21,8 @@ const RIVER_GAP_BELOW = 150;
 const RIVER_GAP_ABOVE = 85;
 const BOTTOM_PAD = 120;
 const TOP_PAD = 150;
+const EXAM_GAP = 150; // entre la dernière leçon et le grand réverbère du chapitre
+const EXAM_SCALE = 1.45;
 const MIN_HEIGHT = 800;
 
 const AMPLITUDE = 60; // sinuosité du sentier
@@ -33,73 +34,6 @@ const TRAVEL_OUT_MS = 600; // aligné sur l'animation travelOut du CSS
 /* ------------------------------------------------------------------ */
 /* Décor                                                               */
 /* ------------------------------------------------------------------ */
-
-function RoundTree({ x, y, s, crown, light }: { x: number; y: number; s: number; crown: string; light: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} stroke={OUTLINE} strokeLinecap="round" strokeLinejoin="round">
-      <ellipse cx="0" cy="2" rx="24" ry="6" fill={OUTLINE} opacity="0.18" stroke="none" />
-      <path d="M-4 0 L-3 -26 L3 -26 L4 0 Z" fill={TRUNK} strokeWidth="2" />
-      <path
-        d="M-26 -34 C-34 -50 -20 -66 -6 -62 C0 -76 22 -72 24 -58 C36 -52 34 -32 22 -28 C14 -18 -14 -18 -26 -34 Z"
-        fill={crown}
-        strokeWidth="2.5"
-      />
-      <path d="M-14 -48 C-10 -54 -2 -54 0 -48 M8 -56 C12 -60 18 -58 18 -52 M-4 -36 C0 -40 8 -40 10 -34" fill="none" stroke={light} strokeWidth="2.5" />
-    </g>
-  );
-}
-
-function Birch({ x, y, s, crown }: { x: number; y: number; s: number; crown: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} stroke={OUTLINE} strokeLinecap="round" strokeLinejoin="round">
-      <ellipse cx="0" cy="2" rx="22" ry="6" fill={OUTLINE} opacity="0.18" stroke="none" />
-      <path
-        d="M-24 -40 C-30 -56 -16 -72 -2 -66 C6 -80 26 -72 24 -56 C34 -46 28 -30 16 -30 C6 -22 -16 -26 -24 -40 Z"
-        fill={crown}
-        strokeWidth="2.5"
-      />
-      <path d="M-3 0 L-2 -50 L2 -50 L3 0 Z" fill="#f4f1e8" strokeWidth="2" />
-      <path d="M-2 -12 l3 0 M-1 -24 l3 0 M-2 -36 l2 0" stroke={OUTLINE} strokeWidth="1.6" />
-    </g>
-  );
-}
-
-function ConeTree({ x, y, s, fill }: { x: number; y: number; s: number; fill: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} stroke={OUTLINE} strokeLinecap="round">
-      <ellipse cx="0" cy="2" rx="16" ry="5" fill={OUTLINE} opacity="0.18" stroke="none" />
-      <path d="M0 -76 C14 -76 20 -38 18 -20 C16 -8 -16 -8 -18 -20 C-20 -38 -14 -76 0 -76 Z" fill={fill} strokeWidth="2.5" />
-      <path d="M0 2 L0 -50 M0 -28 L-9 -38 M0 -36 L8 -45" fill="none" strokeWidth="2.2" />
-    </g>
-  );
-}
-
-function Bush({ x, y, s, fill, light }: { x: number; y: number; s: number; fill: string; light: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path
-        d="M-26 0 C-32 -12 -20 -22 -10 -16 C-6 -28 12 -28 13 -16 C22 -22 32 -12 26 0 Z"
-        fill={fill}
-        stroke={OUTLINE}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path d="M-12 -8 c3 -3 6 -3 8 0 M6 -12 c3 -3 6 -3 8 0" fill="none" stroke={light} strokeWidth="2" strokeLinecap="round" />
-    </g>
-  );
-}
-
-function Tuft({ x, y }: { x: number; y: number }) {
-  return (
-    <path
-      d={`M${x - 5} ${y} l-2 -8 M${x - 1} ${y} l0 -10 M${x + 3} ${y} l3 -8`}
-      stroke={OUTLINE}
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      opacity="0.55"
-    />
-  );
-}
 
 // Un élément de décor tiré au hasard, dans les teintes du continent.
 function decorItem(key: string, x: number, y: number, rand: () => number, land: Land): ReactNode {
@@ -115,63 +49,6 @@ function decorItem(key: string, x: number, y: number, rand: () => number, land: 
 }
 
 type Sprite = { x: number; y: number; node: ReactNode };
-
-/* ------------------------------------------------------------------ */
-/* Réverbère                                                           */
-/* ------------------------------------------------------------------ */
-
-type LampState = "on" | "off" | "next";
-
-function Lantern({ x, y, s = 1, state }: { x: number; y: number; s?: number; state: LampState }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-9 0 L0 -7 L9 0 Z" fill={POST} />
-      {/* Verre éteint, puis verre allumé par-dessus (clignotant pour la prochaine leçon) */}
-      <path d="M-6 0 L6 0 L7.5 13 L-7.5 13 Z" fill="#565a70" stroke={POST} strokeWidth="2" />
-      {state !== "off" && (
-        <path d="M-6 0 L6 0 L7.5 13 L-7.5 13 Z" fill="#fff1a8" stroke={POST} strokeWidth="2" className={state === "next" ? styles.flicker : undefined} />
-      )}
-      <path d="M-8 13 L8 13 L6 16 L-6 16 Z" fill={POST} />
-    </g>
-  );
-}
-
-function Lamp({ x, y, double, state }: { x: number; y: number; double: boolean; state: LampState }) {
-  const lanterns = double
-    ? [
-        { x: -16, y: -60, s: 0.85 },
-        { x: 16, y: -60, s: 0.85 },
-      ]
-    : [{ x: 0, y: -74, s: 1 }];
-
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <ellipse cx="0" cy="1" rx="10" ry="3.5" fill={OUTLINE} opacity="0.25" />
-      <path d="M-6 0 L6 0 L3.5 -7 L-3.5 -7 Z" fill={POST} />
-      <line x1="0" y1="-7" x2="0" y2={double ? -70 : -60} stroke={POST} strokeWidth="3.5" strokeLinecap="round" />
-      {double && (
-        <>
-          <path d="M0 -62 C-4 -70 -14 -70 -16 -62 M0 -62 C4 -70 14 -70 16 -62" fill="none" stroke={POST} strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="0" cy="-73" r="3" fill={POST} />
-        </>
-      )}
-      {state !== "off" &&
-        lanterns.map((l, i) => (
-          <circle
-            key={i}
-            cx={l.x}
-            cy={l.y + 7}
-            r="20"
-            fill="url(#park-glow)"
-            className={state === "next" ? styles.flicker : undefined}
-          />
-        ))}
-      {lanterns.map((l, i) => (
-        <Lantern key={i} x={l.x} y={l.y} s={l.s} state={state} />
-      ))}
-    </g>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Rivière et pont                                                     */
@@ -246,11 +123,15 @@ type Props = {
   /** Retour aux panneaux, avec la direction du traveling de départ. */
   onBack: (dir: TravelDir) => void;
   onHome: () => void;
-  /** Choix de la prochaine leçon (l'écran de leçon viendra plus tard). */
+  /** Leçons déjà terminées (progression de l'élève). */
+  seen: number;
+  /** Ouverture d'une leçon : la prochaine, ou une leçon déjà allumée (révision). */
   onSelectLesson?: (index: number) => void;
+  /** Grand réverbère du chapitre (examens), en haut du sentier, s'il y a des examens. */
+  exam?: { glass: string | null; onOpen: () => void };
 };
 
-export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelectLesson }: Props) {
+export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, onSelectLesson, exam }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<SVGSVGElement>(null);
   const span = useViewportSpan("column");
@@ -280,9 +161,12 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
   });
 
   // Sentier, réverbères, rivières et décor du cadre central (ne dépend pas de l'écran).
+  const hasExam = !!exam;
   const scene = useMemo(() => {
-    const { parts, seen } = getPark(parkKey);
-    const rand = mulberry32(parkKey.length * 9973 + parts.length * 31 + parts[0]);
+    const done = Math.min(seen, getPark(parkKey, seen).parts.reduce((a, b) => a + b, 0));
+    const { parts } = getPark(parkKey, seen);
+    // Graine tirée de la clé entière : deux cours différents n'ont jamais le même décor.
+    const rand = mulberry32(hash(parkKey) ^ 0x5bd1e995);
     const phase = rand() * Math.PI * 2;
 
     // Distances depuis le bas : leçons et rivières.
@@ -299,7 +183,9 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
         d += RIVER_GAP_BELOW + RIVER_GAP_ABOVE;
       }
     });
-    const height = Math.max(MIN_HEIGHT, d + TOP_PAD);
+    const examD = hasExam ? d + EXAM_GAP : null;
+    // Le grand réverbère (≈ 120 de haut) doit rester sous les icônes de l’en-tête.
+    const height = Math.max(MIN_HEIGHT, d + TOP_PAD + (hasExam ? EXAM_GAP + 70 : 0));
     const toY = (dist: number) => height - dist;
 
     // Milieu du sentier, en fonction de la distance depuis le bas.
@@ -314,7 +200,7 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
     const lamps = lessonD.map((dist, i) => {
       const side = i % 2 === 0 ? -1 : 1;
       const cx = pathX(dist);
-      const state: LampState = i < seen ? "on" : i === seen ? "next" : "off";
+      const state: LampState = i < done ? "on" : i === done ? "next" : "off";
       return {
         i,
         state,
@@ -332,6 +218,7 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
       angle: round((Math.atan(slope(dist)) * 180) / Math.PI),
     }));
     const riverYs = rivers.map((r) => r.y);
+    const grand = examD === null ? null : { x: round(pathX(examD)), y: round(toY(examD)) };
 
     // Arbres et buissons, à l'écart du sentier, des réverbères et des rivières.
     const decor: Sprite[] = [];
@@ -343,12 +230,13 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
       if (Math.abs(x - pathX(dist)) < 82) continue;
       if (riverYs.some((ry) => Math.abs(y - ry) < 70)) continue;
       if (lamps.some((l) => Math.abs(l.x - x) < 34 && Math.abs(l.y - y) < 40)) continue;
+      if (grand && Math.abs(grand.x - x) < 70 && y < grand.y + 30 && y > grand.y - 140) continue;
       if (decor.some((o) => Math.abs(o.y - y) < 26 && Math.abs(o.x - x) < 44)) continue;
       decor.push({ x, y, node: decorItem(`c${t}`, x, y, rand, land) });
     }
 
-    return { height, path, lamps, rivers, riverYs, decor, seen };
-  }, [parkKey, land]);
+    return { height, path, lamps, rivers, riverYs, decor, seen: done, grand };
+  }, [parkKey, land, seen, hasExam]);
 
   // Décor des côtés (écrans larges) : une bande de 100 de large à la fois, déterministe.
   const sideDecor = useMemo(() => {
@@ -387,12 +275,12 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
       x: l.x,
       y: l.y,
       node:
-        l.state === "next" ? (
+        l.state !== "off" ? (
           <g
             key={`lamp-${l.i}`}
             role="button"
             tabIndex={0}
-            aria-label={`Leçon ${l.i + 1}`}
+            aria-label={l.state === "next" ? `Leçon ${l.i + 1} : commencer` : `Leçon ${l.i + 1} : revoir`}
             className={styles.next}
             onClick={() => onSelectLesson?.(l.i)}
             onKeyDown={(e) => {
@@ -403,12 +291,50 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
             }}
           >
             <rect x={l.x - 30} y={l.y - 95} width="60" height="105" fill="transparent" />
-            <Lamp x={l.x} y={l.y} double={l.double} state={l.state} />
+            <Lamp x={l.x} y={l.y} double={l.double} state={l.state} glowFill="url(#park-glow)" flickerClassName={styles.flicker} />
           </g>
         ) : (
-          <Lamp key={`lamp-${l.i}`} x={l.x} y={l.y} double={l.double} state={l.state} />
+          <Lamp key={`lamp-${l.i}`} x={l.x} y={l.y} double={l.double} state={l.state} glowFill="url(#park-glow)" flickerClassName={styles.flicker} />
         ),
     })),
+    ...(scene.grand && exam
+      ? [
+          {
+            x: scene.grand.x,
+            y: scene.grand.y,
+            node: (
+              <g
+                key="grand"
+                role="button"
+                tabIndex={0}
+                aria-label="Grand réverbère du chapitre : examens"
+                className={styles.next}
+                onClick={exam.onOpen}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    exam.onOpen();
+                  }
+                }}
+              >
+                <rect x={scene.grand.x - 40} y={scene.grand.y - 130} width="80" height="140" fill="transparent" />
+                {exam.glass && <ellipse cx={scene.grand.x} cy={scene.grand.y - 4} rx="70" ry="30" fill="url(#park-exam-halo)" />}
+                <g transform={`translate(${scene.grand.x} ${scene.grand.y}) scale(${EXAM_SCALE}) translate(${-scene.grand.x} ${-scene.grand.y})`}>
+                  <Lamp
+                    x={scene.grand.x}
+                    y={scene.grand.y}
+                    double
+                    state={exam.glass ? "on" : scene.seen >= scene.lamps.length ? "next" : "off"}
+                    glass={exam.glass ?? undefined}
+                    glowFill="url(#park-exam-glow)"
+                    flickerClassName={styles.flicker}
+                  />
+                </g>
+              </g>
+            ),
+          },
+        ]
+      : []),
   ].sort((a, b) => a.y - b.y);
 
   const travel = leaving ?? arriveDir;
@@ -430,6 +356,14 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, onSelec
               <stop offset="0" stopColor="#fffbe0" stopOpacity="1" />
               <stop offset="0.55" stopColor="#fff7c2" stopOpacity="0.75" />
               <stop offset="1" stopColor="#fff7c2" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="park-exam-glow">
+              <stop offset="0" stopColor={exam?.glass ?? "#fff3b0"} stopOpacity="0.95" />
+              <stop offset="1" stopColor={exam?.glass ?? "#fff3b0"} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="park-exam-halo">
+              <stop offset="0" stopColor={exam?.glass ?? "#fff3b0"} stopOpacity="0.8" />
+              <stop offset="1" stopColor={exam?.glass ?? "#fff3b0"} stopOpacity="0" />
             </radialGradient>
             <radialGradient id="park-glow">
               <stop offset="0" stopColor="#fff3b0" stopOpacity="0.9" />

@@ -13,6 +13,7 @@ export const CHAPTERS: Record<string, string[][]> = {
       "Théorème de Thalès",
       "Fonctions",
       "Trigonométrie",
+      "Calcul littéral et identités remarquables",
     ],
   ],
   francais: [

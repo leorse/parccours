@@ -1623,7 +1623,129 @@
 	font-size: 14px;
 }
 
+/* ---------- Nombres, puissances, problèmes ---------- */
+
+.root sup {
+	position: relative;
+	top: -0.45em;
+	margin-left: 0.5px;
+	font-size: 0.65em;
+	line-height: 0;
+	vertical-align: baseline;
+}
+
+/* Trou en exposant : plus petit, relevé, collé au trou de la base */
+.hole.holeExp {
+	min-width: 52px;
+	margin-left: 0;
+	font-size: 15px;
+	vertical-align: 18px;
+}
+
+.phrase .hole:has(+ * + .holeExp),
+.phrase .hole:has(+ .holeExp) {
+	min-width: 64px;
+	margin-right: 1px;
+}
+
+.numInput {
+	width: 4.2em;
+	text-align: center;
+}
+
+.numExp {
+	width: 2.8em;
+	font-size: 0.75em;
+	vertical-align: super;
+}
+
+.anatomie {
+	font-family: var(--font-fredoka), sans-serif;
+	font-size: 64px;
+	line-height: 1.2;
+}
+
+.carreCube {
+	display: flex;
+	justify-content: space-around;
+	align-items: flex-end;
+}
+
+.carreCube figure {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	text-align: center;
+	font-family: var(--font-fredoka), sans-serif;
+}
+
+.coffres {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.coffres span {
+	padding: 10px 12px;
+	background: #efb48c;
+	border: 2.5px solid var(--outline);
+	border-radius: 10px;
+	font-family: var(--font-fredoka), sans-serif;
+	font-size: 13px;
+}
+
+.dialog {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	background: rgba(20, 16, 42, 0.55);
+}
+
+.dialog > div {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: 100%;
+}
+
 /* ---------- Animations ---------- */
+
+/* Flamme de bougie : un léger scintillement irrégulier des réverbères allumés. */
+.candle {
+	animation: candle 3s ease-in-out infinite;
+}
+
+@keyframes candle {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	14% {
+		opacity: 0.84;
+	}
+	27% {
+		opacity: 0.97;
+	}
+	41% {
+		opacity: 0.8;
+	}
+	58% {
+		opacity: 0.95;
+	}
+	72% {
+		opacity: 0.86;
+	}
+	86% {
+		opacity: 1;
+	}
+}
 
 .flicker {
 	animation: flicker 3.2s steps(1, end) infinite;
@@ -1696,6 +1818,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.candle,
 	.root,
 	.bubble,
 	.msg,

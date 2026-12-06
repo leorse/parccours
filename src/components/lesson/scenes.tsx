@@ -1,6 +1,7 @@
 import { landPalette, mix } from "../space/color";
 import { Bush, ConeTree, Lamp, RoundTree, Lantern } from "../space/decor";
 import { AMIS, LumiArt, LumiDefs, type HumeurAmi } from "./characters";
+import { HaloEtoiles } from "../space/stars";
 import type { Ami, Humeur } from "./types";
 import styles from "./lesson.module.css";
 
@@ -46,7 +47,7 @@ export function ParkScene({ ground, lit, humeur = "contente", tall = false }: { 
       <Bush x={44} y={h - 34} s={1} fill={land.foliage} light={land.foliageLight} />
       <Bush x={352} y={h - 20} s={0.8} fill={land.foliage} light={land.foliageLight} />
       <g transform={`translate(${tall ? 268 : 282} ${tall ? 200 : 130}) scale(${tall ? 1.4 : 1.2})`}>
-        <Lamp x={0} y={0} double={false} state={lit ? "on" : "next"} glowFill="url(#scene-glow)" flickerClassName={styles.flicker} />
+        <Lamp x={0} y={0} double={false} state={lit ? "on" : "next"} glowFill="url(#scene-glow)" flickerClassName={styles.flicker} candleClassName={styles.candle} />
       </g>
       <g transform={`translate(${tall ? 150 : 160} ${tall ? 175 : 108}) scale(1.25)`} className={styles.bob}>
         <LumiArt humeur={humeur} />
@@ -158,11 +159,30 @@ function BrunoBackdrop({ ground }: { ground: string }) {
   );
 }
 
+function RainetteBackdrop({ ground }: { ground: string }) {
+  const land = landPalette(ground);
+  return (
+    <>
+      <rect width="360" height="170" fill={ground} />
+      <path d="M0 118 C80 100 260 104 360 120 L360 170 L0 170 Z" fill="#8ccbe8" stroke={O} strokeWidth="2.5" />
+      <RoundTree x={40} y={92} s={0.75} crown={land.foliage} light={land.foliageLight} />
+      <Bush x={326} y={108} s={0.8} fill={land.foliage} light={land.foliageLight} />
+      <ellipse cx="92" cy="156" rx="46" ry="10" fill="#3f8a52" stroke={O} strokeWidth="2.2" />
+      {[[178, 140, 1], [232, 152, 0.9], [208, 126, 0.75], [296, 140, 0.8]].map(([x, y, s]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`}>
+          <path d="M0 0 L22 -5 A24 9 0 1 0 23 3 Z" fill="#4fa05c" stroke={O} strokeWidth="2.2" strokeLinejoin="round" />
+        </g>
+      ))}
+    </>
+  );
+}
+
 const BACKDROPS: Record<Ami, (p: { ground: string }) => React.ReactElement> = {
   noisette: NoisetteBackdrop,
   pio: PioBackdrop,
   fil: FilBackdrop,
   bruno: BrunoBackdrop,
+  rainette: RainetteBackdrop,
 };
 
 // Position de l'ami et de Lumi dans chaque scène.
@@ -171,6 +191,7 @@ const PLACES: Record<Ami, { ami: [number, number, number]; lumi: [number, number
   pio: { ami: [84, 150, 1.05], lumi: [290, 66] },
   fil: { ami: [118, 120, 1.05], lumi: [282, 82] },
   bruno: { ami: [94, 152, 1.1], lumi: [312, 40] },
+  rainette: { ami: [88, 154, 1.15], lumi: [296, 56] },
 };
 
 /** Scène d'un dialogue : l'ami à gauche, Lumi à droite, avec leurs étiquettes de nom. */
@@ -225,7 +246,7 @@ export function LumiStage({ ground, speaking }: { ground: string; speaking: bool
 /* Nuit : résultat des examens                                         */
 /* ------------------------------------------------------------------ */
 
-export function NightScene({ glass, halo, platine = false, humeur, showLumi = true }: { glass: string | null; halo: string | null; platine?: boolean; humeur: Humeur; showLumi?: boolean }) {
+export function NightScene({ glass, halo, platine = false, etoiles = 0, humeur, showLumi = true }: { glass: string | null; halo: string | null; platine?: boolean; etoiles?: 0 | 1 | 2 | 3; humeur: Humeur; showLumi?: boolean }) {
   const stars = [
     [30, 26], [92, 14], [150, 40], [226, 18], [290, 34], [334, 12], [60, 70], [318, 76],
   ];
@@ -259,9 +280,11 @@ export function NightScene({ glass, halo, platine = false, humeur, showLumi = tr
         <line x1="0" y1="-14" x2="0" y2="-150" stroke="#2b2b3a" strokeWidth="6" strokeLinecap="round" />
         <path d="M0 -140 C-8 -158 -30 -158 -36 -140 M0 -140 C8 -158 30 -158 36 -140" fill="none" stroke="#2b2b3a" strokeWidth="5" strokeLinecap="round" />
         <circle cx="0" cy="-160" r="5" fill="#2b2b3a" />
-        <Lantern x={-36} y={-142} s={2} state={glass ? "on" : "off"} glass={glass ?? undefined} />
-        <Lantern x={36} y={-142} s={2} state={glass ? "on" : "off"} glass={glass ?? undefined} />
+        <Lantern x={-36} y={-142} s={2} state={glass ? "on" : "off"} glass={glass ?? undefined} candleClassName={styles.candle} />
+        <Lantern x={36} y={-142} s={2} state={glass ? "on" : "off"} glass={glass ?? undefined} candleClassName={styles.candle} candleStyle={{ animationDelay: "-1.3s", animationDuration: "2.7s" }} />
       </g>
+      {etoiles ? <HaloEtoiles n={etoiles} x={180} y={34} s={0.8} className={styles.twinkle} /> : null}
+      {platine && <HaloEtoiles n="platine" x={180} y={34} s={0.7} className={styles.twinkle} />}
       {platine &&
         [[110, 60, 1.6], [250, 40, 1.3], [120, 120, 1], [268, 110, 1.1]].map(([x, y, s]) => (
           <path key={`${x}-${y}`} d="M0 -8 Q1.3 -1.3 8 0 Q1.3 1.3 0 8 Q-1.3 1.3 -8 0 Q-1.3 -1.3 0 -8Z" fill="#dce9ff" transform={`translate(${x} ${y}) scale(${s})`} className={styles.twinkle} />

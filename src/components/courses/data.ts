@@ -8,12 +8,8 @@ const COURSES: Record<string, string[]> = {
     "Décomposer un nombre en produit de facteurs premiers",
     "Simplifier une fraction pour la rendre irréductible",
   ],
-  "math/3ème/1": [
-    "Additionner et soustraire des fractions",
-    "Multiplier et diviser des fractions",
-    "Calculer avec des puissances",
-    "Utiliser la notation scientifique",
-  ],
+  // Les 4 blocs de notions du chapitre (22 notions ; N1 est rédigée, cf. lesson/notion/).
+  "math/3ème/1": ["Comprendre les puissances", "La notation scientifique", "Utiliser les grandeurs", "Les priorités opératoires"],
   "math/3ème/2": [
     "Reconnaître une situation de proportionnalité",
     "Calculer une quatrième proportionnelle",

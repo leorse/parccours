@@ -1,3 +1,4 @@
+import { PARCS_NOTIONS } from "../lesson/notion";
 import { mulberry32 } from "../space/sky";
 
 // Contenu provisoire d'un cours : ses parties (nombre de leçons dans chacune)
@@ -23,7 +24,8 @@ export function parkKey(subjectId: string, year: string, chapterIndex: number, c
 
 export function getPark(key: string, seen: number): ParkData {
   const rand = mulberry32(hash(key));
-  const parts = Array.from({ length: 2 + Math.floor(rand() * 2) }, () => 3 + Math.floor(rand() * 3));
+  // Un parc de notions a exactement ses réverbères : une partie par notion.
+  const parts = PARCS_NOTIONS[key]?.map((n) => n.reverberes.length) ?? Array.from({ length: 2 + Math.floor(rand() * 2) }, () => 3 + Math.floor(rand() * 3));
   const total = parts.reduce((a, b) => a + b, 0);
   return { parts, seen: Math.min(seen, total) };
 }

@@ -8,13 +8,17 @@ import { CourseScreen } from "./courses/CourseScreen";
 import { ParkScreen } from "./park/ParkScreen";
 import { LessonScreen } from "./lesson/LessonScreen";
 import { ExamFlow } from "./exam/ExamFlow";
-import { bestReward, LIGHTS } from "./exam/rewards";
+import { Evaluation } from "./evaluation/Evaluation";
+import { getReverbere } from "./lesson/notion";
+import { NotionLesson } from "./lesson/notion/NotionLesson";
+import { bestReward, ETOILES, LIGHTS } from "./exam/rewards";
 import { chapterKey, getExam, getLesson } from "./lesson/content";
 import { parkKey } from "./park/data";
 import { SUBJECTS, YEARS } from "./subjects/data";
 import { CHAPTERS } from "./chapters/data";
 import { getCourses } from "./courses/data";
 import { islandColor } from "./chapters/island";
+import { useDebugParc } from "@/lib/debug";
 import { completeLesson, useProgress } from "@/lib/progress";
 import type { TravelDir } from "./space/travel";
 
@@ -45,6 +49,11 @@ export function AppFlow() {
   const [state, setState] = useState<State>({ screen: "menu" });
   const progress = useProgress();
   const home = () => setState({ screen: "menu" });
+  useDebugParc(
+    state.screen === "park" || state.screen === "lesson" || state.screen === "exam"
+      ? { parkKey: parkKey(state.subjectId, state.year, state.chapterIndex, state.courseIndex), chapterKey: chapterKey(state.subjectId, state.year, state.chapterIndex) }
+      : null,
+  );
 
   switch (state.screen) {
     case "menu":
@@ -96,8 +105,14 @@ export function AppFlow() {
       const key = parkKey(subjectId, year, chapterIndex, courseIndex);
       const chKey = chapterKey(subjectId, year, chapterIndex);
       const best = bestReward(progress.exams[chKey]);
+      // Les DM et contrôles gardent leur meilleur niveau (étoiles, platine) sur le sentier.
+      const niveaux: Record<number, number> = {};
+      for (const [k, r] of Object.entries(progress.records)) {
+        if (k.startsWith(`${key}/`)) niveaux[Number(k.slice(key.length + 1))] = r.meilleur;
+      }
       return (
         <ParkScreen
+          niveaux={niveaux}
           key={key}
           parkKey={key}
           ground={subjectInfo(subjectId, year, chapterIndex).ground}
@@ -106,7 +121,7 @@ export function AppFlow() {
           onBack={(d) => setState({ screen: "courses", subjectId, year, chapterIndex, arriveDir: d })}
           onHome={home}
           onSelectLesson={(index) => setState({ screen: "lesson", index, ...ref })}
-          exam={getExam(chKey) ? { glass: best === "eteint" ? null : LIGHTS[best].glass, onOpen: () => setState({ screen: "exam", ...ref }) } : undefined}
+          exam={getExam(chKey) ? { glass: best === "eteint" ? null : LIGHTS[best].glass, etoiles: ETOILES[best], platine: best === "platine", onOpen: () => setState({ screen: "exam", ...ref }) } : undefined}
         />
       );
     }
@@ -117,20 +132,23 @@ export function AppFlow() {
       const info = subjectInfo(subjectId, year, chapterIndex);
       const courseTitle = getCourses(subjectId, year, chapterIndex)[courseIndex] ?? "";
       const backToPark = () => setState({ screen: "park", subjectId, year, chapterIndex, courseIndex, dir });
-      return (
-        <LessonScreen
-          key={`${key}/${index}`}
-          lecon={getLesson(key, index, courseTitle)}
-          ground={info.ground}
-          label={`${info.subjectLabel} · ${info.chapterTitle}`}
-          numero={index + 1}
-          onExit={backToPark}
-          onComplete={(lueurs) => {
-            completeLesson(key, index, lueurs);
-            backToPark();
-          }}
-        />
-      );
+      const screen = {
+        ground: info.ground,
+        label: `${info.subjectLabel} · ${info.chapterTitle}`,
+        numero: index + 1,
+        onExit: backToPark,
+        onComplete: (lueurs: number) => {
+          completeLesson(key, index, lueurs);
+          backToPark();
+        },
+      };
+      const rev = getReverbere(key, index);
+      if (!rev) return <LessonScreen key={`${key}/${index}`} lecon={getLesson(key, index, courseTitle)} {...screen} />;
+      const { notion, reverbere } = rev;
+      if (reverbere.type === "dm" || reverbere.type === "controle") {
+        return <Evaluation key={`${key}/${index}`} parkKey={key} index={index} notion={notion} reverbere={reverbere} ground={info.ground} label={screen.label} onExit={backToPark} />;
+      }
+      return <NotionLesson key={`${key}/${index}`} id={`${key}/${index}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} {...screen} />;
     }
 
     case "exam": {

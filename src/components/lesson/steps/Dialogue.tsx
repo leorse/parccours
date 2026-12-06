@@ -13,9 +13,10 @@ type DialogueEtape = Extract<Etape, { k: "dialogue" }>;
 // Dialogue mis en scène, vide au départ : une réplique s'ajoute à chaque SUITE,
 // « ← » retire la dernière. Interactif : certaines répliques sont des questions à l'élève.
 export function Dialogue({ e }: { e: DialogueEtape }) {
-  const { next, ground, ami = "noisette", setHeader, index } = useStep();
+  const { next, ground, ami = "noisette", setHeader, index, result } = useStep();
   const [count, setCount] = useStepState("count", 0);
   const [answers, setAnswers] = useStepState<Record<number, number>>("answers", {});
+  const [missed, setMissed] = useStepState("missed", false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const total = e.repliques.length;
   const nom = AMIS[ami].nom;
@@ -41,6 +42,16 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
     setCount(removed);
     return true;
   });
+
+  // Un dialogue interactif est un défi : réussi quand toutes ses questions ont leur bonne réponse.
+  function choose(i: number, k: number) {
+    const nextAnswers = { ...answers, [i]: k };
+    setAnswers(nextAnswers);
+    const q = e.repliques[i];
+    const faute = missed || (q.qui === "question" && k !== q.bonne);
+    if (faute) setMissed(true);
+    if (e.repliques.every((r, j) => r.qui !== "question" || nextAnswers[j] === r.bonne)) result({ lueurs: 10, firstTry: !faute });
+  }
 
   const shown = e.repliques.slice(0, count);
   // Humeur de l'ami : celle de sa dernière réplique qui en précise une (inquiet au départ).
@@ -75,7 +86,9 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
                 <div key={i} className={styles.ask}>
                   <div className={styles.askHead}>
                     <Tag icon="bolt">À toi</Tag>
-                    <span>{r.texte}</span>
+                    <span>
+                      <Rich text={r.texte} />
+                    </span>
                   </div>
                   <div className={styles.askOptions} role="group" aria-label="Réponses">
                     {r.options.map((o, k) => {
@@ -89,16 +102,16 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
                           className={`${styles.option} ${cls}`}
                           aria-pressed={chosen}
                           disabled={solved || i !== lastIdx}
-                          onClick={() => setAnswers({ ...answers, [i]: k })}
+                          onClick={() => choose(i, k)}
                         >
-                          {o}
+                          <Rich text={o} />
                         </button>
                       );
                     })}
                   </div>
                   {answers[i] !== undefined && (
                     <div className={answers[i] === r.bonne ? styles.feedbackOk : styles.feedbackKo} role="status">
-                      {answers[i] === r.bonne ? r.ok : r.ko}
+                      <Rich text={answers[i] === r.bonne ? r.ok : r.kos?.[answers[i]] || r.ko} />
                     </div>
                   )}
                 </div>

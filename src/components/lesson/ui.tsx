@@ -14,6 +14,11 @@ export function nbsp(text: string) {
   return text.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 }
 
+/** Exposants : 5^3, 10^{12}, a^n. */
+function exposants(text: string) {
+  return text.split(/\^(\{[^}]*\}|\d+|n)/g).map((p, i) => (i % 2 ? <sup key={i}>{p.replace(/[{}]/g, "")}</sup> : <Fragment key={i}>{p}</Fragment>));
+}
+
 export function Rich({ text: raw }: { text: RichText }) {
   const text = nbsp(raw);
   const parts = text.split(/(\*\*[^*]+\*\*|==[^=]+==)/g);
@@ -21,13 +26,13 @@ export function Rich({ text: raw }: { text: RichText }) {
     <>
       {parts.map((p, i) =>
         p.startsWith("**") ? (
-          <strong key={i}>{p.slice(2, -2)}</strong>
+          <strong key={i}>{exposants(p.slice(2, -2))}</strong>
         ) : p.startsWith("==") ? (
           <mark key={i} className={styles.kw} style={{ color: "inherit" }}>
-            {p.slice(2, -2)}
+            {exposants(p.slice(2, -2))}
           </mark>
         ) : (
-          <Fragment key={i}>{p}</Fragment>
+          <Fragment key={i}>{exposants(p)}</Fragment>
         ),
       )}
     </>
@@ -36,7 +41,7 @@ export function Rich({ text: raw }: { text: RichText }) {
 
 /** Texte brut, sans marques (lecture vocale, comparaison). */
 export function plain(text: string) {
-  return text.replace(/\*\*|==/g, "");
+  return text.replace(/\*\*|==/g, "").replace(/\^\{?(\d+|n)\}?/g, " puissance $1");
 }
 
 /* ------------------------------------------------------------------ */
@@ -261,7 +266,7 @@ export function AnswerBanner({
         <div className={styles.bannerHead}>
           <span>{ok ? "C'est exact." : "Ce n'est pas cela."}</span>
         </div>
-        <div className={styles.bannerText}>{typeof texte === "string" ? nbsp(texte) : texte}</div>
+        <div className={styles.bannerText}>{typeof texte === "string" ? <Rich text={texte} /> : texte}</div>
         <Button onClick={onAction}>{action ?? (ok ? "Continuer" : "Réessayer")}</Button>
       </div>
     );
@@ -273,7 +278,7 @@ export function AnswerBanner({
         <span>{nbsp(titre ?? (ok ? "Bien vu !" : "Pas tout à fait…"))}</span>
         {ok && !!lueurs && <span className={styles.lueurs}>+{lueurs} lueurs</span>}
       </div>
-      <div className={styles.bannerText}>{typeof texte === "string" ? nbsp(texte) : texte}</div>
+      <div className={styles.bannerText}>{typeof texte === "string" ? <Rich text={texte} /> : texte}</div>
       <Button variant={ok ? "ok" : "ko"} onClick={onAction}>
         {action ?? (ok ? "Continuer" : "Réessayer")}
       </Button>

@@ -5,7 +5,7 @@ import styles from "../lesson.module.css";
 import { Lumi } from "../characters";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer, LumiSays } from "../ui";
+import { AnswerBanner, Button, Footer, LumiSays, Rich } from "../ui";
 import { useChallenge } from "./challenge";
 import { ChallengeTag } from "./Qcm";
 
@@ -42,9 +42,11 @@ export function Saisie({ e }: { e: SaisieEtape }) {
         <ChallengeTag label="Défi · au clavier" />
         <h2 className={styles.title}>Écris le mot juste</h2>
         <div className={styles.card}>
-          <div className={styles.context}>{e.contexte}</div>
+          <div className={styles.context}>
+            <Rich text={e.contexte} />
+          </div>
           <label className={styles.phrase} style={{ display: "block" }}>
-            {e.phrase[0]}{" "}
+            <Rich text={e.phrase[0]} />{" "}
             <input
               className={styles.typeInput}
               value={text}
@@ -60,7 +62,7 @@ export function Saisie({ e }: { e: SaisieEtape }) {
               aria-label="Le mot manquant"
               autoFocus
             />{" "}
-            {e.phrase[1]}
+            <Rich text={e.phrase[1]} />
           </label>
         </div>
         {!solved &&

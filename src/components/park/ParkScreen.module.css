@@ -80,6 +80,36 @@
 
 /* ---------- Réverbère de la prochaine leçon : ampoule sur le point de claquer ---------- */
 
+/* Flamme de bougie : un léger scintillement irrégulier des réverbères allumés. */
+.candle {
+	animation: candle 3s ease-in-out infinite;
+}
+
+@keyframes candle {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	14% {
+		opacity: 0.84;
+	}
+	27% {
+		opacity: 0.97;
+	}
+	41% {
+		opacity: 0.8;
+	}
+	58% {
+		opacity: 0.95;
+	}
+	72% {
+		opacity: 0.86;
+	}
+	86% {
+		opacity: 1;
+	}
+}
+
 .flicker {
 	animation: flicker 3.2s steps(1, end) infinite;
 }
@@ -159,6 +189,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.candle,
 	.flicker {
 		animation: none;
 	}

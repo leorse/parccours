@@ -284,6 +284,139 @@ function Frise({ items }: { items: Extract<Illustration, { k: "frise" }>["items"
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Les puissances                                                      */
+/* ------------------------------------------------------------------ */
+
+function Nenuphars({ facteur, jours }: { facteur: number; jours: number }) {
+  const [jour, setJour] = useState(1);
+  const n = facteur ** jour;
+  const cols = Math.ceil(Math.sqrt(n * 2));
+  const rows = Math.ceil(n / cols);
+  const cell = Math.min(40, 300 / cols);
+  return (
+    <div className={`${styles.card} ${styles.cardCenter}`}>
+      <svg viewBox={`0 0 ${cols * cell} ${rows * cell}`} className={styles.figure} style={{ maxWidth: cols * cell, margin: "0 auto" }} role="img" aria-label={`Jour ${jour} : ${n} nénuphars`}>
+        {Array.from({ length: n }, (_, i) => (
+          <g key={i} transform={`translate(${(i % cols) * cell + cell / 2} ${Math.floor(i / cols) * cell + cell / 2}) scale(${cell / 40})`}>
+            <path d="M0 0 L17 -4 A18 13 0 1 0 17.5 2.5 Z" fill="#4fa05c" stroke={O} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M0 0 L-13 -3 M0 0 L-6 8 M0 0 L-3 -9 M0 0 L9 8" stroke="#2f6e40" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+        ))}
+      </svg>
+      <div style={{ fontFamily: "var(--font-fredoka)", fontSize: 18, margin: "8px 0" }}>
+        Jour {jour} : {Array(jour).fill(facteur).join(" × ")}
+        {jour > 1 && ` = ${n}`}
+      </div>
+      <Button small variant="light" onClick={() => setJour(jour < jours ? jour + 1 : 1)}>
+        {jour < jours ? "Jour suivant" : "Revoir depuis le début"}
+      </Button>
+    </div>
+  );
+}
+
+function Anatomie({ base, exposant }: { base: number; exposant: number }) {
+  return (
+    <div className={`${styles.card} ${styles.cardCenter}`}>
+      <div className={styles.anatomie}>
+        {base}
+        <sup>{exposant}</sup>
+      </div>
+      <p style={{ margin: "4px 0" }}>
+        <strong>{base}</strong> est la <mark className={styles.kw}>base</mark> : le nombre répété.
+      </p>
+      <p style={{ margin: "4px 0 8px" }}>
+        <strong>{exposant}</strong> est l&apos;<mark className={styles.kw}>exposant</mark> : le nombre de facteurs.
+      </p>
+      <div style={{ fontFamily: "var(--font-fredoka)", fontSize: 20 }}>{Array(exposant).fill(base).join(" × ")}</div>
+    </div>
+  );
+}
+
+/** Grand cube découpé en petits cubes, vu en perspective. */
+function CubeDessin({ n, size }: { n: number; size: number }) {
+  const c = size / n;
+  const D = size * 0.45;
+  const d = D / n;
+  const lines = Array.from({ length: n + 1 }, (_, i) => i);
+  return (
+    <svg viewBox={`-2 -2 ${size + D + 4} ${size + D + 4}`} width={size + D} height={size + D} role="img" aria-label={`Un cube de ${n} petits cubes par arête`}>
+      <g stroke={O} strokeWidth="1.4" strokeLinejoin="round">
+        <path d={`M0 ${D} L${D} 0 L${size + D} 0 L${size} ${D} Z`} fill="#f8ead6" />
+        <path d={`M${size} ${D} L${size + D} 0 L${size + D} ${size} L${size} ${size + D} Z`} fill="#efb48c" />
+        <rect x="0" y={D} width={size} height={size} fill="#ffd84a" />
+        {lines.map((i) => (
+          <path
+            key={i}
+            fill="none"
+            d={`M${i * c} ${D} v${size} M0 ${D + i * c} h${size} M${i * c} ${D} l${D} ${-D} M${i * d} ${D - i * d} h${size} M${size + i * d} ${D - i * d} v${size} M${size} ${D + i * c} l${D} ${-D}`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function CarreCube({ cote }: { cote: number }) {
+  const c = 90 / cote;
+  return (
+    <div className={styles.card}>
+      <div className={styles.carreCube}>
+        <figure>
+          <svg viewBox="-2 -2 94 94" width="94" height="94" role="img" aria-label={`Un carré de côté ${cote}`}>
+            {Array.from({ length: cote * cote }, (_, i) => (
+              <rect key={i} x={(i % cote) * c} y={Math.floor(i / cote) * c} width={c} height={c} fill="#ffd84a" stroke={O} strokeWidth="1.5" />
+            ))}
+          </svg>
+          <figcaption>
+            {cote}
+            <sup>2</sup> = {cote ** 2}
+            <br />« {cote} au carré »
+          </figcaption>
+        </figure>
+        <figure>
+          <CubeDessin n={cote} size={66} />
+          <figcaption>
+            {cote}
+            <sup>3</sup> = {cote ** 3}
+            <br />« {cote} au cube »
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  );
+}
+
+/** Arbre du secret : seuls les deux premiers tours sont dessinés, la suite se devine. */
+function Arbre({ branches, tours }: { branches: number; tours: number }) {
+  const niveaux = [1, branches, branches ** 2];
+  const x = (k: number, n: number) => ((k + 0.5) * 320) / n;
+  return (
+    <div className={`${styles.card} ${styles.cardCenter}`}>
+      <svg viewBox="0 0 320 130" className={styles.figure} role="img" aria-label={`Chacun le dit à ${branches} nouvelles personnes`}>
+        {niveaux.slice(1).map((n, l) => Array.from({ length: n }, (_, k) => <line key={`${l}-${k}`} x1={x(Math.floor(k / branches), niveaux[l])} y1={16 + l * 48} x2={x(k, n)} y2={64 + l * 48} stroke={O} strokeWidth="1.2" />))}
+        {niveaux.map((n, l) => Array.from({ length: n }, (_, k) => <circle key={`${l}-${k}`} cx={x(k, n)} cy={16 + l * 48} r={l === 2 ? Math.min(6, 140 / n) : 9} fill={l ? "#ffd84a" : "#6cc05a"} stroke={O} strokeWidth="1.2" />))}
+      </svg>
+      <div className={styles.muted}>{tours > 2 ? `… et ainsi de suite jusqu'au tour ${tours}.` : "Un tour par rangée."}</div>
+    </div>
+  );
+}
+
+function Coffres({ n }: { n: number }) {
+  return (
+    <div className={`${styles.card} ${styles.cardCenter}`}>
+      <div className={styles.coffres}>
+        {Array.from({ length: n }, (_, i) => (
+          <span key={i}>Coffre {i + 1}</span>
+        ))}
+      </div>
+      <div className={styles.muted}>
+        Dans chaque coffre : {n} sacs. Dans chaque sac : {n} billes.
+      </div>
+    </div>
+  );
+}
+
 export function IllustrationView({ ill }: { ill: Illustration }) {
   switch (ill.k) {
     case "lucioles":
@@ -298,6 +431,22 @@ export function IllustrationView({ ill }: { ill: Illustration }) {
       return <CarreBinome />;
     case "identites":
       return <Identites />;
+    case "nenuphars":
+      return <Nenuphars facteur={ill.facteur} jours={ill.jours} />;
+    case "anatomie":
+      return <Anatomie base={ill.base} exposant={ill.exposant} />;
+    case "carre-cube":
+      return <CarreCube cote={ill.cote} />;
+    case "arbre":
+      return <Arbre branches={ill.branches} tours={ill.tours} />;
+    case "coffres":
+      return <Coffres n={ill.n} />;
+    case "cube":
+      return (
+        <div className={`${styles.card} ${styles.cardCenter}`}>
+          <CubeDessin n={ill.arete} size={130} />
+        </div>
+      );
     case "frise":
       return <Frise items={ill.items} />;
     case "texte":

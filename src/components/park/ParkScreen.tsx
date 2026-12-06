@@ -7,9 +7,15 @@ import { landPalette } from "../space/color";
 import { BAND, sideBands, useViewportSpan } from "../space/viewport";
 import { opposite, travelVars, type TravelDir } from "../space/travel";
 import { getPark, hash } from "./data";
+import { LIGHTS } from "../exam/rewards";
+import { LUMIERES_10 } from "../evaluation/lueurs";
+import { HaloEtoiles } from "../space/stars";
 import { Birch, Bush, ConeTree, Lamp, PARK_OUTLINE, RoundTree, Tuft, type LampState } from "../space/decor";
 
 const OUTLINE = PARK_OUTLINE;
+
+/** Chaque réverbère scintille à son rythme : durée et décalage dépendent de son numéro. */
+const candle = (i: number): React.CSSProperties => ({ animationDuration: `${(2.3 + ((i * 0.37) % 1.4)).toFixed(2)}s`, animationDelay: `${(-((i * 0.83) % 3)).toFixed(2)}s` });
 
 type Land = ReturnType<typeof landPalette>;
 
@@ -127,11 +133,13 @@ type Props = {
   seen: number;
   /** Ouverture d'une leçon : la prochaine, ou une leçon déjà allumée (révision). */
   onSelectLesson?: (index: number) => void;
+  /** Meilleur niveau d'un DM ou d'un contrôle, par réverbère : 0 éteint, 1 à 3 étoiles, 4 platine. */
+  niveaux?: Record<number, number>;
   /** Grand réverbère du chapitre (examens), en haut du sentier, s'il y a des examens. */
-  exam?: { glass: string | null; onOpen: () => void };
+  exam?: { glass: string | null; etoiles?: 0 | 1 | 2 | 3; platine?: boolean; onOpen: () => void };
 };
 
-export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, onSelectLesson, exam }: Props) {
+export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, onSelectLesson, exam, niveaux }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<SVGSVGElement>(null);
   const span = useViewportSpan("column");
@@ -208,6 +216,8 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
         y: round(toY(dist)),
         // Flaque de lumière sur le sentier, côté réverbère.
         haloX: round(cx + side * 16),
+        // Milieu du sentier : les étoiles y sont centrées.
+        pathCx: round(cx),
         double: rand() > 0.6,
       };
     });
@@ -291,10 +301,10 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
             }}
           >
             <rect x={l.x - 30} y={l.y - 95} width="60" height="105" fill="transparent" />
-            <Lamp x={l.x} y={l.y} double={l.double} state={l.state} glowFill="url(#park-glow)" flickerClassName={styles.flicker} />
+            <Lamp x={l.x} y={l.y} double={l.double} state={l.state} glass={niveaux?.[l.i] === undefined ? undefined : LIGHTS[LUMIERES_10[niveaux[l.i]]].glass} glowFill={niveaux?.[l.i] === 0 ? "none" : "url(#park-glow)"} flickerClassName={styles.flicker} candleClassName={styles.candle} candleStyle={candle(l.i)} />
           </g>
         ) : (
-          <Lamp key={`lamp-${l.i}`} x={l.x} y={l.y} double={l.double} state={l.state} glowFill="url(#park-glow)" flickerClassName={styles.flicker} />
+          <Lamp key={`lamp-${l.i}`} x={l.x} y={l.y} double={l.double} state={l.state} glowFill="url(#park-glow)" flickerClassName={styles.flicker} candleClassName={styles.candle} candleStyle={candle(l.i)} />
         ),
     })),
     ...(scene.grand && exam
@@ -318,7 +328,17 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
                 }}
               >
                 <rect x={scene.grand.x - 40} y={scene.grand.y - 130} width="80" height="140" fill="transparent" />
-                {exam.glass && <ellipse cx={scene.grand.x} cy={scene.grand.y - 4} rx="70" ry="30" fill="url(#park-exam-halo)" />}
+                {exam.glass && !exam.etoiles && !exam.platine && <ellipse cx={scene.grand.x} cy={scene.grand.y - 4} rx="70" ry="30" fill="url(#park-exam-halo)" />}
+                {exam.etoiles ? (
+                  <g className={styles.candle} style={candle(99)}>
+                    <HaloEtoiles n={exam.etoiles} x={scene.grand.x} y={scene.grand.y - 4} s={1.7} />
+                  </g>
+                ) : null}
+                {exam.platine && (
+                  <g className={styles.candle} style={candle(99)}>
+                    <HaloEtoiles n="platine" x={scene.grand.x} y={scene.grand.y - 4} s={1.7} />
+                  </g>
+                )}
                 <g transform={`translate(${scene.grand.x} ${scene.grand.y}) scale(${EXAM_SCALE}) translate(${-scene.grand.x} ${-scene.grand.y})`}>
                   <Lamp
                     x={scene.grand.x}
@@ -328,6 +348,8 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
                     glass={exam.glass ?? undefined}
                     glowFill="url(#park-exam-glow)"
                     flickerClassName={styles.flicker}
+                    candleClassName={styles.candle}
+                    candleStyle={candle(99)}
                   />
                 </g>
               </g>
@@ -377,18 +399,37 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
 
           {/* Flaques de lumière des réverbères allumés, sur le sentier */}
           {scene.lamps
-            .filter((l) => l.state !== "off")
-            .map((l) => (
-              <ellipse
+            .filter((l) => l.state !== "off" && niveaux?.[l.i] !== 0)
+            .map((l) => {
+              const n = niveaux?.[l.i] ?? 0;
+              // 1 à 3 étoiles : le halo prend leur forme ; le niveau maximal est une grosse étoile platine.
+              if (n >= 1 && n <= 3)
+                return (
+                  <g key={l.i} className={styles.candle} style={candle(l.i)}>
+                    <HaloEtoiles n={n as 1 | 2 | 3} x={l.pathCx} y={l.y} />
+                  </g>
+                );
+              if (n === 4)
+                return (
+                  <g key={l.i} className={styles.candle} style={candle(l.i)}>
+                    <HaloEtoiles n="platine" x={l.pathCx} y={l.y} />
+                  </g>
+                );
+              return (
+                <g key={l.i}>
+                  <ellipse
                 key={l.i}
-                cx={l.haloX}
-                cy={l.y}
-                rx="56"
-                ry="34"
-                fill="url(#park-halo)"
-                className={l.state === "next" ? styles.flicker : undefined}
-              />
-            ))}
+                    cx={l.haloX}
+                    cy={l.y}
+                    rx="56"
+                    ry="34"
+                    fill="url(#park-halo)"
+                    className={l.state === "next" ? styles.flicker : styles.candle}
+                    style={l.state === "on" ? candle(l.i) : undefined}
+                  />
+                </g>
+              );
+            })}
 
           {scene.rivers.map((r, i) => (
             <g key={i}>

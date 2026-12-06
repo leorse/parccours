@@ -20,9 +20,9 @@ function Phrase({ phrase, fill }: { phrase: string; fill?: string }) {
   const [a, b] = phrase.split("___");
   return (
     <>
-      {a}
-      <span className={styles.blank}>{fill ?? "…"}</span>
-      {b}
+      <Rich text={a} />
+      <span className={styles.blank}>{fill ? <Rich text={fill} /> : "…"}</span>
+      <Rich text={b} />
     </>
   );
 }
@@ -48,7 +48,11 @@ export function Qcm({ e }: { e: QcmEtape }) {
         {e.figure && <GeoFigure kind={e.figure} />}
         {(e.phrase || e.contexte) && (
           <div className={styles.card}>
-            {e.contexte && <div className={styles.context}>{e.contexte}</div>}
+            {e.contexte && (
+              <div className={styles.context}>
+                <Rich text={e.contexte} />
+              </div>
+            )}
             {e.phrase && (
               <div className={styles.phrase} style={sobre ? undefined : { fontSize: e.phrase.length > 50 ? 18 : 21 }}>
                 <Phrase phrase={e.phrase} fill={choice !== null ? e.options[choice].texte : undefined} />
@@ -60,7 +64,7 @@ export function Qcm({ e }: { e: QcmEtape }) {
           {e.options.map((o, i) =>
             e.grille ? (
               <button key={i} type="button" className={`${styles.tile} ${stateClass(i)}`} aria-pressed={choice === i} disabled={solved || verdict === "ko"} onClick={() => setChoice(i)}>
-                {o.texte}
+                <Rich text={o.texte} />
               </button>
             ) : (
               <button key={i} type="button" className={`${styles.option} ${stateClass(i)}`} aria-pressed={choice === i} disabled={solved || verdict === "ko"} onClick={() => setChoice(i)}>

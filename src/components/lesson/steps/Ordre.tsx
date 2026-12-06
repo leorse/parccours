@@ -3,7 +3,7 @@
 import styles from "../lesson.module.css";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer } from "../ui";
+import { AnswerBanner, Button, Footer, Rich, plain } from "../ui";
 import { useChallenge } from "./challenge";
 import { ChallengeTag } from "./Qcm";
 
@@ -44,11 +44,15 @@ export function Ordre({ e }: { e: OrdreEtape }) {
               data-filled={id !== null}
               data-state={verdict ? (marks[i] ? "ok" : "ko") : undefined}
               onClick={() => unpick(i)}
-              aria-label={id ? `Case ${i + 1} : ${byId[id].texte}, toucher pour retirer` : `Case ${i + 1}, vide`}
+              aria-label={id ? `Case ${i + 1} : ${plain(byId[id].texte)}, toucher pour retirer` : `Case ${i + 1}, vide`}
             >
               <span className={styles.num}>{i + 1}</span>
-              <span>{id ? byId[id].texte : "Touche un événement…"}</span>
-              {verdict && id && <span className={styles.date}>{byId[id].date}</span>}
+              <span>{id ? <Rich text={byId[id].texte} /> : e.invite ?? "Touche un événement…"}</span>
+              {verdict && id && byId[id].date && (
+                <span className={styles.date}>
+                  <Rich text={byId[id].date} />
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -60,7 +64,7 @@ export function Ordre({ e }: { e: OrdreEtape }) {
                 .filter((it) => !slots.includes(it.id))
                 .map((it) => (
                   <button key={it.id} type="button" className={styles.option} style={{ fontSize: 15, fontFamily: "var(--font-nunito)", fontWeight: 800 }} onClick={() => pick(it.id)}>
-                    {it.texte}
+                    <Rich text={it.texte} />
                   </button>
                 ))}
             </div>

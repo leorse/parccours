@@ -85,20 +85,23 @@ export const GLASS_OFF = "#565a70";
 
 type LightProps = {
   state: LampState;
-  /** Couleur du verre allumé (jaune par défaut ; bronze, argent, or, platine pour les examens). */
+  /** Couleur du verre allumé (jaune par défaut ; blanc pour le platine). */
   glass?: string;
   /** Classe du clignotement de la prochaine leçon. */
   flickerClassName?: string;
+  /** Classe et style du scintillement de flamme d'un réverbère allumé. */
+  candleClassName?: string;
+  candleStyle?: React.CSSProperties;
 };
 
-export function Lantern({ x, y, s = 1, state, glass = "#fff1a8", flickerClassName }: { x: number; y: number; s?: number } & LightProps) {
+export function Lantern({ x, y, s = 1, state, glass = "#fff1a8", flickerClassName, candleClassName, candleStyle }: { x: number; y: number; s?: number } & LightProps) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M-9 0 L0 -7 L9 0 Z" fill={POST} />
       {/* Verre éteint, puis verre allumé par-dessus (clignotant pour la prochaine leçon) */}
       <path d="M-6 0 L6 0 L7.5 13 L-7.5 13 Z" fill={GLASS_OFF} stroke={POST} strokeWidth="2" />
       {state !== "off" && (
-        <path d="M-6 0 L6 0 L7.5 13 L-7.5 13 Z" fill={glass} stroke={POST} strokeWidth="2" className={state === "next" ? flickerClassName : undefined} />
+        <path d="M-6 0 L6 0 L7.5 13 L-7.5 13 Z" fill={glass} stroke={POST} strokeWidth="2" className={state === "next" ? flickerClassName : candleClassName} style={state === "on" ? candleStyle : undefined} />
       )}
       <path d="M-8 13 L8 13 L6 16 L-6 16 Z" fill={POST} />
     </g>
@@ -113,6 +116,8 @@ export function Lamp({
   glass,
   glowFill,
   flickerClassName,
+  candleClassName,
+  candleStyle,
   outline = PARK_OUTLINE,
 }: { x: number; y: number; double: boolean; glowFill: string; outline?: string } & LightProps) {
   const lanterns = double
@@ -135,10 +140,10 @@ export function Lamp({
       )}
       {state !== "off" &&
         lanterns.map((l, i) => (
-          <circle key={i} cx={l.x} cy={l.y + 7} r="20" fill={glowFill} className={state === "next" ? flickerClassName : undefined} />
+          <circle key={i} cx={l.x} cy={l.y + 7} r="20" fill={glowFill} className={state === "next" ? flickerClassName : candleClassName} style={state === "on" ? candleStyle : undefined} />
         ))}
       {lanterns.map((l, i) => (
-        <Lantern key={i} x={l.x} y={l.y} s={l.s} state={state} glass={glass} flickerClassName={flickerClassName} />
+        <Lantern key={i} x={l.x} y={l.y} s={l.s} state={state} glass={glass} flickerClassName={flickerClassName} candleClassName={candleClassName} candleStyle={candleStyle} />
       ))}
     </g>
   );

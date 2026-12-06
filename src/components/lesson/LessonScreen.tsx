@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./lesson.module.css";
+import { useDebugEcran } from "@/lib/debug";
+import { reponseEtape } from "../debug/reponses";
 import { ParkScene } from "./scenes";
 import { StepContext, type StepApi } from "./stepContext";
 import { lessonVars } from "./tokens";
@@ -12,8 +14,10 @@ import { Calcul } from "./steps/Calcul";
 import { Carte } from "./steps/Carte";
 import { Dialogue } from "./steps/Dialogue";
 import { Monologue } from "./steps/Monologue";
+import { Nombre } from "./steps/Nombre";
 import { Ordre } from "./steps/Ordre";
 import { Ouverte } from "./steps/Ouverte";
+import { Probleme } from "./steps/Probleme";
 import { Qcm } from "./steps/Qcm";
 import { Saisie } from "./steps/Saisie";
 import { Trace } from "./steps/Trace";
@@ -33,14 +37,15 @@ type Props = {
   onComplete: (lueurs: number) => void;
 };
 
-const TYPE_LABEL: Record<Lecon["type"], string> = { cours: "Cours", exercices: "Exercices", histoire: "Histoire" };
+const TYPE_LABEL: Record<Lecon["type"], string> = { cours: "Cours", exercices: "Exercices", histoire: "Histoire", problemes: "Problèmes" };
 
 const isSobre = (e: Etape | undefined, l: Lecon) => (e?.ton ?? l.ton) === "sobre";
 
 function countsAs(e: Etape, tuile: NonNullable<Lecon["tuile"]>, l: Lecon) {
   if (tuile === "tracés") return e.k === "trace";
   if (tuile === "calculs") return e.k === "calcul";
-  return (e.k === "qcm" || e.k === "trous" || e.k === "ordre" || e.k === "saisie") && !isSobre(e, l);
+  if (l.compteTout && (e.k === "ouverte" || (e.k === "monologue" && !!e.suite) || (e.k === "dialogue" && e.interactif))) return true;
+  return ["qcm", "trous", "ordre", "saisie", "nombre", "probleme"].includes(e.k) && !isSobre(e, l);
 }
 
 export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete }: Props) {
@@ -57,7 +62,7 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
   // Numéros des défis (« DÉFI 1 », « DÉFI 2 »…).
   const defis = useMemo(() => {
     let n = 0;
-    return lecon.etapes.map((e) => ((e.k === "qcm" || e.k === "trous" || e.k === "ordre") && !isSobre(e, lecon) ? ++n : undefined));
+    return lecon.etapes.map((e) => (["qcm", "trous", "ordre", "nombre", "probleme"].includes(e.k) && !isSobre(e, lecon) ? ++n : undefined));
   }, [lecon]);
 
   const back = useCallback(() => {
@@ -110,7 +115,8 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
     let n = 0;
     lecon.etapes.forEach((e, i) => {
       const r = results.get(i);
-      if (r) lueurs += r.lueurs;
+      // Les dialogues interactifs ne rapportent des lueurs que dans les leçons qui comptent tout.
+      if (r && (e.k !== "dialogue" || lecon.compteTout)) lueurs += r.lueurs;
       if (countsAs(e, tuile, lecon)) {
         n++;
         if (r?.firstTry) reussis++;
@@ -138,6 +144,13 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
       }
     : null;
 
+  useDebugEcran(() => ({
+    titre: step < 0 ? "Ouverture" : `étape ${step + 1}/${total}`,
+    reponse: etape ? reponseEtape(etape) : undefined,
+    valider: { unite: "lueurs", min: 0, max: 300, defaut: totals().lueurs, fn: (n) => leave(() => onComplete(n)) },
+    passer: step < total - 1 ? () => setStep(step + 1) : undefined,
+  }));
+
   const discret = lecon.ton === "sobre" || lecon.etapes.some((e) => e.ton === "sobre");
 
   function renderStep(e: Etape) {
@@ -162,6 +175,10 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
         return <Calcul exoId={e.exo} />;
       case "ouverte":
         return <Ouverte q={e} />;
+      case "nombre":
+        return <Nombre e={e} />;
+      case "probleme":
+        return <Probleme e={e} />;
       case "bilan":
         return <Bilan e={e} total={total} tuile={tuile} discret={discret} />;
     }

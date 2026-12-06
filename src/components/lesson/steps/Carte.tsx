@@ -28,7 +28,9 @@ export function Carte({ e }: { e: CarteEtape }) {
     <>
       <div className={styles.body}>
         <Tag icon={ICONS[e.tag]}>{e.tag === "MÉMOIRE" ? "Moment de mémoire" : e.tag}</Tag>
-        {e.titre && <h2 className={styles.title}>{e.titre}</h2>}
+        {e.titre && <h2 className={styles.title}>
+            <Rich text={e.titre} />
+          </h2>}
         {sobre && (
           <div className={styles.sobreNote}>
             <Lumi humeur="calme" size={36} halo={false} />

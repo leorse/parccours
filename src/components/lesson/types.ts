@@ -2,11 +2,11 @@
 
 export type Ton = "normal" | "sobre";
 export type Humeur = "contente" | "pensive" | "oups" | "ravie" | "calme";
-export type Ami = "noisette" | "pio" | "fil" | "bruno";
+export type Ami = "noisette" | "pio" | "fil" | "bruno" | "rainette";
 export type Pt = { x: number; y: number };
 
 /**
- * Texte enrichi minimal : **gras** et ==surligné== (mot-clé en jaune).
+ * Texte enrichi minimal : **gras**, ==surligné== (mot-clé en jaune) et exposants (5^3, 10^{12}).
  * Rendu par <Rich> ; pas de HTML libre dans le contenu.
  */
 export type Rich = string;
@@ -16,7 +16,8 @@ export type Option = { texte: string; pourquoi?: string };
 export type Replique =
   /** humeur : celle de l’ami à partir de cette réplique (il est soulagé une fois que Lumi a répondu). */
   | { qui: "lumi" | "ami"; texte: Rich; humeur?: "inquiet" | "content" }
-  | { qui: "question"; texte: string; options: string[]; bonne: number; ok: string; ko: string };
+  /** kos : explication propre à chaque mauvaise option (sinon `ko`). */
+  | { qui: "question"; texte: string; options: string[]; bonne: number; ok: string; ko: string; kos?: string[] };
 
 export type Critere = {
   /** Phrase affichée quand le critère est rempli. */
@@ -43,6 +44,15 @@ export type Illustration =
   | { k: "identites" }
   | { k: "frise"; items: { annee: string; quand: string; texte: string; camp: "axe" | "allies" }[] }
   | { k: "texte"; texte: Rich }
+  /** Les nénuphars se multiplient jour après jour. */
+  | { k: "nenuphars"; facteur: number; jours: number }
+  /** Une puissance annotée : base et exposant. */
+  | { k: "anatomie"; base: number; exposant: number }
+  | { k: "carre-cube"; cote: number }
+  /** Chacun le répète à `branches` nouvelles personnes. */
+  | { k: "arbre"; branches: number; tours: number }
+  | { k: "coffres"; n: number }
+  | { k: "cube"; arete: number }
   | { k: "archive"; texte: string };
 
 export type Etape = (
@@ -79,8 +89,28 @@ export type Etape = (
       grille?: boolean;
       explication: string;
     }
-  | { k: "trous"; tag?: string; titre: string; lumi?: Rich; contexte?: string; phrase: string[]; mots: string[]; attendus: string[]; explication: string; indice?: string }
-  | { k: "ordre"; tag?: string; titre: string; items: { id: string; texte: string; date: string }[]; ordre: string[]; explication: string; indice?: string }
+  | {
+      k: "trous";
+      tag?: string;
+      titre: string;
+      lumi?: Rich;
+      contexte?: string;
+      phrase: string[];
+      mots: string[];
+      attendus: string[];
+      explication: string;
+      indice?: string;
+      /** Numéros des trous écrits en exposant. */
+      exposants?: number[];
+      /** Explication propre à un mot mal placé. */
+      pieges?: Record<string, string>;
+    }
+  /** date : détail dévoilé à la vérification. invite : texte d'une case vide. */
+  | { k: "ordre"; tag?: string; titre: string; items: { id: string; texte: string; date?: string }[]; ordre: string[]; explication: string; indice?: string; invite?: string }
+  /** Écrire un nombre au clavier ; `exposant` : la case est en position d'exposant. */
+  | { k: "nombre"; tag?: string; titre: string; contexte?: string; phrase: [Rich, Rich]; exposant?: boolean; attendu: number; pieges?: Record<string, string>; explication: string; indice?: string }
+  /** Problème : écrire la puissance puis la calculer, avec une aide en trois paliers. */
+  | { k: "probleme"; tag?: string; titre: string; enonce: Rich; unite: string; base: number; exposant: number; pieges: Record<string, string>; dessin: Illustration; explication: string }
   | {
       k: "saisie";
       contexte: string;
@@ -97,7 +127,7 @@ export type Etape = (
 
 export type Lecon = {
   id: string;
-  type: "cours" | "exercices" | "histoire";
+  type: "cours" | "exercices" | "histoire" | "problemes";
   titre: string;
   resume: string;
   /** Bulle d'accroche de Lumi sur l'écran d'ouverture. */
@@ -107,6 +137,8 @@ export type Lecon = {
   puces: string[];
   /** Ce que compte la tuile du milieu du bilan. */
   tuile?: "défis" | "tracés" | "calculs";
+  /** Compte aussi les dialogues interactifs et les questions ouvertes comme défis. */
+  compteTout?: boolean;
   ton?: Ton;
   etapes: Etape[];
 };
@@ -120,4 +152,4 @@ export type QuestionExamen = {
 };
 
 export type NiveauExamen = "doux" | "sur10" | "sur20";
-export type Recompense = "eteint" | "lueur" | "bronze" | "argent" | "or" | "platine";
+export type Recompense = "eteint" | "lueur" | "etoile1" | "etoile2" | "etoile3" | "platine";

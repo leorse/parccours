@@ -5,7 +5,7 @@ import styles from "../lesson.module.css";
 import { Lumi } from "../characters";
 import { useStep, useStepState } from "../stepContext";
 import type { QuestionOuverte } from "../types";
-import { Button, Footer, Icons, LanternIcon, LumiSays, Tag } from "../ui";
+import { Button, Footer, Icons, LanternIcon, LumiSays, Rich, Tag } from "../ui";
 
 const MAX = 200;
 
@@ -38,7 +38,7 @@ function analyseLocale(q: QuestionOuverte, answer: string): Analyse {
  * Analyse par l'IA (route /api/lumi). Le modèle ne renvoie que des booléens par critère :
  * l'élève ne voit jamais de texte libre non contrôlé (verdict, critères et reformulation sont fixes).
  */
-async function analyser(q: QuestionOuverte, answer: string): Promise<Analyse> {
+export async function analyser(q: QuestionOuverte, answer: string): Promise<Analyse> {
   try {
     const res = await fetch("/api/lumi", {
       method: "POST",
@@ -134,13 +134,17 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
               {analyse.criteres.map((c) => (
                 <li key={c.texte}>
                   {c.ok ? Icons.check : Icons.warn}
-                  <span>{c.texte}</span>
+                  <span>
+                    <Rich text={c.texte} />
+                  </span>
                 </li>
               ))}
             </ul>
             <div className={styles.propose}>
               <div className={styles.sectionLabel}>Lumi te propose</div>
-              {analyse.suggestion}
+              <div>
+                <Rich text={analyse.suggestion} />
+              </div>
             </div>
           </div>
           <p className={styles.disclaimer}>
@@ -161,7 +165,9 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
     <>
       <div className={styles.body}>
         <Tag icon="bulb">Question ouverte</Tag>
-        <h2 className={styles.title}>{q.question}</h2>
+        <h2 className={styles.title}>
+          <Rich text={q.question} />
+        </h2>
         <LumiSays>Explique-moi comme à une copine. Pas besoin d&apos;une phrase parfaite !</LumiSays>
         <label className={`${styles.card} ${styles.answerBox}`}>
           <span className={styles.sectionLabel}>Ta réponse</span>

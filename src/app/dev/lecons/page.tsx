@@ -5,9 +5,16 @@ import { LessonScreen } from "@/components/lesson/LessonScreen";
 import { ExamFlow } from "@/components/exam/ExamFlow";
 import { getExam, getLesson } from "@/components/lesson/content";
 import { islandColor } from "@/components/chapters/island";
+import { Evaluation } from "@/components/evaluation/Evaluation";
+import { getReverbere } from "@/components/lesson/notion";
+import { NotionLesson } from "@/components/lesson/notion/NotionLesson";
+import { N1 } from "@/components/lesson/notion/n1";
 
 // Prévisualisation des leçons rédigées, sans passer par le parc (relecture des contenus).
-// /dev/lecons?l=<clé du parc>|<n° de leçon>  ou  ?e=<clé du chapitre>
+// /dev/lecons?l=<clé du parc>|<n° de leçon>  ou  ?e=<clé du chapitre>  ou  ?n=<n° de réverbère de N1>
+
+const PARC_N1 = "math/3ème/1/0";
+const CTX_N1 = "MATH · 3ème · Calculs numériques";
 
 const ITEMS = [
   { label: "MATH 3ème · Le problème de Noisette", park: "math/3ème/0/0", i: 0, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
@@ -24,9 +31,22 @@ export default function LeconsPreview() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     // Lecture unique de l'URL au chargement (pas de window côté serveur).
-    setSel(q.get("l") ? `l:${q.get("l")}` : q.get("e") ? `e:${q.get("e")}` : null);
+    setSel(q.get("l") ? `l:${q.get("l")}` : q.get("e") ? `e:${q.get("e")}` : q.get("n") ? `n:${q.get("n")}` : null);
   }, []);
 
+  if (sel?.startsWith("n:")) {
+    const i = Number(sel.slice(2));
+    const rev = getReverbere(PARC_N1, i);
+    if (rev) {
+      const { notion, reverbere } = rev;
+      const exit = () => setSel(null);
+      return reverbere.type === "dm" || reverbere.type === "controle" ? (
+        <Evaluation parkKey={PARC_N1} index={i} notion={notion} reverbere={reverbere} ground={islandColor(0, 1)} label={CTX_N1} onExit={exit} />
+      ) : (
+        <NotionLesson id={`${PARC_N1}/${i}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} ground={islandColor(0, 1)} label={CTX_N1} numero={i + 1} onExit={exit} onComplete={exit} />
+      );
+    }
+  }
   if (sel?.startsWith("l:")) {
     const [park, i] = sel.slice(2).split("|");
     const item = ITEMS.find((it) => it.park === park && it.i === Number(i)) ?? ITEMS[1];
@@ -57,6 +77,11 @@ export default function LeconsPreview() {
   return (
     <main style={{ padding: 24, fontFamily: "system-ui", display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
       <h1 style={{ fontSize: 22, fontWeight: 700 }}>Leçons rédigées</h1>
+      {N1.reverberes.map((r, i) => (
+        <button key={r.titre} type="button" onClick={() => setSel(`n:${i}`)} style={{ textAlign: "left", padding: 12, border: "2px solid #14102a", borderRadius: 12 }}>
+          N1 · réverbère {i + 1} · {r.titre}
+        </button>
+      ))}
       {ITEMS.map((it) => (
         <button key={it.label} type="button" onClick={() => setSel(`l:${it.park}|${it.i}`)} style={{ textAlign: "left", padding: 12, border: "2px solid #14102a", borderRadius: 12 }}>
           {it.label}

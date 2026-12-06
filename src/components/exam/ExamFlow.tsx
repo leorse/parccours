@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDebugEcran } from "@/lib/debug";
 import { recordExam, useProgress } from "@/lib/progress";
+import { reponseExamen } from "../debug/reponses";
 import styles from "../lesson/lesson.module.css";
 import { Lumi } from "../lesson/characters";
 import { NightScene, ParkScene } from "../lesson/scenes";
 import { lessonVars } from "../lesson/tokens";
 import type { Humeur, NiveauExamen, QuestionExamen, Recompense } from "../lesson/types";
 import { Button, Footer, Icons, LanternIcon, LumiSays, Tag } from "../lesson/ui";
-import { bestReward, LIGHTS, NIVEAUX, nextTier, rewardFor, SEUILS } from "./rewards";
+import { bestReward, ETOILES, LIGHTS, NIVEAUX, nextTier, rewardFor, SEUILS } from "./rewards";
 
 type Props = {
   chapterKey: string;
@@ -38,10 +40,10 @@ function shuffle<T>(arr: T[]) {
 const NOM_LUMIERE: Record<Recompense, string> = {
   eteint: "Pas encore de lumière",
   lueur: "Des lueurs",
-  bronze: "Lumière de bronze",
-  argent: "Lumière d'argent",
-  or: "Lumière d'or",
-  platine: "Lumière de platine",
+  etoile1: "1 étoile",
+  etoile2: "2 étoiles",
+  etoile3: "3 étoiles",
+  platine: "Étoile de platine !",
 };
 
 export function ExamFlow({ chapterKey, label, chapterTitle, ground, questions, onExit }: Props) {
@@ -100,6 +102,28 @@ export function ExamFlow({ chapterKey, label, chapterTitle, ground, questions, o
     else setPhase({ k: "hub" });
   };
   const back = () => backRef.current();
+
+  useDebugEcran(() => {
+    const niveau = phase.k === "hub" || phase.k === "rules" ? undefined : phase.niveau;
+    const n = niveau ? NIVEAUX[niveau].questions : 10;
+    return {
+      titre: phase.k === "exam" ? `${NIVEAUX[phase.niveau].nom} · question ${phase.i + 1}/${phase.qs.length}` : "Examen",
+      reponse: phase.k === "exam" ? reponseExamen(phase.qs[phase.i]) : undefined,
+      // Au hub, on valide le niveau « Épreuve » ; sinon le niveau en cours.
+      valider: {
+        unite: `/ ${n}`,
+        min: 0,
+        max: n,
+        defaut: n,
+        fn: (score) => {
+          const nv = niveau ?? "sur10";
+          recordExam(chapterKey, nv, score, [], nv === "doux" ? score * 5 : 0);
+          exit();
+        },
+      },
+      passer: phase.k === "exam" && phase.i < phase.qs.length - 1 ? () => setPhase({ ...phase, i: phase.i + 1 }) : undefined,
+    };
+  });
 
   return (
     <div className={styles.root} style={lessonVars(ground)}>
@@ -165,9 +189,9 @@ function Hub({
       <SimpleHeader title="Examen du chapitre" onBack={onBack} />
       <div className={styles.body}>
         <div className={styles.scene}>
-          <NightScene glass={best === "eteint" ? null : light.glass} halo={light.halo} platine={best === "platine"} humeur="contente" showLumi={false} />
+          <NightScene glass={best === "eteint" ? null : light.glass} halo={light.halo} platine={best === "platine"} etoiles={ETOILES[best]} humeur="contente" showLumi={false} />
           <span className={styles.sceneLabel} style={{ fontSize: 13, background: light.pill }}>
-            Grand réverbère · {best === "eteint" ? "éteint" : best === "lueur" ? "des lueurs" : `lumière ${best === "argent" || best === "or" ? "d'" : "de "}${light.nom}`}
+            Grand réverbère · {best === "eteint" ? "éteint" : best === "lueur" ? "des lueurs" : light.nom}
           </span>
         </div>
         <div className={styles.kicker}>{label}</div>
@@ -175,7 +199,7 @@ function Hub({
         {(Object.keys(NIVEAUX) as NiveauExamen[]).map((n) => {
           const score = levels?.[n];
           const r = score === undefined ? null : rewardFor(n, score);
-          const desc = n === "doux" ? "5 questions · sans note" : n === "sur10" ? "10 questions · bronze, argent ou or" : "20 questions · jusqu'au platine";
+          const desc = n === "doux" ? "5 questions · sans note" : n === "sur10" ? "10 questions · jusqu'à 3 étoiles" : "20 questions · jusqu'à l'étoile de platine";
           const record =
             score === undefined ? "Pas encore tenté" : n === "doux" ? `Record : ${score} lueur${score > 1 ? "s" : ""}` : `Record : ${r === "eteint" ? "éteint" : LIGHTS[r!].nom} · ${score}/${NIVEAUX[n].sur}`;
           return (
@@ -210,9 +234,9 @@ function Hub({
 function Rules({ onBack }: { onBack: () => void }) {
   const rows: { r: Recompense; titre: string; texte: string }[] = [
     { r: "lueur", titre: "Lueurs", texte: "Petit défi : chaque bonne réponse allume une lueur. Pas de note." },
-    { r: "bronze", titre: "Bronze", texte: `À partir de ${SEUILS.sur10[0]}/10 ou ${SEUILS.sur20[0]}/20` },
-    { r: "argent", titre: "Argent", texte: `À partir de ${SEUILS.sur10[1]}/10 ou ${SEUILS.sur20[1]}/20` },
-    { r: "or", titre: "Or", texte: `À partir de ${SEUILS.sur10[2]}/10 ou ${SEUILS.sur20[2]}/20` },
+    { r: "etoile1", titre: "1 étoile", texte: `À partir de ${SEUILS.sur10[0]}/10 ou ${SEUILS.sur20[0]}/20` },
+    { r: "etoile2", titre: "2 étoiles", texte: `À partir de ${SEUILS.sur10[1]}/10 ou ${SEUILS.sur20[1]}/20` },
+    { r: "etoile3", titre: "3 étoiles", texte: `À partir de ${SEUILS.sur10[2]}/10 ou ${SEUILS.sur20[2]}/20` },
     { r: "platine", titre: "Platine", texte: "20/20 au grand examen, sans aucune faute" },
   ];
   return (
@@ -233,7 +257,7 @@ function Rules({ onBack }: { onBack: () => void }) {
             </div>
           ))}
         </div>
-        <p className={styles.muted}>En dessous, le réverbère reste éteint… pour l&apos;instant : tu peux retenter quand tu veux.</p>
+        <p className={styles.muted}>En dessous, le réverbère reste sans étoile… pour l&apos;instant : tu peux retenter quand tu veux.</p>
       </div>
     </>
   );
@@ -394,16 +418,16 @@ function Result({
   const r = rewardFor(niveau, score);
   const light = LIGHTS[r];
   const tier = nextTier(niveau, score);
-  const humeur: Humeur = r === "or" || r === "platine" ? "ravie" : r === "eteint" ? "pensive" : "contente";
+  const humeur: Humeur = r === "etoile3" || r === "platine" ? "ravie" : r === "eteint" ? "pensive" : "contente";
   const marks = [...SEUILS[niveau], ...(niveau === "sur20" ? [20] : [])];
-  const markColor = [LIGHTS.bronze.glass, LIGHTS.argent.glass, LIGHTS.or.glass, LIGHTS.platine.glass];
+  const markColor = [LIGHTS.etoile1.glass, LIGHTS.etoile2.glass, LIGHTS.etoile3.glass, LIGHTS.platine.glass];
 
   return (
     <>
       <SimpleHeader title={`${NIVEAUX[niveau].nom} · résultat`} onBack={onBack} />
       <div className={styles.body}>
         <div className={styles.scene}>
-          <NightScene glass={r === "eteint" ? null : light.glass} halo={light.halo} platine={r === "platine"} humeur={humeur} />
+          <NightScene glass={r === "eteint" ? null : light.glass} halo={light.halo} platine={r === "platine"} etoiles={ETOILES[r]} humeur={humeur} />
           <span className={styles.sceneLabel} style={{ background: light.pill }}>
             {NOM_LUMIERE[r]}
           </span>
@@ -419,9 +443,9 @@ function Result({
         </div>
         <p style={{ textAlign: "center", margin: "4px 0 0", fontWeight: 800, fontSize: 14 }}>
           {r === "platine"
-            ? "Sans faute ! La lumière de platine est à toi."
+            ? "Sans faute ! L'étoile de platine est à toi."
             : tier
-              ? `Encore ${tier.manque} point${tier.manque > 1 ? "s" : ""} pour la lumière ${tier.nom}.`
+              ? `Encore ${tier.manque} point${tier.manque > 1 ? "s" : ""} pour ${tier.nom}.`
               : "La plus belle lumière de l'épreuve est à toi !"}
         </p>
         {missed.length > 0 && (

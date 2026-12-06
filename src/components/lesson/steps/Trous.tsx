@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import styles from "../lesson.module.css";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer, LumiSays, Rich } from "../ui";
+import { AnswerBanner, Button, Footer, LumiSays, Rich, plain } from "../ui";
 import { useChallenge } from "./challenge";
 import { ChallengeTag } from "./Qcm";
 
@@ -40,28 +40,34 @@ export function Trous({ e }: { e: TrousEtape }) {
     <>
       <div className={styles.body}>
         <ChallengeTag label={e.tag} />
-        <h2 className={styles.title}>{e.titre}</h2>
+        <h2 className={styles.title}>
+          <Rich text={e.titre} />
+        </h2>
         {e.lumi && (
           <LumiSays humeur="pensive">
             <Rich text={e.lumi} />
           </LumiSays>
         )}
         <div className={styles.card}>
-          {e.contexte && <div className={styles.context}>{e.contexte}</div>}
+          {e.contexte && (
+            <div className={styles.context}>
+              <Rich text={e.contexte} />
+            </div>
+          )}
           <div className={styles.phrase} style={{ fontSize: 19 }}>
             {e.phrase.map((seg, i) => (
               <Fragment key={i}>
-                {seg}
+                <Rich text={seg} />
                 {i < e.attendus.length && (
                   <button
                     type="button"
-                    className={styles.hole}
+                    className={`${styles.hole} ${e.exposants?.includes(i) ? styles.holeExp : ""}`}
                     data-filled={placed[i] !== null}
                     data-state={verdict && marks[i] !== null ? (marks[i] ? "ok" : "ko") : undefined}
                     onClick={() => clear(i)}
                     aria-label={placed[i] !== null ? `Trou ${i + 1} : ${e.mots[placed[i]!]}, toucher pour vider` : `Trou ${i + 1}, vide`}
                   >
-                    {placed[i] !== null ? e.mots[placed[i]!] : "…"}
+                    {placed[i] !== null ? <Rich text={e.mots[placed[i]!]} /> : "…"}
                   </button>
                 )}
               </Fragment>
@@ -71,8 +77,8 @@ export function Trous({ e }: { e: TrousEtape }) {
         <div className={styles.sectionLabel}>Touche un mot pour le placer</div>
         <div className={styles.bank}>
           {e.mots.map((m, w) => (
-            <button key={w} type="button" className={styles.word} disabled={placed.includes(w)} aria-disabled={locked} onClick={() => place(w)} aria-label={m}>
-              {m}
+            <button key={w} type="button" className={styles.word} disabled={placed.includes(w)} aria-disabled={locked} onClick={() => place(w)} aria-label={plain(m)}>
+              <Rich text={m} />
             </button>
           ))}
         </div>
@@ -81,7 +87,7 @@ export function Trous({ e }: { e: TrousEtape }) {
         <AnswerBanner
           ok={verdict === "ok"}
           lueurs={lueurs}
-          texte={verdict === "ok" ? e.explication : e.indice ?? "Relis la phrase en entier : le sens doit être juste dans les deux trous."}
+          texte={verdict === "ok" ? e.explication : placed.map((p, i) => (p !== null && !marks[i] ? e.pieges?.[e.mots[p]] : undefined)).find(Boolean) ?? e.indice ?? "Relis la phrase en entier : le sens doit être juste dans les deux trous."}
           onAction={
             verdict === "ok"
               ? next

@@ -258,11 +258,45 @@ export function BrunoArt({ humeur }: { humeur: HumeurAmi }) {
   );
 }
 
+/** Rainette la grenouille : verte, grands yeux sur le dessus de la tête. */
+export function RainetteArt({ humeur }: { humeur: HumeurAmi }) {
+  return (
+    <g stroke={O} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
+      <ellipse cx="2" cy="1" rx="28" ry="4" fill={O} opacity="0.15" stroke="none" />
+      {/* Cuisses */}
+      <path d="M-14 -22 C-34 -26 -36 -4 -22 -2 L-6 -3 Z" fill="#4f9e4a" />
+      <path d="M18 -22 C38 -26 40 -4 26 -2 L10 -3 Z" fill="#4f9e4a" />
+      {/* Corps et ventre */}
+      <ellipse cx="2" cy="-22" rx="20" ry="20" fill="#6cc05a" />
+      <ellipse cx="2" cy="-18" rx="12" ry="13" fill="#e4f2b8" />
+      {/* Pattes avant */}
+      <path d="M-8 -20 L-12 -3 M-12 -3 l-6 1 M-12 -3 l1 3 M12 -20 L16 -3 M16 -3 l6 1 M16 -3 l-1 3" fill="none" />
+      {/* Tête large et yeux */}
+      <ellipse cx="2" cy="-47" rx="23" ry="16" fill="#6cc05a" />
+      <circle cx="-9" cy="-62" r="9" fill="#6cc05a" />
+      <circle cx="13" cy="-62" r="9" fill="#6cc05a" />
+      <circle cx="-9" cy="-62" r="5.6" fill="#ffffff" strokeWidth="1.6" />
+      <circle cx="13" cy="-62" r="5.6" fill="#ffffff" strokeWidth="1.6" />
+      <circle cx="-8" cy="-61.5" r="2.7" fill={O} stroke="none" />
+      <circle cx="13.5" cy="-61.5" r="2.7" fill={O} stroke="none" />
+      <ellipse cx="-13" cy="-44" rx="3.6" ry="2.4" fill="#f0a090" stroke="none" />
+      <ellipse cx="17" cy="-44" rx="3.6" ry="2.4" fill="#f0a090" stroke="none" />
+      <g transform="translate(2 -71)">
+        <Brows humeur={humeur} y={0} dx={7} />
+      </g>
+      <g transform="translate(2 -45)">
+        <Mouth humeur={humeur} y={0} w={9} />
+      </g>
+    </g>
+  );
+}
+
 export const AMIS: Record<Ami, { nom: string; Art: typeof NoisetteArt; avatarBg: string; tete: [number, number] }> = {
   noisette: { nom: "Noisette", Art: NoisetteArt, avatarBg: "#fbe3c8", tete: [5, -54] },
   pio: { nom: "Pio", Art: PioArt, avatarBg: "#e1e7f2", tete: [24, -54] },
   fil: { nom: "Fil", Art: FilArt, avatarBg: "#e7e0f4", tete: [0, -36] },
   bruno: { nom: "Bruno", Art: BrunoArt, avatarBg: "#efe2d0", tete: [5, -56] },
+  rainette: { nom: "Rainette", Art: RainetteArt, avatarBg: "#e1f0d4", tete: [2, -52] },
 };
 
 /** Tête de l'ami dans une pastille ronde (fil de discussion). */

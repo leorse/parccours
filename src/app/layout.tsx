@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fredoka, Geist, Geist_Mono, Nunito } from "next/font/google";
+import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { SessionProvider } from "@/components/SessionProvider";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
 			</head>
 			<body className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable} ${nunito.variable} antialiased`}>
 				<SessionProvider>{children}</SessionProvider>
+				<DebugOverlay />
 			</body>
 		</html>
 	);

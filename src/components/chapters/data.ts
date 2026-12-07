@@ -7,12 +7,13 @@ export const CHAPTERS: Record<string, string[][]> = {
     ["Multiplier et diviser des relatifs", "Puissances", "Équations", "Théorème de Pythagore", "Proportionnalité et pourcentages", "Statistiques"],
     [
       "Divisibilité et nombres premiers",
-      "Calcul sur les écritures fractionnaires et les puissances",
+      "Calculs numériques",
       "Proportionnalité et pourcentages",
       "Statistiques et probabilités",
       "Théorème de Thalès",
       "Fonctions",
       "Trigonométrie",
+      "Calcul littéral et identités remarquables",
     ],
   ],
   francais: [

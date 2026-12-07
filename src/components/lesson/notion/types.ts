@@ -1,0 +1,50 @@
+import type { Ami, Etape, Lecon } from "../types";
+
+// Une notion = une suite de réverbères : cours écrit en dur, exercices et évaluations
+// dont les valeurs sont tirées de « gabarits » à chaque essai.
+
+export type GabaritId = "G1" | "G2" | "G3" | "G4" | "G5" | "G6" | "G7" | "G8" | "G9" | "G10" | "G11" | "G12" | "G13" | "P1" | "P2" | "P3" | "P4";
+
+/** La forme que prend la question ; chaque gabarit déclare celles qu'il sait produire. */
+export type Format = "qcm" | "trous" | "saisie" | "nombre" | "vraiFaux" | "dialogue" | "ordre" | "ouverte" | "monologue" | "probleme";
+
+export type Source =
+  | { source: "fixe"; etape: Etape }
+  | {
+      source: "genere";
+      /** Plusieurs gabarits : l'un d'eux est tiré au sort. */
+      gabarit: GabaritId | GabaritId[];
+      format: Format;
+      /** Impose l'exposant (« au carré » ou « au cube »). */
+      n?: 2 | 3;
+    };
+
+export type Reverbere = {
+  type: Lecon["type"] | "dm" | "controle";
+  titre: string;
+  resume: string;
+  accroche: string;
+  puces: string[];
+  etapes: Source[];
+};
+
+export type Notion = {
+  id: string;
+  titre: string;
+  ami: Ami;
+  reverberes: Reverbere[];
+};
+
+export type Gabarit<T = unknown> = {
+  /** Notion travaillée, pour la liste « À revoir ». */
+  libelle: string;
+  /** Toutes les valeurs possibles. */
+  tirages: () => T[];
+  /** Identifiant d'un tirage, ex. « 9^3 ». */
+  cle: (t: T) => string;
+  /** Puissances que la question utilise : deux questions d'un essai n'en partagent aucune. */
+  couples: (t: T) => string[];
+  /** Exposant du tirage, pour `Source.n`. */
+  exposant?: (t: T) => number;
+  formats: Partial<Record<Format, (t: T, alea: () => number) => Etape>>;
+};

@@ -8,12 +8,8 @@ const COURSES: Record<string, string[]> = {
     "Décomposer un nombre en produit de facteurs premiers",
     "Simplifier une fraction pour la rendre irréductible",
   ],
-  "math/3ème/1": [
-    "Additionner et soustraire des fractions",
-    "Multiplier et diviser des fractions",
-    "Calculer avec des puissances",
-    "Utiliser la notation scientifique",
-  ],
+  // Les 4 blocs de notions du chapitre (22 notions ; N1 est rédigée, cf. lesson/notion/).
+  "math/3ème/1": ["Comprendre les puissances", "La notation scientifique", "Utiliser les grandeurs", "Les priorités opératoires"],
   "math/3ème/2": [
     "Reconnaître une situation de proportionnalité",
     "Calculer une quatrième proportionnelle",
@@ -32,6 +28,9 @@ const COURSES: Record<string, string[]> = {
   ],
   "math/3ème/5": ["Notion de fonction", "Image et antécédent", "Fonctions linéaires et affines"],
   "math/3ème/6": ["Cosinus, sinus et tangente", "Calculer une longueur", "Calculer un angle"],
+  "math/3ème/7": ["Développer et réduire", "Factoriser avec les identités remarquables", "Résoudre une équation produit"],
+  "math/6ème/3": ["Droites parallèles et perpendiculaires", "Tracer des cercles", "Mesurer et construire des angles"],
+  "histoire-geo/3ème/2": ["Une guerre mondiale (1939-1945)", "La France dans la guerre", "Génocides et crimes de masse"],
 };
 
 // En attendant le vrai contenu des autres chapitres.

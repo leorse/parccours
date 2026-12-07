@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { ParkLamp } from "../park/LampView";
 import styles from "./lesson.module.css";
 import { useDebugEcran } from "@/lib/debug";
 import { reponseEtape } from "../debug/reponses";
+import { avecCalcul, CalculetteContext } from "./Calculette";
 import { ParkScene } from "./scenes";
 import { StepContext, type StepApi } from "./stepContext";
 import { lessonVars } from "./tokens";
@@ -49,6 +51,7 @@ function countsAs(e: Etape, tuile: NonNullable<Lecon["tuile"]>, l: Lecon) {
 }
 
 export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete }: Props) {
+  const fromPark = !!useContext(ParkLamp);
   const [step, setStep] = useState(-1); // -1 : écran d'ouverture
   const [header, setHeader] = useState<{ n: number; total: number; lantern: boolean } | null>(null);
   const store = useRef(new Map<string, unknown>()).current;
@@ -58,6 +61,12 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
   const tuile = lecon.tuile ?? "défis";
   const etape = step >= 0 ? lecon.etapes[step] : undefined;
   const sobre = isSobre(etape, lecon);
+  const calcul =
+    label.startsWith("MATH") &&
+    (etape?.k === "nombre" ||
+      etape?.k === "probleme" ||
+      (etape?.k === "qcm" && avecCalcul(etape.enonce, etape.contexte, etape.phrase, etape.options.map((o) => o.texte))) ||
+      (etape?.k === "trous" && avecCalcul(etape.phrase, etape.mots)));
 
   // Numéros des défis (« DÉFI 1 », « DÉFI 2 »…).
   const defis = useMemo(() => {
@@ -185,7 +194,7 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
   }
 
   return (
-    <div className={`${styles.root} ${sobre ? styles.sobre : ""}`} style={lessonVars(ground, sobre)}>
+    <div className={`${styles.root} ${sobre ? styles.sobre : ""} ${fromPark ? styles.fromPark : ""}`} style={lessonVars(ground, sobre)}>
       <div className={styles.column}>
         {etape && api ? (
           <>
@@ -198,7 +207,9 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
             />
             <StepContext.Provider value={api}>
               {/* key : chaque étape repart de sa propre mémoire */}
-              <StepBody key={step}>{renderStep(etape)}</StepBody>
+              <CalculetteContext.Provider key={step} value={calcul}>
+                <StepBody>{renderStep(etape)}</StepBody>
+              </CalculetteContext.Provider>
             </StepContext.Provider>
           </>
         ) : (

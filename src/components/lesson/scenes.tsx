@@ -1,7 +1,11 @@
+import { useContext } from "react";
+import { LampView, ParkLamp } from "../park/LampView";
 import { landPalette, mix } from "../space/color";
 import { Bush, ConeTree, Lamp, RoundTree, Lantern } from "../space/decor";
 import { AMIS, LumiArt, LumiDefs, type HumeurAmi } from "./characters";
 import { HaloEtoiles } from "../space/stars";
+import { LUMIERES_10 } from "../evaluation/lueurs";
+import { LIGHTS } from "../exam/rewards";
 import type { Ami, Humeur } from "./types";
 import styles from "./lesson.module.css";
 
@@ -30,10 +34,21 @@ function Defs({ glow = "#fff3b0" }: { glow?: string }) {
 /* Le parc : ouverture et bilan                                        */
 /* ------------------------------------------------------------------ */
 
-/** Scène du parc avec le réverbère de la leçon (qui clignote, ou allumé au bilan). */
-export function ParkScene({ ground, lit, humeur = "contente", tall = false }: { ground: string; lit: boolean; humeur?: Humeur; tall?: boolean }) {
+/**
+ * Scène du parc avec le réverbère de la leçon (qui clignote, ou allumé au bilan).
+ * `niveau` : récompense déjà obtenue (0 éteint, 1 à 3 étoiles, 4 platine), montrée comme dans le parc.
+ */
+export function ParkScene({ ground, lit: litProp, humeur = "contente", tall = false, niveau }: { ground: string; lit: boolean; humeur?: Humeur; tall?: boolean; niveau?: number }) {
+  const lamp = useContext(ParkLamp);
   const land = landPalette(ground);
+  const note = niveau !== undefined;
+  const lit = note || litProp;
+  const reward = note ? LIGHTS[LUMIERES_10[niveau]] : null;
+  // Milieu du sentier à hauteur du réverbère : les étoiles y sont centrées.
+  const halo = tall ? { x: 197, y: 204 } : { x: 196, y: 140 };
   const h = tall ? 300 : 210;
+  // Ouverte depuis le parc : gros plan sur le réverbère choisi.
+  if (lamp) return <LampView {...lamp} ground={ground} lit={litProp} humeur={humeur} tall={tall} />;
   const path = tall ? "M250 -10 C200 60 300 120 220 180 C150 230 210 280 180 320" : "M230 -10 C200 40 290 80 220 130 C170 165 200 200 180 230";
   return (
     <svg viewBox={`0 0 360 ${h}`} className={styles.sceneSvg} role="img" aria-label={lit ? "Le réverbère est allumé" : "Le réverbère de la leçon clignote"}>
@@ -41,15 +56,20 @@ export function ParkScene({ ground, lit, humeur = "contente", tall = false }: { 
       <rect width="360" height={h} fill={ground} />
       <path d={path} fill="none" stroke={O} strokeWidth="44" strokeLinecap="round" />
       <path d={path} fill="none" stroke={land.path} strokeWidth="38" strokeLinecap="round" />
-      <ellipse cx={tall ? 255 : 245} cy={tall ? 205 : 140} rx="80" ry="44" fill="url(#scene-pool)" className={lit ? undefined : styles.flicker} />
+      {!niveau && niveau !== 0 && <ellipse cx={tall ? 255 : 245} cy={tall ? 205 : 140} rx="80" ry="44" fill="url(#scene-pool)" className={lit ? undefined : styles.flicker} />}
+      {!!niveau && (
+        <g className={styles.candle}>
+          <HaloEtoiles n={niveau === 4 ? "platine" : (niveau as 1 | 2 | 3)} x={halo.x} y={halo.y} s={1.25} />
+        </g>
+      )}
       <RoundTree x={tall ? 56 : 70} y={tall ? 92 : 100} s={1.1} crown={land.foliage} light={land.foliageLight} />
       <ConeTree x={330} y={tall ? 80 : 70} s={0.9} fill={land.foliageDark} />
       <Bush x={44} y={h - 34} s={1} fill={land.foliage} light={land.foliageLight} />
       <Bush x={352} y={h - 20} s={0.8} fill={land.foliage} light={land.foliageLight} />
       <g transform={`translate(${tall ? 268 : 282} ${tall ? 200 : 130}) scale(${tall ? 1.4 : 1.2})`}>
-        <Lamp x={0} y={0} double={false} state={lit ? "on" : "next"} glowFill="url(#scene-glow)" flickerClassName={styles.flicker} candleClassName={styles.candle} />
+        <Lamp x={0} y={0} double={false} state={lit ? "on" : "next"} glass={reward?.glass} glowFill={niveau === 0 ? "none" : "url(#scene-glow)"} flickerClassName={styles.flicker} candleClassName={styles.candle} />
       </g>
-      <g transform={`translate(${tall ? 150 : 160} ${tall ? 175 : 108}) scale(1.25)`} className={styles.bob}>
+      <g transform={`translate(${note ? 100 : tall ? 150 : 160} ${tall ? (note ? 140 : 175) : 108}) scale(1.25)`} className={styles.bob}>
         <LumiArt humeur={humeur} />
       </g>
     </svg>

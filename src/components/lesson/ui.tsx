@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useContext, useState, type ReactNode } from "react";
 import styles from "./lesson.module.css";
 import { Lumi } from "./characters";
+import { Calculette, CalculetteContext } from "./Calculette";
 import type { Humeur, Rich as RichText } from "./types";
 
 /* ------------------------------------------------------------------ */
@@ -119,6 +120,11 @@ export const Icons = {
       <path d="M8 5 L21 5 L21 19 L8 19 L2 12 Z M11 9 L17 15 M17 9 L11 15" {...ICON} strokeWidth={2.2} />
     </svg>
   ),
+  calculator: (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <path d="M5 3 L19 3 L19 21 L5 21 Z M8 7 L16 7 M8.5 12 L8.5 12.1 M12 12 L12 12.1 M15.5 12 L15.5 12.1 M8.5 16.5 L8.5 16.6 M12 16.5 L12 16.6 M15.5 16.5 L15.5 16.6" {...ICON} strokeWidth={2.4} />
+    </svg>
+  ),
   check: (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style={{ flex: "none", marginTop: 1 }}>
       <circle cx="12" cy="12" r="10" fill="#2c6b55" />
@@ -197,7 +203,27 @@ export function LumiSays({ children, humeur = "contente", size = 56 }: { childre
 }
 
 export function Footer({ children }: { children: ReactNode }) {
-  return <div className={styles.footer}>{children}</div>;
+  const calcul = useContext(CalculetteContext);
+  const [ouverte, setOuverte] = useState(false);
+  if (!calcul) return <div className={styles.footer}>{children}</div>;
+
+  function basculer() {
+    // Ferme le clavier du téléphone s'il était ouvert sur un champ réponse.
+    (document.activeElement as HTMLElement | null)?.blur();
+    setOuverte(!ouverte);
+  }
+
+  return (
+    <div className={styles.footer}>
+      {ouverte && <Calculette />}
+      <div className={styles.footerRow}>
+        <div className={styles.footerMain}>{children}</div>
+        <button type="button" className={`${styles.btn} ${styles.btnLight} ${styles.calcToggle}`} onClick={basculer} aria-label={ouverte ? "Fermer la calculette" : "Ouvrir la calculette"} aria-expanded={ouverte}>
+          {ouverte ? Icons.close : Icons.calculator}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */

@@ -6,6 +6,7 @@ import { SubjectScreen } from "./subjects/SubjectScreen";
 import { ChapterScreen } from "./chapters/ChapterScreen";
 import { CourseScreen } from "./courses/CourseScreen";
 import { ParkScreen } from "./park/ParkScreen";
+import { ParkLamp } from "./park/LampView";
 import { LessonScreen } from "./lesson/LessonScreen";
 import { ExamFlow } from "./exam/ExamFlow";
 import { Evaluation } from "./evaluation/Evaluation";
@@ -29,7 +30,7 @@ type State =
   | { screen: "subjects"; from: "menu" | "chapters"; subjectId?: string; year?: string }
   | { screen: "chapters"; subjectId: string; year: string; returnFrom?: number }
   | { screen: "courses"; subjectId: string; year: string; chapterIndex: number; arriveDir?: TravelDir }
-  | ({ screen: "park" } & ParkRef)
+  | ({ screen: "park"; retour?: number } & ParkRef)
   | ({ screen: "lesson"; index: number } & ParkRef)
   | ({ screen: "exam" } & ParkRef);
 
@@ -113,6 +114,7 @@ export function AppFlow() {
       return (
         <ParkScreen
           niveaux={niveaux}
+          retour={state.retour}
           key={key}
           parkKey={key}
           ground={subjectInfo(subjectId, year, chapterIndex).ground}
@@ -131,7 +133,14 @@ export function AppFlow() {
       const key = parkKey(subjectId, year, chapterIndex, courseIndex);
       const info = subjectInfo(subjectId, year, chapterIndex);
       const courseTitle = getCourses(subjectId, year, chapterIndex)[courseIndex] ?? "";
-      const backToPark = () => setState({ screen: "park", subjectId, year, chapterIndex, courseIndex, dir });
+      // Au retour, le parc dézoome depuis le réverbère de la leçon.
+      const backToPark = () => setState({ screen: "park", subjectId, year, chapterIndex, courseIndex, dir, retour: index });
+      const hasExam = !!getExam(chapterKey(subjectId, year, chapterIndex));
+      const zoomed = (screenNode: React.ReactNode) => (
+        <ParkLamp.Provider value={{ parkKey: key, index, hasExam }}>
+          <div style={{ position: "fixed", inset: 0, background: info.ground }}>{screenNode}</div>
+        </ParkLamp.Provider>
+      );
       const screen = {
         ground: info.ground,
         label: `${info.subjectLabel} · ${info.chapterTitle}`,
@@ -143,12 +152,12 @@ export function AppFlow() {
         },
       };
       const rev = getReverbere(key, index);
-      if (!rev) return <LessonScreen key={`${key}/${index}`} lecon={getLesson(key, index, courseTitle)} {...screen} />;
+      if (!rev) return zoomed(<LessonScreen key={`${key}/${index}`} lecon={getLesson(key, index, courseTitle)} {...screen} />);
       const { notion, reverbere } = rev;
       if (reverbere.type === "dm" || reverbere.type === "controle") {
-        return <Evaluation key={`${key}/${index}`} parkKey={key} index={index} notion={notion} reverbere={reverbere} ground={info.ground} label={screen.label} onExit={backToPark} />;
+        return zoomed(<Evaluation key={`${key}/${index}`} parkKey={key} index={index} notion={notion} reverbere={reverbere} ground={info.ground} label={screen.label} onExit={backToPark} />);
       }
-      return <NotionLesson key={`${key}/${index}`} id={`${key}/${index}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} {...screen} />;
+      return zoomed(<NotionLesson key={`${key}/${index}`} id={`${key}/${index}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} {...screen} />);
     }
 
     case "exam": {

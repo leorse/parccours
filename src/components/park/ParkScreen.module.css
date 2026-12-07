@@ -74,8 +74,13 @@
 	}
 }
 
-.leaving .header {
+.leaving .header,
+.zooming .header {
 	opacity: 0;
+}
+
+.zooming {
+	pointer-events: none;
 }
 
 /* ---------- Réverbère de la prochaine leçon : ampoule sur le point de claquer ---------- */

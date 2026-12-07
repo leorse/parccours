@@ -10,6 +10,7 @@ import { NightScene, ParkScene } from "../lesson/scenes";
 import { lessonVars } from "../lesson/tokens";
 import type { Humeur, NiveauExamen, QuestionExamen, Recompense } from "../lesson/types";
 import { Button, Footer, Icons, LanternIcon, LumiSays, Tag } from "../lesson/ui";
+import { avecCalcul, CalculetteContext } from "../lesson/Calculette";
 import { bestReward, ETOILES, LIGHTS, NIVEAUX, nextTier, rewardFor, SEUILS } from "./rewards";
 
 type Props = {
@@ -130,7 +131,7 @@ export function ExamFlow({ chapterKey, label, chapterTitle, ground, questions, o
       <div className={styles.column}>
         {phase.k === "hub" && <Hub label={label} chapterTitle={chapterTitle} best={best} levels={levels} onBack={back} onStart={start} onRules={() => setPhase({ k: "rules" })} />}
         {phase.k === "rules" && <Rules onBack={back} />}
-        {phase.k === "exam" && <Question p={phase} onBack={back} onClose={() => setPhase({ k: "hub" })} onChange={setPhase} onFinish={finish} />}
+        {phase.k === "exam" && <Question math={chapterKey.startsWith("math/")} p={phase} onBack={back} onClose={() => setPhase({ k: "hub" })} onChange={setPhase} onFinish={finish} />}
         {phase.k === "result" && (phase.correction ? <Correction p={phase} onBack={back} /> : <Result p={phase} ground={ground} onBack={back} onExit={exit} onRetry={() => start(phase.niveau)} onCorrection={() => setPhase({ ...phase, correction: true })} />)}
       </div>
     </div>
@@ -268,12 +269,14 @@ function Rules({ onBack }: { onBack: () => void }) {
 /* ------------------------------------------------------------------ */
 
 function Question({
+  math,
   p,
   onBack,
   onClose,
   onChange,
   onFinish,
 }: {
+  math: boolean;
   p: Extract<Phase, { k: "exam" }>;
   onBack: () => void;
   onClose: () => void;
@@ -343,13 +346,15 @@ function Question({
           <span className={styles.muted}>Pas de correction pendant l&apos;examen : tu verras tout à la fin. Tu peux revenir sur une question.</span>
         </div>
       </div>
-      <Footer>
-        {last ? (
-          <Button onClick={() => onFinish(p)}>Terminer l&apos;examen</Button>
-        ) : (
-          <Button onClick={() => onChange({ ...p, i: p.i + 1 })}>Suivante</Button>
-        )}
-      </Footer>
+      <CalculetteContext.Provider value={math && avecCalcul(q.enonce, q.options)}>
+        <Footer key={p.i}>
+          {last ? (
+            <Button onClick={() => onFinish(p)}>Terminer l&apos;examen</Button>
+          ) : (
+            <Button onClick={() => onChange({ ...p, i: p.i + 1 })}>Suivante</Button>
+          )}
+        </Footer>
+      </CalculetteContext.Provider>
     </>
   );
 }

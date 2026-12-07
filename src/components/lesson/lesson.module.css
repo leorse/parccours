@@ -22,6 +22,26 @@
 	animation: fadeIn 0.35s ease both;
 }
 
+/* Arrivée par le zoom du parc : la miniature est déjà en place, le reste apparaît autour. */
+.fromPark {
+	animation: none;
+}
+
+.fromPark .column {
+	animation: fromGround 0.4s ease both;
+}
+
+.fromPark .header,
+.fromPark .footer {
+	animation: fadeIn 0.4s ease both;
+}
+
+@keyframes fromGround {
+	from {
+		background: var(--ground);
+	}
+}
+
 /* Colonne au format téléphone : plein écran sur mobile, centrée sur ordinateur */
 .column {
 	position: relative;
@@ -1839,4 +1859,61 @@
 	.progressFill {
 		transition: none;
 	}
+}
+
+/* ---------- Calculette (dans le pied d'écran) ---------- */
+
+.footerRow {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.footerMain {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.calcToggle {
+	flex: none;
+	width: 56px;
+	padding: 0;
+	display: grid;
+	place-items: center;
+}
+
+.calculette {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.calcScreen {
+	display: flex;
+	justify-content: flex-end;
+	overflow-x: auto;
+	padding: 6px 12px;
+	border: 2px solid var(--outline);
+	border-radius: 10px;
+	background: #ffffff;
+	font-family: var(--font-fredoka), sans-serif;
+	font-size: 24px;
+	color: var(--outline);
+	white-space: nowrap;
+}
+
+.calcKeys {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+	padding-bottom: 4px;
+	touch-action: manipulation;
+}
+
+.keyWide {
+	grid-column: span 2;
+	display: grid;
+	place-items: center;
 }

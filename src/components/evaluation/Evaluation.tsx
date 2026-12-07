@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useDebugEcran } from "@/lib/debug";
 import { reponseEtape } from "../debug/reponses";
 import { getProgress, marquerVus, sauverDM, terminerEvaluation, useProgress, type EssaiDM } from "@/lib/progress";
 import { ETOILES, LIGHTS } from "../exam/rewards";
+import { avecCalcul, CalculetteContext } from "../lesson/Calculette";
 import { Lumi } from "../lesson/characters";
+import { ParkLamp } from "../park/LampView";
 import styles from "../lesson/lesson.module.css";
 import { choisir, construire, gabaritDe, nouvelleGraine } from "../lesson/notion/tirage";
 import { GABARITS } from "../lesson/notion/gabarits";
@@ -38,6 +40,7 @@ type Resultat = { copie: Copie; justes: boolean[]; note: number; gagne: number; 
 type Phase = { k: "ouverture" } | { k: "questions"; copie: Copie } | { k: "analyse" } | { k: "resultat"; r: Resultat; correction: boolean };
 
 export function Evaluation({ parkKey, index, notion, reverbere, ground, label, onExit }: Props) {
+  const fromPark = !!useContext(ParkLamp);
   const dm = reverbere.type === "dm";
   const key = `${parkKey}/${index}`;
   const nom = dm ? "Devoir maison" : "Contrôle";
@@ -136,14 +139,14 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
   }));
 
   return (
-    <div className={styles.root} style={lessonVars(ground)}>
+    <div className={`${styles.root} ${fromPark ? styles.fromPark : ""}`} style={lessonVars(ground)}>
       <div className={styles.column}>
         {phase.k === "ouverture" && (
           <>
             <Entete titre={notion.titre} onBack={back} />
             <div className={styles.body}>
               <div className={styles.scene}>
-                <ParkScene ground={ground} lit={!!record && record.meilleur > 0} tall />
+                <ParkScene ground={ground} lit={false} niveau={record?.meilleur} tall />
               </div>
               <Tag icon="star">{nom}</Tag>
               <div className={styles.kicker}>{label}</div>
@@ -260,13 +263,15 @@ function Questions({ dm, nom, copie, onChange, onBack, onClose, onEnd }: { dm: b
           <span className={styles.muted}>Pas de correction avant la fin. Tu peux revenir sur une question.</span>
         </div>
       </div>
-      <Footer>
-        {i === qs.length - 1 ? (
-          <Button onClick={onEnd}>{dm ? "Rendre mon DM" : "Terminer l'examen"}</Button>
-        ) : (
-          <Button onClick={() => onChange({ ...copie, i: i + 1 })}>Suivante</Button>
-        )}
-      </Footer>
+      <CalculetteContext.Provider value={qs[i].k !== "ouverte" && avecCalcul(qs[i])}>
+        <Footer key={i}>
+          {i === qs.length - 1 ? (
+            <Button onClick={onEnd}>{dm ? "Rendre mon DM" : "Terminer l'examen"}</Button>
+          ) : (
+            <Button onClick={() => onChange({ ...copie, i: i + 1 })}>Suivante</Button>
+          )}
+        </Footer>
+      </CalculetteContext.Provider>
     </>
   );
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terrier de Gribouille — maquette</title>
-<meta name="claude:search" content="Maquette interactive d'un terrier de cochon d'Inde vu du dessus, creusé dans la terre avec racines, cailloux et lanternes. La pièce à vivre existe dès le départ, la lumière du jour entre par le bas ; chaque leçon terminée creuse une galerie et ouvre une pièce thématique, puis l'éclaire et la meuble. La carte se fait glisser et un petit cochon d'Inde s'y promène tout seul. Style dessin plat brun, proche d'un jeu de colonie souterraine ou d'une fourmilière.">
+<meta name="claude:search" content="Maquette interactive d'un terrier de cochon d'Inde vu du dessus, creusé dans la terre avec racines, cailloux et lanternes. La pièce à vivre existe dès le départ ; chaque leçon ouvre une longue pièce dédiée à une matière, dont le fond reste dans le noir. Les étoiles des contrôles font apparaître des récompenses et creusent de nouvelles zones. La carte se fait glisser et un petit cochon d'Inde s'y promène. Style dessin plat brun, proche d'un jeu de colonie souterraine.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -20,44 +20,47 @@ body{background:#140c07;color:#f3e9d8;font:15px/1.4 system-ui,-apple-system,"Seg
 .hint{position:absolute;left:14px;right:14px;bottom:66px;text-align:center;padding:8px 12px;border-radius:12px;background:#000b;color:#e8d9bf;font-size:13px;transition:opacity .8s;pointer-events:none}
 .hint.gone{opacity:0}
 .dig{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:999px;font-size:15px;box-shadow:0 4px 14px #000a;white-space:nowrap}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:#1d130aee;border-top:2px solid #5a3f24;border-radius:18px 18px 0 0;padding:12px 12px 14px;transform:translateY(105%);transition:transform .35s ease}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:82%;overflow:auto;background:#1d130af2;border-top:2px solid #5a3f24;border-radius:18px 18px 0 0;padding:12px 12px 14px;transform:translateY(105%);transition:transform .35s ease}
 .sheet.open{transform:none}
 .sheet .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800;color:#ffd98a}
 .sheet .top button{margin:0;background:#3a2a1a;color:#e8d9bf;padding:4px 10px}
 .panel{flex:1 1 300px;max-width:360px;min-width:280px}
 h1{font-size:20px;margin:4px 0 4px;color:#ffd98a}
 .sub{color:#bba98f;margin:0 0 14px;font-size:13px}
-.card{display:flex;align-items:center;gap:10px;background:#241709;border:1px solid #4a3019;border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.card{background:#241709;border:1px solid #4a3019;border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.l1{display:flex;align-items:center;gap:8px}
+.l2{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.l2 .lbl{font-size:12px;color:#bba98f;margin-right:2px}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0006}
-.card .nom{font-weight:700;min-width:74px}
-.pips{display:flex;gap:4px}
-.pip{width:10px;height:10px;border-radius:50%;background:#4a3a2a}
-.pip.on{background:#ffd25e;box-shadow:0 0 6px #ffd25e}
-button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:7px 10px;background:#ffd25e;color:#2a170c;font-weight:700;margin-left:auto}
+.nom{font-weight:700}
+.st{margin-left:auto;font-weight:800;color:#ffd25e}
+.next{font-size:12px;color:#a8977d;margin-top:5px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:7px 10px;background:#ffd25e;color:#2a170c;font-weight:700}
 button:hover{filter:brightness(1.08)}
-button[disabled]{background:#3a2a1a;color:#8d7a62;cursor:default;filter:none}
+.l2 button{padding:6px 9px;font-size:13px}
+.l2 button.pl{background:#dfe9ff}
 .row{display:flex;gap:8px;margin-top:12px}
 .row button{margin:0;background:#3a2a1a;color:#e8d9bf;flex:1}
 .rules{margin:16px 0 0;padding:12px;border-radius:12px;background:#1d130a;border:1px dashed #5a3f24;color:#cdbb9f;font-size:13px}
 .rules b{color:#ffd98a}
 
-/* Pièces : chaque pièce a un morceau dans chaque calque */
+/* Morceaux de décor qui apparaissent */
 .rm{opacity:0;pointer-events:none}
-.rm.on{opacity:1;pointer-events:auto;transition:opacity .5s}
+.rm.on{opacity:1;pointer-events:auto;transition:opacity .6s}
 .pop{transform:scale(.35);transition:transform .8s cubic-bezier(.2,1.3,.4,1)}
 .rm.on .pop{transform:scale(1)}
-.rm [data-l],.rm [data-need]{transition:opacity .7s,transform .8s cubic-bezier(.2,1.3,.4,1);transform-box:fill-box;transform-origin:center}
-.rm:not(.l2) [data-l="2"],.rm:not(.l3) [data-l="3"]{opacity:0;transform:scale(.4)}
-.rm:not(.l2) [data-need="2"],.rm:not(.l3) [data-need="3"]{opacity:0}
+.item{transform:scale(0);opacity:0;transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.2,1.5,.4,1),opacity .3s}
+.item.on{transform:scale(1);opacity:1}
+.fog{transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
 .click{cursor:pointer}
 .tun{visibility:hidden}
 .tun.on{visibility:visible;transition:stroke-dashoffset 1s ease-out}
 .sg{opacity:0;transition:opacity .6s .7s}
 .sg.on{opacity:1}
 .glow{animation:flick 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-.worm{animation:twinkle 1.8s ease-in-out infinite alternate}
 @keyframes flick{0%{opacity:.75;transform:scale(.95)}50%{opacity:1;transform:scale(1.04)}100%{opacity:.85;transform:scale(.98)}}
-@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+.plat{animation:plat 2s ease-in-out infinite alternate}
+@keyframes plat{from{opacity:.5}to{opacity:1}}
 .lab{font:800 15px system-ui,sans-serif;fill:#fff3dc;paint-order:stroke;stroke:#1b0e06;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
 .mote{animation:mote 7s linear infinite;transform-box:fill-box}
 @keyframes mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(18px,-260px);opacity:0}}
@@ -86,17 +89,20 @@ button[disabled]{background:#3a2a1a;color:#8d7a62;cursor:default;filter:none}
     <svg id="svg" viewBox="0 0 420 756" preserveAspectRatio="xMidYMid slice" aria-label="Plan du terrier de Gribouille vu du dessus">
       <defs>
         <radialGradient id="lg"><stop offset="0" stop-color="#ffd778" stop-opacity=".9"/><stop offset=".45" stop-color="#ffb84a" stop-opacity=".3"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pg"><stop offset="0" stop-color="#e4f0ff" stop-opacity=".95"/><stop offset=".5" stop-color="#b8d4ff" stop-opacity=".35"/><stop offset="1" stop-color="#b8d4ff" stop-opacity="0"/></radialGradient>
         <radialGradient id="hole"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset=".55" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        <radialGradient id="fhi"><stop offset="0" stop-color="#d9a46e" stop-opacity=".75"/><stop offset="1" stop-color="#d9a46e" stop-opacity="0"/></radialGradient>
+        <radialGradient id="fhi"><stop offset="0" stop-color="#d9a46e" stop-opacity=".35"/><stop offset="1" stop-color="#d9a46e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="fogR" x1="0" x2="1"><stop offset="0" stop-color="#050201" stop-opacity="0"/><stop offset=".3" stop-color="#050201" stop-opacity=".88"/><stop offset=".55" stop-color="#050201" stop-opacity="1"/></linearGradient>
+        <linearGradient id="fogL" x1="1" x2="0"><stop offset="0" stop-color="#050201" stop-opacity="0"/><stop offset=".3" stop-color="#050201" stop-opacity=".88"/><stop offset=".55" stop-color="#050201" stop-opacity="1"/></linearGradient>
         <linearGradient id="dayline" gradientUnits="userSpaceOnUse" x1="0" y1="1500" x2="0" y2="1150"><stop offset="0" stop-color="#fff6d2" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe7a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></linearGradient>
-        <mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="1500">
-          <rect width="800" height="1500" fill="#fff"/>
+        <mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="1800" height="1500">
+          <rect width="1800" height="1500" fill="#fff"/>
           <g id="holes"></g>
           <circle id="gbHole" r="120" fill="url(#hole)"/>
         </mask>
       </defs>
       <g id="world">
-        <rect width="800" height="1500" fill="#3a2315"/>
+        <rect width="1800" height="1500" fill="#3a2315"/>
         <g id="earth"></g>
         <g id="Lout"></g>
         <g id="Lrim"></g>
@@ -108,19 +114,20 @@ button[disabled]{background:#3a2a1a;color:#8d7a62;cursor:default;filter:none}
         <g id="LrootF" stroke="#5e3920" stroke-linecap="round" fill="none"></g>
         <g id="LrootH" stroke="#7f5233" stroke-linecap="round" fill="none" transform="translate(-.8 -.8)"></g>
         <g id="Llamp"></g>
+        <g id="Lfog" pointer-events="none"></g>
         <g id="gb"><g id="gbrot"></g></g>
-        <rect width="800" height="1500" fill="#060201" opacity=".72" mask="url(#lm)" pointer-events="none"/>
+        <rect width="1800" height="1500" fill="#060201" opacity=".72" mask="url(#lm)" pointer-events="none"/>
         <g id="Lglow" pointer-events="none" style="mix-blend-mode:screen"></g>
         <g id="Llab"></g>
         <g id="fx" pointer-events="none"></g>
         <g id="bub" opacity="0"><rect rx="11" fill="#fff8e6" stroke="#2a170c" stroke-width="2"/><path fill="#fff8e6" stroke="#2a170c" stroke-width="2" d="M-6 1.5L0 10L6 1.5Z"/><text text-anchor="middle" font-size="15" font-weight="800" fill="#2a170c" font-family="system-ui,sans-serif"></text></g>
       </g>
     </svg>
-    <div class="hud"><span id="hudRooms">Pièces 1 / 7</span><button id="follow" class="hide">🎯 Gribouille</button></div>
-    <div class="hint" id="hint">Glisse pour explorer. Touche « Terminer une leçon » pour creuser une nouvelle pièce.</div>
-    <button class="dig" id="openSheet">📚 Terminer une leçon</button>
+    <div class="hud"><span id="hudRooms">Pièces 1 / 7</span><span id="hudStars">★ 0</span><button id="follow" class="hide">🎯 Gribouille</button></div>
+    <div class="hint" id="hint">Glisse pour explorer. Touche le bouton ci-dessous pour terminer une leçon.</div>
+    <button class="dig" id="openSheet">📚 Leçons et contrôles</button>
     <div class="sheet" id="sheet">
-      <div class="top"><span>Quelle leçon as-tu terminée ?</span><button id="closeSheet">✕</button></div>
+      <div class="top"><span>Qu'as-tu terminé ?</span><button id="closeSheet">✕</button></div>
       <div id="cards"></div>
       <div class="row"><button id="all">Tout débloquer</button><button id="reset">Recommencer</button></div>
     </div>
@@ -128,12 +135,13 @@ button[disabled]{background:#3a2a1a;color:#8d7a62;cursor:default;filter:none}
 
   <div class="panel">
     <h1>Terrier de Gribouille</h1>
-    <p class="sub">Maquette : le bouton « 📚 Terminer une leçon », en bas de la carte, simule la fin d'une leçon. Glisse la carte pour explorer, touche une pièce pour y envoyer Gribouille, touche Gribouille pour le caresser.</p>
+    <p class="sub">Maquette : le bouton « 📚 Leçons et contrôles », en bas de la carte, simule une leçon terminée ou un contrôle réussi. Glisse la carte pour explorer, touche une pièce pour y envoyer Gribouille, touche Gribouille pour le caresser.</p>
     <div class="rules">
       <b>Règle de la maquette</b><br>
       La <b>pièce à vivre</b> existe dès le début ; la lumière du jour entre par le bas.<br>
-      Leçon 1 d'un cours → une galerie se creuse et <b>sa pièce</b> apparaît.<br>
-      Leçons 2 et 3 → <b>plus de lanternes</b> et du <b>mobilier</b> (idée à valider).
+      Première leçon d'une matière → la galerie se creuse et on découvre l'<b>entrée de sa pièce</b>. Le fond reste dans le noir.<br>
+      Les <b>étoiles des contrôles</b> débloquent des <b>récompenses</b> (à 1, 3, 5, 8, 11 et 15 ★). Quand une récompense n'a plus de place, la pièce <b>s'allonge</b> : le noir recule et une nouvelle zone apparaît, avec ses récompenses.<br>
+      L'<b>étoile de platine</b> vaut 3 ★ et pose un trophée à l'entrée de la pièce.
     </div>
   </div>
 </div>
@@ -143,7 +151,7 @@ button[disabled]{background:#3a2a1a;color:#8d7a62;cursor:default;filter:none}
 const NS = "http://www.w3.org/2000/svg";
 const $ = (s) => document.querySelector(s);
 const S = 'stroke="#2a170c" stroke-width="1.4" stroke-linejoin="round"';
-const W = 800, H = 1500, VW = 420, VH = 756;
+const W = 1800, H = 1500, VW = 420, VH = 756;
 const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const R = rng(42);
@@ -166,191 +174,236 @@ function el(tag, attrs, parent, html) {
 }
 
 /* ---------------- Plan ---------------- */
-const HUB = { id: "hub", nom: "Pièce à vivre", cx: 400, cy: 1250, r: 140, tint: "#d98a4a", seed: 3 };
-const SP = { H: [400, 1250], A: [385, 1040], B: [425, 790], C: [395, 540], D: [420, 300] };
+const HUB = { id: "hub", nom: "Pièce à vivre", cx: 900, cy: 1250, r: 140, tint: "#d98a4a", seed: 3 };
+const SP = { H: [900, 1250], A: [885, 1040], B: [925, 790], C: [895, 540], D: [920, 300] };
 const SPINE = ["H", "A", "B", "C", "D"];
 const ROOMS = [
-  { id: "maths", nom: "Maths", cx: 160, cy: 1010, at: 1, bend: 40, tint: "#5b84c4", think: ["π ?", "2 + 2 = 4", "📐"] },
-  { id: "francais", nom: "Français", cx: 645, cy: 975, at: 1, bend: -40, tint: "#c4657f", think: ["📖", "✒️", "Il était une fois…"] },
-  { id: "histoire", nom: "Histoire", cx: 155, cy: 720, at: 2, bend: -35, tint: "#c49a52", think: ["🏺", "👑", "📜"] },
-  { id: "geo", nom: "Géographie", cx: 655, cy: 690, at: 2, bend: 40, tint: "#4e9c78", think: ["🧭", "🌍", "🗺️"] },
-  { id: "sciences", nom: "Sciences", cx: 165, cy: 430, at: 3, bend: 35, tint: "#8a64c4", think: ["🔬", "⚗️", "🌱"] },
-  { id: "anglais", nom: "Anglais", cx: 640, cy: 290, at: 4, bend: -30, tint: "#d4784a", think: ["☕", "Hello !", "🇬🇧"] },
+  { id: "maths", nom: "Maths", cx: 660, cy: 1010, dir: -1, at: 1, bend: 30, tint: "#5b84c4", think: ["π ?", "2 + 2 = 4", "📐"] },
+  { id: "francais", nom: "Français", cx: 1140, cy: 975, dir: 1, at: 1, bend: -30, tint: "#c4657f", think: ["📖", "✒️", "Il était une fois…"] },
+  { id: "histoire", nom: "Histoire", cx: 660, cy: 720, dir: -1, at: 2, bend: -25, tint: "#c49a52", think: ["🏺", "👑", "📜"] },
+  { id: "geo", nom: "Géographie", cx: 1140, cy: 690, dir: 1, at: 2, bend: 30, tint: "#4e9c78", think: ["🧭", "🌍", "🗺️"] },
+  { id: "sciences", nom: "Sciences", cx: 660, cy: 430, dir: -1, at: 3, bend: 25, tint: "#8a64c4", think: ["🔬", "⚗️", "🌱"] },
+  { id: "anglais", nom: "Anglais", cx: 1140, cy: 290, dir: 1, at: 4, bend: -25, tint: "#d4784a", think: ["☕", "Hello !", "🇬🇧"] },
 ];
-ROOMS.forEach((r, i) => { r.r = 112; r.seed = 11 + i * 17; });
-const RSC = 2.2; // échelle du mobilier (dessiné pour un rayon d'environ 50)
-const lvl = ROOMS.map(() => 0);
-const anyRoom = () => lvl.some((l) => l > 0);
-const spineOn = (i) => ROOMS.some((r, k) => lvl[k] > 0 && r.at > i);
+const SEUILS = [1, 3, 5, 8, 11, 15];   // étoiles pour chaque récompense
+const ZONES = 3;                       // zones à récompenses (2 récompenses par zone), plus une zone dans le noir
+const st = ROOMS.map(() => ({ open: false, stars: 0, platine: false }));
+const items = (i) => SEUILS.filter((s) => st[i].stars >= s).length;
+const zonesOf = (i) => Math.ceil(items(i) / 2);
+const anyRoom = () => st.some((s) => s.open);
+const spineOn = (k) => ROOMS.some((r, i) => st[i].open && r.at > k);
 
-/* ---------------- Mobilier ---------------- */
-const FURN = {
-  maths: `
-    <g data-l="1"><circle r="27" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M-27 0H27M0 -27V27M-19 -19L19 19M-19 19L19 -19" stroke="#fff" stroke-opacity=".28" fill="none"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" fill-opacity=".6" font-family="Georgia,serif">π</text></g>
-    <g data-l="2"><rect x="-32" y="-42" width="40" height="20" rx="3" fill="#8a5a2b" ${S}/><rect x="-28" y="-39" width="14" height="12" fill="#f4efe0" transform="rotate(-6 -21 -33)" ${S}/><line x1="-8" y1="-38" x2="2" y2="-27" stroke="#ffd25e" stroke-width="2.5" stroke-linecap="round"/></g>
-    <g data-l="3"><rect x="6" y="16" width="36" height="24" rx="2" fill="#8a5a2b" ${S}/>${[0,1,2].map(r=>`<line x1="10" y1="${22+r*7}" x2="38" y2="${22+r*7}" stroke="#2a170c" stroke-width=".8"/>`+[0,1,2,3].map(c=>`<circle cx="${14+c*7+(r*3)%6}" cy="${22+r*7}" r="2.6" fill="${["#e0524d","#ffd25e","#5fb3e6"][r]}"/>`).join("")).join("")}
-      <rect x="-40" y="12" width="12" height="12" fill="#e0524d" ${S}/><rect x="-34" y="22" width="12" height="12" fill="#5fb3e6" ${S}/><rect x="-26" y="14" width="10" height="10" fill="#ffd25e" ${S}/></g>`,
-  francais: `
-    <g data-l="1"><circle r="28" fill="#e8d4a8" ${S}/><circle r="19" fill="none" stroke="#9c4d66" stroke-width="3"/><circle r="9" fill="#9c4d66" fill-opacity=".35"/></g>
-    <g data-l="2"><rect x="-26" y="-45" width="52" height="14" rx="2" fill="#6b4423" ${S}/>${Array.from({length:12},(_,i)=>`<rect x="${-24+i*4.1}" y="-43.5" width="3.3" height="11" fill="${["#c45a4a","#e8c25a","#5a8fc4","#6aa86a","#b07ac4","#e88a4a"][i%6]}"/>`).join("")}</g>
-    <g data-l="3"><rect x="-42" y="8" width="24" height="22" rx="7" fill="#b84a3d" ${S}/><rect x="-37" y="12" width="14" height="13" rx="4" fill="#d9695a"/><g transform="rotate(-12 8 2)"><rect x="-1" y="-6" width="10" height="13" fill="#fff8e6" ${S}/><rect x="9" y="-6" width="10" height="13" fill="#fff8e6" ${S}/></g><circle cx="26" cy="-12" r="3" fill="#fff4c4" ${S}/></g>`,
-  histoire: `
-    <g data-l="1"><rect x="-30" y="-19" width="60" height="38" fill="#c9a25f" stroke="#7a2f2f" stroke-width="3"/><path d="M-23 0H23" stroke="#7a2f2f" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M-23 -10H23M-23 10H23" stroke="#7a2f2f" stroke-width=".9" stroke-opacity=".6"/></g>
-    <g data-l="2"><circle cx="-30" cy="-30" r="8" fill="#e4dcc8" ${S}/><circle cx="-30" cy="-30" r="4.5" fill="none" stroke="#a89f88"/><circle cx="26" cy="-34" r="8" fill="#e4dcc8" ${S}/><circle cx="26" cy="-34" r="4.5" fill="none" stroke="#a89f88"/></g>
-    <g data-l="3"><g transform="translate(26 22) rotate(30)"><ellipse rx="6" ry="11" fill="#b8582e" ${S}/><ellipse cx="-7" rx="2.4" ry="4" fill="none" stroke="#2a170c" stroke-width="1.4"/><ellipse cx="7" rx="2.4" ry="4" fill="none" stroke="#2a170c" stroke-width="1.4"/><path d="M-6 -3H6" stroke="#f0c070"/></g><g transform="translate(-26 22) rotate(-20)"><rect x="-10" y="-4" width="20" height="8" rx="4" fill="#f1e2b8" ${S}/><circle cx="-10" cy="0" r="4" fill="#e6d3a0" ${S}/><circle cx="10" cy="0" r="4" fill="#e6d3a0" ${S}/></g></g>`,
-  geo: `
-    <g data-l="1"><path d="M0 -29L5 -6L29 0L5 6L0 29L-5 6L-29 0L-5 -6Z" fill="#f2e9c8" fill-opacity=".8" ${S}/><text y="-31" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">N</text></g>
-    <g data-l="2"><circle cx="-20" cy="-22" r="13" fill="#8a5a2b" ${S}/><circle cx="-20" cy="-22" r="10" fill="#3a7ec4" ${S}/><path d="M-27 -26q4 -4 8 0t-2 6q-4 2 -6 -2zM-17 -20q5 -2 7 3t-4 5q-5 -2 -3 -8z" fill="#5aa65a"/><ellipse cx="-20" cy="-22" rx="4" ry="10" fill="none" stroke="#fff" stroke-opacity=".5"/></g>
-    <g data-l="3"><rect x="4" y="14" width="38" height="26" rx="2" fill="#e6d7a8" ${S}/><path d="M9 34Q18 20 26 30T38 20" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="9" cy="34" r="2.6" fill="#3a7ec4"/><circle cx="38" cy="20" r="2.6" fill="#c0392b"/><circle cx="26" cy="30" r="2.2" fill="#ffd25e"/></g>`,
-  sciences: `
-    <g data-l="1"><path d="M0 -24L21 -12L21 12L0 24L-21 12L-21 -12Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/>${[[0,-24],[21,-12],[21,12],[0,24],[-21,12],[-21,-12]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="#9fe0d0" fill-opacity=".8"/>`).join("")}<circle r="5" fill="none" stroke="#fff" stroke-opacity=".35"/></g>
-    <g data-l="2"><rect x="-27" y="-45" width="46" height="18" rx="3" fill="#cfd4dc" ${S}/><circle cx="-18" cy="-36" r="5.5" fill="#5fd18a" ${S}/><circle cx="-5" cy="-36" r="4.5" fill="#ff7fb0" ${S}/><circle cx="8" cy="-36" r="5.5" fill="#5fc7e6" ${S}/><circle cx="-19.5" cy="-37.5" r="1.4" fill="#fff"/><circle cx="6.5" cy="-37.5" r="1.4" fill="#fff"/></g>
-    <g data-l="3"><circle cx="-26" cy="22" r="9" fill="#c0693f" ${S}/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="-26" cy="22" rx="3" ry="9" fill="#4aa85a" ${S} transform="rotate(${i*60} -26 22) translate(0 -3)"/>`).join("")}<circle cx="-26" cy="22" r="2.6" fill="#c0693f"/><circle cx="26" cy="24" r="8" fill="#9aa3b2" ${S}/><circle cx="26" cy="24" r="4" fill="#2a2f3a"/><rect x="22" y="14" width="8" height="5" rx="1.5" fill="#6d7686" ${S}/></g>`,
-  anglais: `
-    <g data-l="1"><rect x="-30" y="-20" width="60" height="40" fill="#274b8a" ${S}/><path d="M-30 -20L30 20M30 -20L-30 20" stroke="#fff" stroke-width="4"/><path d="M0 -20V20M-30 0H30" stroke="#fff" stroke-width="9"/><path d="M0 -20V20M-30 0H30" stroke="#c8362d" stroke-width="5"/></g>
-    <g data-l="2"><circle cx="24" cy="-28" r="14" fill="#8a5a2b" ${S}/><circle cx="24" cy="-28" r="6" fill="#fff" ${S}/><circle cx="31" cy="-28" r="2.2" fill="#fff" ${S}/><circle cx="17" cy="-22" r="3.2" fill="#fff" ${S}/><circle cx="17" cy="-22" r="1.6" fill="#7a4a22"/><circle cx="18" cy="-35" r="3.2" fill="#fff" ${S}/><circle cx="18" cy="-35" r="1.6" fill="#7a4a22"/></g>
-    <g data-l="3"><circle cx="-26" cy="24" r="10" fill="#c8362d" ${S}/><circle cx="-26" cy="24" r="6.5" fill="#9e2620" ${S}/><rect x="-30" y="22.5" width="8" height="3" rx="1.5" fill="#2a170c"/><circle cx="24" cy="26" r="9" fill="#f1e2b8" ${S}/><circle cx="21" cy="24" r="2.4" fill="#c9893e"/><circle cx="27" cy="25" r="2.4" fill="#c9893e"/><circle cx="23" cy="30" r="2.4" fill="#c9893e"/></g>`,
-  // Pièce à vivre (dessinée pour un rayon d'environ 60, mise à l'échelle comme les autres)
-  hub: `
-    <ellipse cx="2" cy="2" rx="30" ry="21" fill="#b8503f" ${S}/><ellipse cx="2" cy="2" rx="23" ry="15" fill="none" stroke="#f1d9a8" stroke-width="2" stroke-dasharray="5 3"/><ellipse cx="2" cy="2" rx="12" ry="7" fill="#d9734f"/>
-    <g transform="translate(-30 -22)"><ellipse rx="17" ry="13" fill="#d9b25a" ${S}/><ellipse rx="11" ry="8" fill="#b88a3a"/>${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<line x1="${(Math.cos(a)*12).toFixed(1)}" y1="${(Math.sin(a)*9).toFixed(1)}" x2="${(Math.cos(a)*17).toFixed(1)}" y2="${(Math.sin(a)*13).toFixed(1)}" stroke="#f0d27a" stroke-width="1.5" stroke-linecap="round"/>`}).join("")}<ellipse cx="-3" cy="-1" rx="6" ry="4" fill="#f4e6c8" ${S}/></g>
-    <g transform="translate(30 -20)"><circle r="9" fill="#8a5a2b" ${S}/><circle r="6.5" fill="#6b4423"/>${[-4,0,4].map((x,i)=>`<path d="M${x-2} -1L${x+2} -1L${x} 6Z" fill="#f08a2a" ${S} transform="rotate(${(i-1)*18})"/><path d="M${x} -1l-1.6 -4M${x} -1l1.6 -4" stroke="#4aa85a" stroke-width="1.5"/>`).join("")}</g>
-    <g transform="translate(32 18)"><circle r="6.5" fill="#d8dde4" ${S}/><circle r="4.2" fill="#5fb3e6"/><circle cx="-1.5" cy="-1.5" r="1.2" fill="#fff" opacity=".8"/></g>
-    <g transform="translate(-34 20)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#8a5a2b" ${S}/><circle cx="-2" cy="-1" r="2.6" fill="#fff8e6" ${S}/><circle cx="4" cy="2" r="1.6" fill="#e0524d"/></g>
-    <g transform="translate(0 -42)"><circle r="7" fill="#c0693f" ${S}/>${[0,1,2,3,4].map(i=>`<ellipse rx="2.6" ry="7" fill="#5aa65a" ${S} transform="rotate(${i*72}) translate(0 -3)"/>`).join("")}<circle r="2" fill="#ffd25e"/></g>`,
+ROOMS.forEach((r, i) => {
+  r.r = 112; r.seed = 11 + i * 17;
+  const Q = rng(500 + i);
+  r.zones = [];
+  for (let k = 1; k <= ZONES + 1; k++) r.zones.push({ k, cx: r.cx + r.dir * (175 * k + 10), cy: r.cy + (Q() - .5) * 40, r: 100 + Q() * 12, seed: r.seed * 10 + k });
+});
+
+/* ---------------- Dessins ---------------- */
+const EMBLEM = {
+  maths: `<circle r="27" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M-27 0H27M0 -27V27M-19 -19L19 19M-19 19L19 -19" stroke="#fff" stroke-opacity=".28" fill="none"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" fill-opacity=".6" font-family="Georgia,serif">π</text>`,
+  francais: `<circle r="28" fill="#e8d4a8" ${S}/><circle r="19" fill="none" stroke="#9c4d66" stroke-width="3"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#9c4d66" font-family="Georgia,serif">A</text>`,
+  histoire: `<rect x="-30" y="-19" width="60" height="38" fill="#c9a25f" stroke="#7a2f2f" stroke-width="3"/><path d="M-23 0H23" stroke="#7a2f2f" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M-23 -10H23M-23 10H23" stroke="#7a2f2f" stroke-width=".9" stroke-opacity=".6"/>`,
+  geo: `<path d="M0 -29L5 -6L29 0L5 6L0 29L-5 6L-29 0L-5 -6Z" fill="#f2e9c8" fill-opacity=".8" ${S}/><text y="-31" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">N</text>`,
+  sciences: `<path d="M0 -24L21 -12L21 12L0 24L-21 12L-21 -12Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/>${[[0,-24],[21,-12],[21,12],[0,24],[-21,12],[-21,-12]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="#9fe0d0" fill-opacity=".8"/>`).join("")}`,
+  anglais: `<rect x="-30" y="-20" width="60" height="40" fill="#274b8a" ${S}/><path d="M-30 -20L30 20M30 -20L-30 20" stroke="#fff" stroke-width="4"/><path d="M0 -20V20M-30 0H30" stroke="#fff" stroke-width="9"/><path d="M0 -20V20M-30 0H30" stroke="#c8362d" stroke-width="5"/>`,
 };
+const W2 = (x1, y1, x2, y2, c, w) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2a170c" stroke-width="${w + 2.8}" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+// Six récompenses par matière, dessinées autour de (0,0) dans un carré d'environ 44 de côté
+const ITEMS = {
+  maths: [
+    `<rect x="-20" y="-11" width="40" height="22" rx="3" fill="#8a5a2b" ${S}/><rect x="-15" y="-7" width="13" height="11" fill="#f4efe0" ${S} transform="rotate(-6 -8 -2)"/>${W2(4,-6,14,5,"#ffd25e",2.4)}`,
+    `<rect x="-18" y="-12" width="36" height="24" rx="2" fill="#8a5a2b" ${S}/>${[0,1,2].map(r=>`<line x1="-14" y1="${-6+r*7}" x2="14" y2="${-6+r*7}" stroke="#2a170c" stroke-width=".8"/>`+[0,1,2,3].map(c=>`<circle cx="${-10+c*7+(r*3)%6}" cy="${-6+r*7}" r="2.6" fill="${["#e0524d","#ffd25e","#5fb3e6"][r]}"/>`).join("")).join("")}`,
+    `<rect x="-16" y="-8" width="14" height="14" fill="#e0524d" ${S}/><rect x="-8" y="2" width="14" height="14" fill="#5fb3e6" ${S}/><rect x="2" y="-12" width="12" height="12" fill="#ffd25e" ${S}/>`,
+    `${W2(0,-12,-11,15,"#aab2c0",3)}${W2(0,-12,11,15,"#aab2c0",3)}<circle cx="0" cy="-13" r="4" fill="#d8dde4" ${S}/><circle cx="11" cy="15" r="2" fill="#ffd25e" ${S}/>`,
+    `<rect x="-22" y="-14" width="44" height="28" rx="2" fill="#2f5a3e" stroke="#8a5a2b" stroke-width="3"/><text x="-4" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" fill-opacity=".85" font-family="Georgia,serif">x²</text><path d="M8 -4h8M8 4h6" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>`,
+    `<path d="M-20 -12h16v16h-16z" fill="#e0524d" ${S}/><path d="M-20 -12l16 16M-4 -12l-16 16" stroke="#2a170c" stroke-width="1"/><circle cx="10" cy="-4" r="8" fill="#5fb3e6" ${S}/><circle cx="7" cy="-7" r="2.4" fill="#fff" opacity=".7"/><circle cx="2" cy="12" r="6" fill="#ffd25e" ${S}/><circle cx="2" cy="12" r="3" fill="none" stroke="#2a170c" stroke-width="1"/>`,
+  ],
+  francais: [
+    `<rect x="-24" y="-8" width="48" height="16" rx="2" fill="#6b4423" ${S}/>${Array.from({length:11},(_,i)=>`<rect x="${-22+i*4}" y="-6.5" width="3.2" height="13" fill="${["#c45a4a","#e8c25a","#5a8fc4","#6aa86a","#b07ac4","#e88a4a"][i%6]}"/>`).join("")}`,
+    `<rect x="-13" y="-12" width="26" height="24" rx="8" fill="#b84a3d" ${S}/><rect x="-8" y="-6" width="16" height="14" rx="4" fill="#d9695a"/>`,
+    `<rect x="-14" y="-10" width="28" height="20" rx="2" fill="#8a5a2b" ${S}/><rect x="-12" y="-7" width="11.5" height="14" fill="#fff8e6" ${S}/><rect x=".5" y="-7" width="11.5" height="14" fill="#fff8e6" ${S}/><path d="M-10 -3h7M-10 0h7M2.5 -3h7M2.5 0h7" stroke="#9a8a70" stroke-width=".9"/>`,
+    `<circle cx="-6" cy="4" r="7" fill="#2a2f5a" ${S}/><circle cx="-6" cy="4" r="3" fill="#11142e"/><path d="M-4 2C4 -8 12 -12 18 -16C12 -8 8 -2 -2 4Z" fill="#fff8e6" ${S}/>`,
+    `${[[-8,-4,-12],[2,2,6],[8,-8,18]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-11" y="-7" width="22" height="14" rx="1.5" fill="#f4ead2" ${S}/><path d="M-11 -7L0 1L11 -7" fill="none" stroke="#2a170c" stroke-width="1.2"/></g>`).join("")}<circle cx="10" cy="-4" r="2.6" fill="#c0392b"/>`,
+    `${["#5a8fc4","#c45a4a","#6aa86a","#e8c25a"].map((c,i)=>`<rect x="${-16+(i%2)*3}" y="${8-i*7}" width="30" height="8" rx="1.5" fill="${c}" ${S}/>`).join("")}`,
+  ],
+  histoire: [
+    `<circle cx="-12" cy="0" r="9" fill="#e4dcc8" ${S}/><circle cx="-12" cy="0" r="5" fill="none" stroke="#a89f88"/><circle cx="12" cy="-2" r="9" fill="#e4dcc8" ${S}/><circle cx="12" cy="-2" r="5" fill="none" stroke="#a89f88"/>`,
+    `<g transform="rotate(25)"><ellipse rx="8" ry="14" fill="#b8582e" ${S}/><ellipse cx="-9" rx="3" ry="5" fill="none" stroke="#2a170c" stroke-width="1.6"/><ellipse cx="9" rx="3" ry="5" fill="none" stroke="#2a170c" stroke-width="1.6"/><path d="M-8 -3H8M-7 4H7" stroke="#f0c070" stroke-width="1.4"/><ellipse cy="-13" rx="4" ry="2" fill="#7a3a1e"/></g>`,
+    `<g transform="rotate(-15)"><rect x="-14" y="-6" width="28" height="12" rx="6" fill="#f1e2b8" ${S}/><circle cx="-14" r="6" fill="#e6d3a0" ${S}/><circle cx="14" r="6" fill="#e6d3a0" ${S}/><path d="M-6 -2h12M-6 2h9" stroke="#9a8a70" stroke-width="1"/></g>`,
+    `<circle r="13" fill="#b9bfc9" ${S}/><rect x="-9" y="-3" width="18" height="4" rx="2" fill="#2a2f3a"/><path d="M0 -13C6 -20 12 -18 14 -12C8 -14 4 -12 0 -9Z" fill="#c0392b" ${S}/>`,
+    `${W2(-14,14,14,-14,"#c9ccd4",3)}<rect x="-3" y="-3" width="6" height="6" fill="#8a5a2b" transform="rotate(45)"/><path d="M-12 -12H8V0C8 8 0 13 -2 14C-4 13 -12 8 -12 0Z" fill="#b8362d" ${S}/><path d="M-2 -10V12M-11 -1H7" stroke="#ffd25e" stroke-width="3"/>`,
+    `<rect x="-17" y="-12" width="34" height="24" rx="3" fill="#8a5a2b" ${S}/><path d="M-17 -4H17" stroke="#2a170c" stroke-width="1.3"/><path d="M-9 -12V12M9 -12V12" stroke="#ffd25e" stroke-width="3"/><rect x="-3" y="-7" width="6" height="7" rx="1" fill="#ffd25e" ${S}/>`,
+  ],
+  geo: [
+    `<circle r="14" fill="#8a5a2b" ${S}/><circle r="11" fill="#3a7ec4" ${S}/><path d="M-7 -5q4 -4 8 0t-2 6q-4 2 -6 -2zM2 1q5 -2 7 3t-4 5q-5 -2 -3 -8z" fill="#5aa65a"/><ellipse rx="4" ry="11" fill="none" stroke="#fff" stroke-opacity=".5"/>`,
+    `<rect x="-20" y="-13" width="40" height="26" rx="2" fill="#e6d7a8" ${S}/><path d="M-14 7Q-6 -8 2 3T14 -6" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="-14" cy="7" r="2.6" fill="#3a7ec4"/><circle cx="14" cy="-6" r="2.6" fill="#c0392b"/>`,
+    `<circle r="13" fill="#c9a25f" ${S}/><circle r="10" fill="#f4ead2" ${S}/><path d="M0 -9L3 0L0 9L-3 0Z" fill="#fff" ${S}/><path d="M0 -9L3 0H-3Z" fill="#c0392b"/><circle r="1.6" fill="#2a170c"/>`,
+    `<ellipse rx="20" ry="15" fill="#5aa65a" ${S}/><ellipse cx="2" cy="-1" rx="13" ry="10" fill="#9c7d46"/><ellipse cx="3" cy="-2" rx="7" ry="5" fill="#c9b49a"/><ellipse cx="4" cy="-3" rx="3" ry="2.2" fill="#fff"/>`,
+    `<circle cx="-7" cy="0" r="7" fill="#3a3f4a" ${S}/><circle cx="7" cy="0" r="7" fill="#3a3f4a" ${S}/><circle cx="-7" cy="0" r="3.5" fill="#7fb8e6"/><circle cx="7" cy="0" r="3.5" fill="#7fb8e6"/><rect x="-2" y="-3" width="4" height="6" fill="#3a3f4a" ${S}/>`,
+    `<rect x="-18" y="-12" width="36" height="24" rx="4" fill="#a0602e" ${S}/><path d="M-6 -12v-4h12v4" fill="none" stroke="#2a170c" stroke-width="2.4"/><circle cx="-9" cy="-3" r="4" fill="#5fb3e6"/><circle cx="6" cy="4" r="5" fill="#ffd25e"/><rect x="2" y="-8" width="9" height="6" rx="1" fill="#e0524d" transform="rotate(12 6 -5)"/>`,
+  ],
+  sciences: [
+    `<rect x="-23" y="-9" width="46" height="18" rx="3" fill="#cfd4dc" ${S}/><circle cx="-13" r="5.5" fill="#5fd18a" ${S}/><circle cx="0" r="4.5" fill="#ff7fb0" ${S}/><circle cx="13" r="5.5" fill="#5fc7e6" ${S}/><circle cx="-14.5" cy="-1.5" r="1.4" fill="#fff"/><circle cx="11.5" cy="-1.5" r="1.4" fill="#fff"/>`,
+    `<circle r="9" fill="#c0693f" ${S}/>${[0,1,2,3,4,5].map(i=>`<ellipse rx="3.4" ry="10" fill="#4aa85a" ${S} transform="rotate(${i*60}) translate(0 -4)"/>`).join("")}<circle r="3" fill="#c0693f"/>`,
+    `<circle r="10" fill="#9aa3b2" ${S}/><circle r="5" fill="#2a2f3a"/><rect x="-5" y="-17" width="10" height="7" rx="2" fill="#6d7686" ${S}/>`,
+    `${W2(-6,10,-14,18,"#6b4423",2)}${W2(6,10,14,18,"#6b4423",2)}<g transform="rotate(-35)"><rect x="-6" y="-20" width="12" height="32" rx="3" fill="#3a5a8a" ${S}/><rect x="-7" y="-20" width="14" height="5" rx="2" fill="#ffd25e" ${S}/></g>`,
+    `<rect x="-20" y="-12" width="40" height="24" rx="3" fill="#5fb3e6" stroke="#2a170c" stroke-width="2.4"/><g transform="translate(-4 2)"><ellipse rx="6" ry="3.5" fill="#f08a2a"/><path d="M5 0l5 -4v8z" fill="#f08a2a"/><circle cx="-3" cy="-1" r=".9" fill="#2a170c"/></g><circle cx="10" cy="-6" r="2" fill="none" stroke="#fff"/><circle cx="13" cy="-1" r="1.4" fill="none" stroke="#fff"/><path d="M-16 10q3 -6 6 0" stroke="#4aa85a" stroke-width="2" fill="none"/>`,
+    `${[0,60,120].map(a=>`<ellipse rx="18" ry="6" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2" transform="rotate(${a})"/>`).join("")}<circle r="5" fill="#e0524d" ${S}/><circle cx="17" cy="2" r="2.4" fill="#5fc7e6"/><circle cx="-8" cy="-14" r="2.4" fill="#5fc7e6"/>`,
+  ],
+  anglais: [
+    `<circle r="14" fill="#8a5a2b" ${S}/><circle r="6" fill="#fff" ${S}/><circle cx="7" r="2.2" fill="#fff" ${S}/><circle cx="-8" cy="7" r="3.2" fill="#fff" ${S}/><circle cx="-8" cy="7" r="1.6" fill="#7a4a22"/><circle cx="-7" cy="-7" r="3.2" fill="#fff" ${S}/><circle cx="-7" cy="-7" r="1.6" fill="#7a4a22"/>`,
+    `<circle r="11" fill="#c8362d" ${S}/><circle r="7" fill="#9e2620" ${S}/><rect x="-5" y="-1.5" width="10" height="3" rx="1.5" fill="#2a170c"/>`,
+    `<rect x="-13" y="-13" width="26" height="26" rx="2" fill="#c8362d" ${S}/><rect x="-9" y="-9" width="18" height="18" fill="#a82a22" ${S}/><circle r="3.5" fill="#ffd25e" ${S}/>`,
+    `<rect x="-20" y="-9" width="40" height="18" rx="5" fill="#c8362d" ${S}/><path d="M-15 -4H15M-15 4H15" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="5 3"/><circle cx="19" cy="-6" r="1.6" fill="#ffd25e"/><circle cx="19" cy="6" r="1.6" fill="#ffd25e"/>`,
+    `<path d="${Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2;return (i?"L":"M")+(Math.cos(a)*15).toFixed(1)+" "+(Math.sin(a)*15).toFixed(1)}).join("")}Z" fill="#274b8a" ${S}/>${Array.from({length:4},(_,i)=>{const a=i/8*Math.PI*2;return `<path d="M${(Math.cos(a)*15).toFixed(1)} ${(Math.sin(a)*15).toFixed(1)}L${(-Math.cos(a)*15).toFixed(1)} ${(-Math.sin(a)*15).toFixed(1)}" stroke="#2a170c" stroke-width=".9"/>`}).join("")}<circle r="2" fill="#ffd25e" ${S}/>`,
+    `<circle r="14" fill="#c9a25f" ${S}/><circle r="11" fill="#fff8e6" ${S}/><path d="M0 0V-8M0 0L6 3" stroke="#2a170c" stroke-width="2" stroke-linecap="round"/>${[0,1,2,3].map(i=>`<circle cx="${(Math.cos(i*Math.PI/2)*8.5).toFixed(1)}" cy="${(Math.sin(i*Math.PI/2)*8.5).toFixed(1)}" r="1" fill="#2a170c"/>`).join("")}`,
+  ],
+};
+const TROPHY = `<circle r="14" fill="#8d8f99" ${S}/><circle r="10" fill="#a9acb8"/><path d="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?4.5:10;return (i?"L":"M")+(Math.cos(a)*rr).toFixed(1)+" "+(Math.sin(a)*rr).toFixed(1)}).join("")}Z" fill="#eef4ff" stroke="#7d93c0" stroke-width="1.4" stroke-linejoin="round"/>`;
+const HUB_FURN = `
+  <ellipse cx="2" cy="2" rx="30" ry="21" fill="#b8503f" ${S}/><ellipse cx="2" cy="2" rx="23" ry="15" fill="none" stroke="#f1d9a8" stroke-width="2" stroke-dasharray="5 3"/><ellipse cx="2" cy="2" rx="12" ry="7" fill="#d9734f"/>
+  <g transform="translate(-30 -22)"><ellipse rx="17" ry="13" fill="#d9b25a" ${S}/><ellipse rx="11" ry="8" fill="#b88a3a"/>${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<line x1="${(Math.cos(a)*12).toFixed(1)}" y1="${(Math.sin(a)*9).toFixed(1)}" x2="${(Math.cos(a)*17).toFixed(1)}" y2="${(Math.sin(a)*13).toFixed(1)}" stroke="#f0d27a" stroke-width="1.5" stroke-linecap="round"/>`}).join("")}<ellipse cx="-3" cy="-1" rx="6" ry="4" fill="#f4e6c8" ${S}/></g>
+  <g transform="translate(30 -20)"><circle r="9" fill="#8a5a2b" ${S}/><circle r="6.5" fill="#6b4423"/>${[-4,0,4].map((x,i)=>`<path d="M${x-2} -1L${x+2} -1L${x} 6Z" fill="#f08a2a" ${S} transform="rotate(${(i-1)*18})"/><path d="M${x} -1l-1.6 -4M${x} -1l1.6 -4" stroke="#4aa85a" stroke-width="1.5"/>`).join("")}</g>
+  <g transform="translate(32 18)"><circle r="6.5" fill="#d8dde4" ${S}/><circle r="4.2" fill="#5fb3e6"/><circle cx="-1.5" cy="-1.5" r="1.2" fill="#fff" opacity=".8"/></g>
+  <g transform="translate(-34 20)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#8a5a2b" ${S}/><circle cx="-2" cy="-1" r="2.6" fill="#fff8e6" ${S}/><circle cx="4" cy="2" r="1.6" fill="#e0524d"/></g>
+  <g transform="translate(0 -42)"><circle r="7" fill="#c0693f" ${S}/>${[0,1,2,3,4].map(i=>`<ellipse rx="2.6" ry="7" fill="#5aa65a" ${S} transform="rotate(${i*72}) translate(0 -3)"/>`).join("")}<circle r="2" fill="#ffd25e"/></g>`;
 
 /* ---------------- Terre ---------------- */
 (function () {
-  const g = $("#earth"); let h = "";
-  for (let i = 0; i < 40; i++) h += `<path d="${blob(30 + R() * 70, 900 + i, 9, .25)}" transform="translate(${(R() * W).toFixed(0)} ${(R() * H).toFixed(0)})" fill="${R() > .5 ? "#331e11" : "#41281a"}" opacity=".7"/>`;
-  for (let i = 0; i < 260; i++) h += `<circle cx="${(R() * W).toFixed(0)}" cy="${(R() * H).toFixed(0)}" r="${(1 + R() * 2.6).toFixed(1)}" fill="${R() > .5 ? "#2a180d" : "#4d3120"}"/>`;
-  g.innerHTML = h;
+  let h = "";
+  for (let i = 0; i < 80; i++) h += `<path d="${blob(30 + R() * 70, 900 + i, 9, .25)}" transform="translate(${(R() * W).toFixed(0)} ${(R() * H).toFixed(0)})" fill="${R() > .5 ? "#331e11" : "#41281a"}" opacity=".7"/>`;
+  for (let i = 0; i < 520; i++) h += `<circle cx="${(R() * W).toFixed(0)}" cy="${(R() * H).toFixed(0)}" r="${(1 + R() * 2.6).toFixed(1)}" fill="${R() > .5 ? "#2a180d" : "#4d3120"}"/>`;
+  $("#earth").innerHTML = h;
 })();
 
-/* ---------------- Pièces (morceaux par calque) ---------------- */
-const layers = { out: $("#Lout"), rim: $("#Lrim"), floor: $("#Lfloor"), hi: $("#Lhi"), peb: $("#Lpeb"), furn: $("#Lfurn"), lamp: $("#Llamp"), glow: $("#Lglow"), holes: $("#holes"), lab: $("#Llab") };
+/* ---------------- Morceaux de décor ---------------- */
+const L = { out: $("#Lout"), rim: $("#Lrim"), floor: $("#Lfloor"), hi: $("#Lhi"), peb: $("#Lpeb"), furn: $("#Lfurn"), lamp: $("#Llamp"), glow: $("#Lglow"), holes: $("#holes"), lab: $("#Llab"), fog: $("#Lfog") };
+function piece(layer, x, y, html, cls = "") {
+  const outer = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, class: "rm " + cls }, L[layer]);
+  el("g", { class: "pop" }, outer, html);
+  return outer;
+}
+function show(p, on, animate) {
+  if (p.classList.contains("on") === on) return;
+  const pop = p.querySelector(".pop");
+  if (!animate && pop) pop.style.transition = "none";
+  p.classList.toggle("on", on);
+  if (!animate && pop) { p.getBoundingClientRect(); pop.style.transition = ""; }
+}
 function pebbles(r, seed, n) {
   const Q = rng(seed); let h = "";
   for (let i = 0; i < n; i++) {
-    const a = Q() * Math.PI * 2, rr = r + (Q() - .3) * 8, s = 4 + Q() * 8;
-    h += `<ellipse cx="${(Math.cos(a) * rr).toFixed(1)}" cy="${(Math.sin(a) * rr).toFixed(1)}" rx="${s.toFixed(1)}" ry="${(s * .7).toFixed(1)}" transform="rotate(${(Q() * 180).toFixed(0)} ${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)})" fill="${["#8c6646", "#a07752", "#76563b"][i % 3]}" stroke="#24140a" stroke-width="2"/>`;
+    const a = Q() * Math.PI * 2, rr = r + (Q() - .3) * 8, s = 4 + Q() * 8, x = (Math.cos(a) * rr).toFixed(1), y = (Math.sin(a) * rr).toFixed(1);
+    h += `<ellipse cx="${x}" cy="${y}" rx="${s.toFixed(1)}" ry="${(s * .7).toFixed(1)}" transform="rotate(${(Q() * 180).toFixed(0)} ${x} ${y})" fill="${["#8c6646", "#a07752", "#76563b"][i % 3]}" stroke="#24140a" stroke-width="2"/>`;
   }
   return h;
 }
-function lanternSvg(x, y, angDeg, need) {
-  return `<g data-need="${need}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angDeg + 90).toFixed(0)}) scale(1.7)">
+function lanternSvg(x, y, angDeg) {
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angDeg + 90).toFixed(0)}) scale(1.7)">
     <line x1="0" y1="-10" x2="0" y2="-5" stroke="#1a0d06" stroke-width="1.6"/>
     <rect x="-4.5" y="-5" width="9" height="11" rx="2" fill="#3a2414" stroke="#1a0d06" stroke-width="1.3"/>
     <rect x="-2.8" y="-3.2" width="5.6" height="7.4" rx="1" fill="#ffd25e"/>
     <path d="M-5 -5.5H5" stroke="#1a0d06" stroke-width="1.6"/></g>`;
 }
-const caves = [];
-function buildCave(c, isHub) {
-  const parts = {};
-  const piece = (layer, html, cls = "") => {
-    const outer = el("g", { transform: `translate(${c.cx} ${c.cy})`, class: "rm " + cls }, layers[layer]);
-    el("g", { class: "pop" }, outer, html);
-    return outer;
-  };
-  const r = c.r;
-  parts.out = piece("out", `<path d="${blob(r + 13, c.seed)}" fill="#1f1108"/>`);
-  parts.rim = piece("rim", `<path d="${blob(r + 6, c.seed)}" fill="#7a4a2b"/>`);
-  parts.floor = piece("floor", `<path d="${blob(r, c.seed)}" fill="#b07a4d"/>`, "click");
-  parts.hi = piece("hi", `<circle r="${r * .8}" fill="url(#fhi)"/><path d="${blob(r, c.seed)}" fill="${c.tint}" opacity=".13"/>`, "click");
-  parts.peb = piece("peb", pebbles(r + 4, c.seed + 5, isHub ? 16 : 13));
-  parts.furn = piece("furn", `<clipPath id="clip-${c.id}"><path d="${blob(r, c.seed)}"/></clipPath><g clip-path="url(#clip-${c.id})"><g transform="scale(${isHub ? 2.3 : RSC})">${FURN[c.id]}</g></g>`, "click");
-  // Lanternes au mur : niveau 1 → 1 lanterne, niveau 2 → 3, niveau 3 → 4 et des vers luisants
-  const angs = isHub ? [-130, -50, 200, -20] : [-125, -35, 55, 150];
-  const needs = isHub ? [1, 1, 1, 1] : [1, 2, 2, 3];
-  let lamps = "", glows = "", holes = "";
-  angs.forEach((a, k) => {
-    if (isHub && a === 200) a = 160;
-    const rad = a * Math.PI / 180, x = Math.cos(rad) * (r - 2), y = Math.sin(rad) * (r - 2);
-    const gx = Math.cos(rad) * (r - 22), gy = Math.sin(rad) * (r - 22);
-    lamps += lanternSvg(x, y, a, needs[k]);
-    glows += `<circle class="glow" data-need="${needs[k]}" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="70" fill="url(#lg)" opacity=".55"/>`;
-    holes += `<circle data-need="${needs[k]}" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="150" fill="url(#hole)"/>`;
-  });
-  const Q = rng(c.seed + 9);
-  for (let i = 0; i < 7; i++) {
-    const a = Q() * Math.PI * 2, x = Math.cos(a) * (r + 1), y = Math.sin(a) * (r + 1);
-    lamps += `<circle class="worm" data-need="3" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#fff3a0" style="animation-delay:${(-Q() * 2).toFixed(2)}s"/>`;
-    glows += `<circle data-need="3" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="url(#lg)" opacity=".7"/>`;
-  }
-  parts.lamp = piece("lamp", lamps);
-  parts.glow = piece("glow", glows);
-  parts.holes = piece("holes", holes);
-  parts.lab = piece("lab", `<text class="lab" y="${isHub ? -(r + 22) : r + 34}"></text>`);
-  c.parts = parts;
-  c.set = (on, level, animate) => {
-    Object.values(parts).forEach((p) => {
-      if (!animate) p.querySelector(".pop").style.transition = "none";
-      p.classList.toggle("on", on);
-      [1, 2, 3].forEach((k) => p.classList.toggle("l" + k, level >= k));
-      if (!animate) { p.getBoundingClientRect(); p.querySelector(".pop").style.transition = ""; }
-    });
-    parts.lab.querySelector("text").textContent = isHub ? c.nom : `${c.nom} · ${level}/3`;
-  };
-  caves.push(c);
+// Une caverne (forme + cailloux) ; ses lanternes à part, car une zone dans le noir n'en a pas
+function cave(c, cls) {
+  return [
+    piece("out", c.cx, c.cy, `<path d="${blob(c.r + 13, c.seed)}" fill="#1f1108"/>`),
+    piece("rim", c.cx, c.cy, `<path d="${blob(c.r + 6, c.seed)}" fill="#7a4a2b"/>`),
+    piece("floor", c.cx, c.cy, `<path d="${blob(c.r, c.seed)}" fill="#b07a4d"/>`, cls),
+    piece("hi", c.cx, c.cy, `<circle r="${c.r * .8}" fill="url(#fhi)"/><path d="${blob(c.r, c.seed)}" fill="${c.tint}" opacity=".1"/>`, cls),
+    piece("peb", c.cx, c.cy, pebbles(c.r + 4, c.seed + 5, Math.round(c.r / 9))),
+  ];
 }
-buildCave(HUB, true);
-HUB.set(true, 3, false);
-ROOMS.forEach((r) => buildCave(r, false));
+function lamps(c, angles) {
+  let lamp = "", glow = "", hole = "";
+  angles.forEach((a) => {
+    const rad = a * Math.PI / 180, x = Math.cos(rad) * (c.r - 2), y = Math.sin(rad) * (c.r - 2), gx = Math.cos(rad) * (c.r - 22), gy = Math.sin(rad) * (c.r - 22);
+    lamp += lanternSvg(x, y, a);
+    glow += `<circle class="glow" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="70" fill="url(#lg)" opacity=".55"/>`;
+    hole += `<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="150" fill="url(#hole)"/>`;
+  });
+  return [piece("lamp", c.cx, c.cy, lamp), piece("glow", c.cx, c.cy, glow), piece("holes", c.cx, c.cy, hole)];
+}
+
+// Pièce à vivre
+HUB.parts = [...cave(HUB), ...lamps(HUB, [-130, -50, 160, -20]),
+  piece("furn", HUB.cx, HUB.cy, `<g transform="scale(2.3)">${HUB_FURN}</g>`),
+  piece("lab", HUB.cx, HUB.cy, `<text class="lab" y="${-(HUB.r + 22)}">${HUB.nom}</text>`)];
+HUB.parts.forEach((p) => show(p, true, false));
+
+// Pièces des matières : l'entrée, puis des zones de plus en plus loin
+const SLOTS = [[-12, -50], [14, 48]];
+ROOMS.forEach((r, i) => {
+  r.entry = [...cave(r, "click"), ...lamps(r, r.dir < 0 ? [-60, 60] : [-120, 120]),
+    piece("furn", r.cx, r.cy, `<g transform="scale(2.2)">${EMBLEM[r.id]}</g>`, "click"),
+    piece("lab", r.cx, r.cy, `<text class="lab" y="${r.r + 34}"></text>`)];
+  r.trophy = el("g", { transform: `translate(${r.cx + r.dir * 10} ${r.cy - 78})` }, L.furn, `<g class="item"><g transform="scale(1.9)">${TROPHY}</g></g>`).firstChild;
+  r.trophyGlow = el("g", { class: "item" }, L.glow, `<circle class="plat" cx="${r.cx + r.dir * 10}" cy="${r.cy - 78}" r="60" fill="url(#pg)"/>`);
+  r.zones.forEach((z, k) => {
+    z.tint = r.tint;
+    z.shape = cave(z, "click");
+    if (k < ZONES) {
+      z.lights = lamps(z, [k % 2 ? 90 + r.dir * 20 : -90 - r.dir * 20]);
+      z.items = SLOTS.map((s, j) => {
+        const x = z.cx + s[0] * r.dir, y = z.cy + s[1];
+        const it = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, L.furn, `<g class="item"><g transform="scale(1.75)">${ITEMS[r.id][k * 2 + j]}</g></g>`).firstChild;
+        it.pos = [x, y];
+        return it;
+      });
+    }
+  });
+  // Le noir au fond de la pièce : il recule quand la pièce s'allonge
+  // … mais seulement à l'intérieur de la pièce, pas sur la terre autour
+  el("clipPath", { id: "fc-" + r.id }, $("defs"), [r, ...r.zones].map((c) => `<path transform="translate(${c.cx.toFixed(1)} ${c.cy.toFixed(1)})" d="${blob(c.r + 13, c.seed)}"/>`).join(""));
+  r.fog = el("rect", { class: "fog", x: r.dir > 0 ? 0 : -900, y: r.cy - 175, width: 900, height: 350, fill: r.dir > 0 ? "url(#fogR)" : "url(#fogL)" }, el("g", { "clip-path": `url(#fc-${r.id})` }, L.fog));
+});
 
 /* ---------------- Galeries ---------------- */
 function curve(a, b, bend) {
-  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-  const cx = mx - dy / L * bend, cy = my + dx / L * bend;
-  return `M${f(a)}Q${f([cx, cy])} ${f(b)}`;
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+  return `M${f(a)}Q${f([mx - dy / len * bend, my + dx / len * bend])} ${f(b)}`;
 }
 const segs = [];
 function tunnel(d, w, on, from, to, opts = {}) {
   const s = { d, w, on, from, to, active: false, paths: [] };
-  for (const [layer, ww, col, op] of [["out", w + 26, "#1f1108", 1], ["rim", w + 12, "#7a4a2b", 1], ["floor", w, "#b07a4d", 1], ["hi", w * .45, "#c99460", .45]]) {
-    const p = el("path", { d, fill: "none", stroke: col, "stroke-width": ww, "stroke-linecap": "round", opacity: op, class: "tun" }, layers[layer]);
-    s.paths.push(p);
-  }
+  for (const [layer, ww, col, op] of [["out", w + 26, "#1f1108", 1], ["rim", w + 12, "#7a4a2b", 1], ["floor", w, "#b07a4d", 1], ["hi", w * .45, "#c99460", .45]])
+    s.paths.push(el("path", { d, fill: "none", stroke: col, "stroke-width": ww, "stroke-linecap": "round", opacity: op, class: "tun" }, L[layer]));
   s.L = s.paths[0].getTotalLength() + 2;
   s.paths.forEach((p) => { p.style.strokeDasharray = s.L; p.style.strokeDashoffset = s.L; });
-  // Cailloux le long des parois
-  const fp = s.paths[2]; let peb = "";
-  const Q = rng(Math.round(s.L));
+  const fp = s.paths[2], Q = rng(Math.round(s.L)); let peb = "";
   for (let l = 40; l < s.L - 40; l += 55) {
     if (Q() < .45) continue;
-    const p = fp.getPointAtLength(l), q = fp.getPointAtLength(l + 1), nx = -(q.y - p.y), ny = q.x - p.x, side = Q() < .5 ? -1 : 1;
-    const x = p.x + nx * side * (w / 2 + 4), y = p.y + ny * side * (w / 2 + 4), sz = 4 + Q() * 6;
-    peb += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${sz.toFixed(1)}" ry="${(sz * .7).toFixed(1)}" fill="${["#8c6646", "#a07752", "#76563b"][Math.floor(Q() * 3)]}" stroke="#24140a" stroke-width="2"/>`;
+    const p = fp.getPointAtLength(l), q = fp.getPointAtLength(l + 1), nx = -(q.y - p.y), ny = q.x - p.x, side = Q() < .5 ? -1 : 1, sz = 4 + Q() * 6;
+    peb += `<ellipse cx="${(p.x + nx * side * (w / 2 + 4)).toFixed(1)}" cy="${(p.y + ny * side * (w / 2 + 4)).toFixed(1)}" rx="${sz.toFixed(1)}" ry="${(sz * .7).toFixed(1)}" fill="${["#8c6646", "#a07752", "#76563b"][Math.floor(Q() * 3)]}" stroke="#24140a" stroke-width="2"/>`;
   }
-  s.extra = [el("g", { class: "sg" }, layers.peb, peb)];
-  // Lanterne au bout de la galerie
+  s.extra = [el("g", { class: "sg" }, L.peb, peb)];
   if (opts.lamp) {
     const p = fp.getPointAtLength(s.L - 60), q = fp.getPointAtLength(s.L - 59), nx = -(q.y - p.y), ny = q.x - p.x;
-    const x = p.x + nx * (w / 2 + 3), y = p.y + ny * (w / 2 + 3), ang = Math.atan2(ny, nx) * 180 / Math.PI;
     const gx = p.x + nx * (w / 2 - 14), gy = p.y + ny * (w / 2 - 14);
-    s.extra.push(el("g", { class: "sg" }, layers.lamp, lanternSvg(x, y, ang, 1)));
-    s.extra.push(el("g", { class: "sg" }, layers.glow, `<circle class="glow" cx="${gx}" cy="${gy}" r="60" fill="url(#lg)" opacity=".5"/>`));
-    s.extra.push(el("g", { class: "sg" }, layers.holes, `<circle cx="${gx}" cy="${gy}" r="120" fill="url(#hole)"/>`));
+    s.extra.push(el("g", { class: "sg" }, L.lamp, lanternSvg(p.x + nx * (w / 2 + 3), p.y + ny * (w / 2 + 3), Math.atan2(ny, nx) * 180 / Math.PI)));
+    s.extra.push(el("g", { class: "sg" }, L.glow, `<circle class="glow" cx="${gx}" cy="${gy}" r="60" fill="url(#lg)" opacity=".5"/>`));
+    s.extra.push(el("g", { class: "sg" }, L.holes, `<circle cx="${gx}" cy="${gy}" r="120" fill="url(#hole)"/>`));
   }
   segs.push(s);
   return s;
 }
-// Entrée : la galerie descend hors de la carte, on n'en voit que la lumière
-const entrance = tunnel(curve([400, 1580], SP.H, 18), 84, () => true, null, "H");
-const SPINE_BENDS = [30, -40, 35, -30];
-for (let i = 0; i < 4; i++) tunnel(curve(SP[SPINE[i]], SP[SPINE[i + 1]], SPINE_BENDS[i]), 72, () => spineOn(i), SPINE[i], SPINE[i + 1], { lamp: true });
-ROOMS.forEach((r, i) => { r.seg = tunnel(curve(SP[SPINE[r.at]], [r.cx, r.cy], r.bend), 62, () => lvl[i] > 0, SPINE[r.at], r.id); });
+const entrance = tunnel(curve([900, 1580], SP.H, 18), 84, () => true, null, "H");
+[30, -40, 35, -30].forEach((b, i) => tunnel(curve(SP[SPINE[i]], SP[SPINE[i + 1]], b), 72, () => spineOn(i), SPINE[i], SPINE[i + 1], { lamp: true }));
+ROOMS.forEach((r, i) => tunnel(curve(SP[SPINE[r.at]], [r.cx, r.cy], r.bend), 62, () => st[i].open, SPINE[r.at], r.id));
 
 /* Lumière du jour qui entre par le bas */
 (function () {
-  const g = layers.glow;
-  el("path", { d: entrance.d, fill: "none", stroke: "url(#dayline)", "stroke-width": 84, "stroke-linecap": "butt" }, g);
-  el("path", { class: "ray", d: "M372 1500L428 1500L520 1150L280 1150Z", fill: "url(#dayline)", opacity: ".5" }, g);
-  el("path", { class: "ray", d: "M388 1500L414 1500L470 1120L360 1150Z", fill: "url(#dayline)", opacity: ".6", style: "animation-delay:-3s" }, g);
+  const g = L.glow;
+  el("path", { d: entrance.d, fill: "none", stroke: "url(#dayline)", "stroke-width": 84 }, g);
+  el("path", { class: "ray", d: "M872 1500L928 1500L1020 1150L780 1150Z", fill: "url(#dayline)", opacity: ".5" }, g);
+  el("path", { class: "ray", d: "M888 1500L914 1500L970 1120L860 1150Z", fill: "url(#dayline)", opacity: ".6", style: "animation-delay:-3s" }, g);
   let motes = "";
-  for (let i = 0; i < 16; i++) motes += `<circle class="mote" cx="${(370 + R() * 60).toFixed(0)}" cy="${(1440 + R() * 60).toFixed(0)}" r="${(1 + R() * 1.6).toFixed(1)}" fill="#fff6d2" style="animation-delay:${(-R() * 7).toFixed(2)}s;animation-duration:${(5 + R() * 4).toFixed(1)}s"/>`;
+  for (let i = 0; i < 16; i++) motes += `<circle class="mote" cx="${(870 + R() * 60).toFixed(0)}" cy="${(1440 + R() * 60).toFixed(0)}" r="${(1 + R() * 1.6).toFixed(1)}" fill="#fff6d2" style="animation-delay:${(-R() * 7).toFixed(2)}s;animation-duration:${(5 + R() * 4).toFixed(1)}s"/>`;
   el("g", {}, g, motes);
-  el("ellipse", { cx: 400, cy: 1500, rx: 200, ry: 260, fill: "url(#hole)" }, layers.holes);
+  el("ellipse", { cx: 900, cy: 1500, rx: 200, ry: 260, fill: "url(#hole)" }, L.holes);
 })();
 
 /* ---------------- Racines ---------------- */
@@ -375,19 +428,15 @@ ROOMS.forEach((r, i) => { r.seg = tunnel(curve(SP[SPINE[r.at]], [r.cx, r.cy], r.
     }
   }
   const Q = rng(77), deg = Math.PI / 180;
-  // Grosses racines des arbres de la surface
-  [[120, -20, 80, 380, 22], [560, -20, 100, 320, 18], [820, 200, 170, 200, 13], [-20, 880, 8, 170, 11], [820, 1150, 192, 160, 11]]
+  [[240, -20, 80, 380, 22], [1060, -20, 100, 320, 18], [1500, -20, 85, 340, 18], [620, -20, 95, 200, 12], [-20, 880, 8, 170, 11], [1820, 1150, 192, 160, 11], [1820, 560, 182, 180, 12], [-20, 300, 4, 160, 11]]
     .forEach(([x, y, a, l, w]) => grow(x, y, a * deg, l, w, Q, 0));
-  // Racines qui pendent dans chaque pièce
-  [HUB, ...ROOMS].forEach((c, k) => {
-    const n = 2;
-    for (let i = 0; i < n; i++) {
-      const a = c === HUB ? (-150 + i * 100 + Q() * 20) * deg : (i * 180 + Q() * 120) * deg;
-      const sx = c.cx + Math.cos(a) * (c.r + 50), sy = c.cy + Math.sin(a) * (c.r + 50);
-      grow(sx, sy, a + Math.PI + (Q() - .5) * .7, 50 + c.r * (.3 + Q() * .2), 7 + Q() * 2, Q, 2);
+  const anchors = [HUB, ...ROOMS, ...ROOMS.flatMap((r) => r.zones.slice(0, ZONES))];
+  anchors.forEach((c) => {
+    for (let i = 0; i < 2; i++) {
+      const a = c === HUB ? (-150 + i * 100 + Q() * 20) * deg : (i ? 60 + Q() * 60 : -120 + Q() * 60) * deg;
+      grow(c.cx + Math.cos(a) * (c.r + 50), c.cy + Math.sin(a) * (c.r + 50), a + Math.PI + (Q() - .5) * .7, 50 + c.r * (.3 + Q() * .2), 7 + Q() * 2, Q, 2);
     }
   });
-  // Petites racines qui traversent les galeries
   segs.slice(1).forEach((s) => {
     const fp = s.paths[2], p = fp.getPointAtLength(s.L * (.3 + Q() * .4)), q = fp.getPointAtLength(s.L * .5 + 1);
     const ang = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2 * (Q() < .5 ? 1 : -1);
@@ -405,15 +454,18 @@ const HUB_SPOTS = [[-62, -40], [62, -28], [58, 36], [-62, 36], [0, 8], [10, -80]
 HUB_SPOTS.forEach((p, i) => node("H" + i, SP.H[0] + p[0], SP.H[1] + p[1]));
 HUB_SPOTS.forEach((_, i) => { edge("H", "H" + i); edge("H" + i, "H" + ((i + 1) % HUB_SPOTS.length)); });
 for (let i = 1; i < 5; i++) node(SPINE[i], ...SP[SPINE[i]], () => spineOn(i - 1));
-const SPOTS = [[-46, -36], [48, -30], [44, 46], [-48, 42], [0, 0]];
 ROOMS.forEach((r, i) => {
-  const on = () => lvl[i] > 0;
-  SPOTS.forEach((p, k) => node(r.id + k, r.cx + p[0], r.cy + p[1], on));
+  const on = () => st[i].open;
   node(r.id, r.cx, r.cy, on);
-  for (let k = 0; k < 4; k++) { edge(r.id + k, r.id + ((k + 1) % 4)); edge(r.id + k, r.id + 4); }
-  edge(r.id, r.id + 4);
+  [[-40, -38], [36, -40], [40, 40], [-40, 40]].forEach((p, k) => { node(r.id + "e" + k, r.cx + p[0], r.cy + p[1], on); edge(r.id, r.id + "e" + k); });
+  node(r.id + "t", r.cx + r.dir * 10, r.cy - 40, () => st[i].platine); edge(r.id, r.id + "t");
+  let prev = r.id;
+  r.zones.slice(0, ZONES).forEach((z, k) => {
+    const zon = () => st[i].open && zonesOf(i) > k, id = r.id + "z" + k;
+    node(id, z.cx, z.cy, zon); edge(prev, id); prev = id;
+    SLOTS.forEach((s, j) => { node(id + j, z.cx + s[0] * r.dir, z.cy + s[1] * .5, zon); edge(id, id + j); });
+  });
 });
-// Points intermédiaires le long de chaque galerie
 segs.forEach((s, si) => {
   const fp = s.paths[2], n = Math.max(2, Math.round(s.L / 45));
   let prev = s.from;
@@ -461,7 +513,8 @@ $("#gbrot").innerHTML = `<g transform="scale(2)">
     </g>
   </g></g>`;
 const gb = $("#gb"), gbrot = $("#gbrot"), gbHole = $("#gbHole");
-const g = { x: SP.H[0] - 62, y: SP.H[1] - 40, ang: 30, at: "H0", path: [], wait: 1.5, mode: "sniff", goal: null, planned: true, say: null };
+const START = [SP.H[0] - 62, SP.H[1] - 40];
+const g = { x: START[0], y: START[1], ang: 30, at: "H0", path: [], wait: 1.5, mode: "sniff", goal: null, planned: true, say: null };
 
 const bub = $("#bub"), bubRect = bub.querySelector("rect"), bubText = bub.querySelector("text");
 let bubTimer = 0;
@@ -471,15 +524,15 @@ function say(text, ms = 2400) {
   bubText.setAttribute("y", -8); bubText.textContent = text;
   bub.setAttribute("opacity", 1); bubTimer = ms / 1000;
 }
-function fx(x, y, n, colors, spread, text) {
+function fx(x, y, n, colors, spread, text, size = 18) {
   const layer = $("#fx");
   for (let i = 0; i < n; i++) {
     const e = document.createElementNS(NS, text ? "text" : "circle");
-    if (text) { e.textContent = text; e.setAttribute("font-size", 18); e.setAttribute("text-anchor", "middle"); e.setAttribute("x", x); e.setAttribute("y", y); }
+    if (text) { e.textContent = text; e.setAttribute("font-size", size); e.setAttribute("text-anchor", "middle"); e.setAttribute("x", x); e.setAttribute("y", y); }
     else { e.setAttribute("r", 3 + Math.random() * 5); e.setAttribute("fill", colors[i % colors.length]); e.setAttribute("cx", x); e.setAttribute("cy", y); }
     layer.appendChild(e);
     const a = Math.random() * Math.PI * 2, d = spread * (.4 + Math.random() * .6);
-    const dx = text ? (Math.random() - .5) * 36 : Math.cos(a) * d, dy = text ? -46 - Math.random() * 20 : Math.sin(a) * d;
+    const dx = Math.cos(a) * d + (text && !spread ? (Math.random() - .5) * 36 : 0), dy = Math.sin(a) * d - (text && !spread ? 46 + Math.random() * 20 : 0);
     const an = e.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: 0 }], { duration: 1000 + Math.random() * 600, easing: "ease-out" });
     an.onfinish = () => e.remove();
   }
@@ -487,9 +540,14 @@ function fx(x, y, n, colors, spread, text) {
 const HUB_THINK = ["Miam, une carotte !", "Zzz…", "Wheek !", "On est bien chez soi"];
 function pickTarget() {
   const c = [];
-  HUB_SPOTS.forEach((_, i) => c.push(["H" + i, anyRoom() ? 1 : 2]));
-  c.push([DOOR, .7]);
-  ROOMS.forEach((r, i) => { if (lvl[i] > 0) for (let k = 0; k < 5; k++) c.push([r.id + k, 1]); });
+  HUB_SPOTS.forEach((_, i) => c.push(["H" + i, anyRoom() ? .8 : 2]));
+  c.push([DOOR, .6]);
+  ROOMS.forEach((r, i) => {
+    if (!st[i].open) return;
+    for (let k = 0; k < 4; k++) c.push([r.id + "e" + k, .7]);
+    for (let k = 0; k < zonesOf(i); k++) for (let j = 0; j < 2; j++) c.push([r.id + "z" + k + j, 1.2]);
+    if (st[i].platine) c.push([r.id + "t", 1]);
+  });
   const list = c.filter((x) => x[0] !== g.at && N[x[0]].on());
   let t = list.reduce((s, x) => s + x[1], 0) * Math.random();
   for (const x of list) { t -= x[1]; if (t <= 0) return x[0]; }
@@ -507,11 +565,12 @@ function arrive() {
   g.mode = Math.random() < .55 ? "sniff" : "";
   g.wait = 1.4 + Math.random() * 2.6;
   if (g.at === DOOR) { say("Ça sent l'herbe…", 2600); g.mode = "sniff"; }
+  else if (roomIdx >= 0 && /z\d$/.test(g.at) && zonesOf(roomIdx) === +g.at.slice(-1) + 1 && Math.random() < .5) say("Il y a quoi au fond ?");
   else if (roomIdx >= 0 && Math.random() < .35) { const th = ROOMS[roomIdx].think; say(th[Math.floor(Math.random() * th.length)]); }
   else if (g.at.startsWith("H") && Math.random() < .3) say(HUB_THINK[Math.floor(Math.random() * HUB_THINK.length)]);
 }
-function visit(i, text) {
-  g.goal = ROOMS[i].id + Math.floor(Math.random() * 5); g.planned = false; g.say = text;
+function goTo(id, text) {
+  g.goal = id; g.planned = false; g.say = text;
   if (!g.path.length) g.wait = Math.min(g.wait, .2);
 }
 
@@ -520,6 +579,7 @@ const svg = $("#svg"), world = $("#world"), followBtn = $("#follow");
 const cam = { x: SP.H[0] - VW / 2, y: H - VH, follow: true, flight: null, idle: 0 };
 let drag = null, justDragged = false;
 function setFollow(v) { cam.follow = v; cam.idle = 0; followBtn.classList.toggle("hide", v); }
+function flyTo(x, y, t) { cam.flight = { x, y, t }; cam.follow = false; followBtn.classList.add("hide"); }
 svg.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; });
 window.addEventListener("pointermove", (e) => {
   if (!drag) return;
@@ -545,8 +605,7 @@ function tick(t) {
   } else if (g.path.length) {
     const T = N[g.path[0]], dx = T.x - g.x, dy = T.y - g.y, dist = Math.hypot(dx, dy), step = 95 * dt;
     if (dist > 0.5) {
-      const ta = Math.atan2(dx, -dy) * 180 / Math.PI;
-      const diff = ((ta - g.ang + 540) % 360) - 180;
+      const diff = ((Math.atan2(dx, -dy) * 180 / Math.PI - g.ang + 540) % 360) - 180;
       g.ang += diff * (1 - Math.exp(-dt * 10));
     }
     if (dist <= step) {
@@ -563,7 +622,6 @@ function tick(t) {
   gbHole.setAttribute("cx", g.x.toFixed(1)); gbHole.setAttribute("cy", g.y.toFixed(1));
   bub.setAttribute("transform", `translate(${g.x.toFixed(1)} ${(g.y - 44).toFixed(1)})`);
 
-  // Caméra
   let target = null;
   if (cam.flight) { target = [cam.flight.x - VW / 2, cam.flight.y - VH / 2]; cam.flight.t -= dt; if (cam.flight.t <= 0) { cam.flight = null; setFollow(true); } }
   else if (cam.follow) target = [g.x - VW / 2, g.y - VH * .5];
@@ -575,72 +633,143 @@ function tick(t) {
 }
 
 /* ---------------- État ---------------- */
-function sync(animate) {
-  const fresh = [];
+function fogX(r, i) {
+  const z = zonesOf(i), c = z ? r.zones[z - 1] : r;
+  return c.cx + r.dir * 30;
+}
+function sync(animate, stagger) {
+  let fresh = 0;
   segs.forEach((s) => {
     const on = s.on();
-    if (on && !s.active) {
-      s.active = true; fresh.push(s);
-      s.paths.forEach((p) => {
-        p.classList.add("on");
-        if (!animate) { p.style.transition = "none"; p.style.strokeDashoffset = 0; p.getBoundingClientRect(); p.style.transition = ""; }
-        else requestAnimationFrame(() => requestAnimationFrame(() => (p.style.strokeDashoffset = 0)));
-      });
-      s.extra.forEach((e) => e.classList.add("on"));
-    } else if (!on && s.active) {
-      s.active = false;
-      s.paths.forEach((p) => { p.classList.remove("on"); p.style.transition = "none"; p.style.strokeDashoffset = s.L; p.getBoundingClientRect(); p.style.transition = ""; });
-      s.extra.forEach((e) => e.classList.remove("on"));
-    }
+    if (on === s.active) return;
+    s.active = on;
+    if (on) fresh++;
+    s.paths.forEach((p) => {
+      p.classList.toggle("on", on);
+      if (on && animate) requestAnimationFrame(() => requestAnimationFrame(() => (p.style.strokeDashoffset = 0)));
+      else { p.style.transition = "none"; p.style.strokeDashoffset = on ? 0 : s.L; p.getBoundingClientRect(); p.style.transition = ""; }
+    });
+    s.extra.forEach((e) => e.classList.toggle("on", on));
   });
-  const delay = animate && fresh.length ? 800 : 0;
+  const delay = animate && fresh ? 800 : 0;
   setTimeout(() => {
     ROOMS.forEach((r, i) => {
-      const was = r.parts.floor.classList.contains("on");
-      r.set(lvl[i] > 0, lvl[i], animate);
-      if (lvl[i] > 0 && !was && animate) fx(r.cx, r.cy, 22, ["#8a6a45", "#5a4026", "#c9a86a"], 120);
+      const s = st[i], wasOpen = r.entry[0].classList.contains("on");
+      r.entry.forEach((p) => show(p, s.open, animate));
+      r.entry.at(-1).querySelector("text").textContent = `${r.nom} · ${s.stars} ★`;
+      if (s.open && !wasOpen && animate) fx(r.cx, r.cy, 22, ["#8a6a45", "#5a4026", "#c9a86a"], 120);
+      const z = zonesOf(i), n = items(i);
+      r.zones.forEach((zone, k) => {
+        zone.shape.forEach((p) => show(p, s.open && k <= z, animate));
+        if (zone.lights) zone.lights.forEach((p) => show(p, s.open && k < z, animate));
+        if (zone.items) zone.items.forEach((it, j) => {
+          const idx = k * 2 + j, on = s.open && idx < n;
+          if (on === it.classList.contains("on")) return;
+          if (!on || !animate) { it.style.transition = "none"; it.classList.toggle("on", on); it.getBoundingClientRect(); it.style.transition = ""; return; }
+          const wait = (stagger || 0) + (idx - (stagger ? r._prevN : 0)) * 450;
+          setTimeout(() => {
+            it.classList.add("on");
+            fx(it.pos[0], it.pos[1], 7, [], 40, "✨", 16);
+          }, Math.max(0, wait));
+        });
+      });
+      [r.trophy, r.trophyGlow].forEach((e) => e.classList.toggle("on", s.open && s.platine));
+      r.fog.style.display = s.open ? "" : "none";
+      if (!animate) r.fog.style.transition = "none";
+      r.fog.style.transform = `translate(${fogX(r, i)}px, 0px)`;
+      if (!animate) { r.fog.getBoundingClientRect(); r.fog.style.transition = ""; }
     });
   }, delay);
-  $("#hudRooms").textContent = `Pièces ${1 + lvl.filter((l) => l > 0).length} / 7`;
+  $("#hudRooms").textContent = `Pièces ${1 + st.filter((s) => s.open).length} / 7`;
+  $("#hudStars").textContent = `★ ${st.reduce((a, s) => a + s.stars, 0)}`;
   $("#hint").classList.toggle("gone", anyRoom());
-  document.querySelectorAll(".card").forEach((c, i) => {
-    c.querySelectorAll(".pip").forEach((p, k) => p.classList.toggle("on", k < lvl[i]));
-    const b = c.querySelector("button");
-    b.disabled = lvl[i] >= 3;
-    b.textContent = lvl[i] >= 3 ? "✓ Terminé" : `Terminer la leçon ${lvl[i] + 1}`;
-  });
+  renderCards();
 }
-function finish(i) {
-  if (lvl[i] >= 3) return;
-  const first = lvl[i] === 0;
-  lvl[i]++;
-  cam.flight = { x: ROOMS[i].cx, y: ROOMS[i].cy, t: first ? 2.6 : 1.6 };
-  setFollow(false); followBtn.classList.add("hide");
+
+/* Actions */
+function finishLesson(i) {
+  if (st[i].open) return;
+  st[i].open = true;
+  flyTo(ROOMS[i].cx, ROOMS[i].cy, 2.6);
   sync(true);
-  setTimeout(() => visit(i, first ? "Une nouvelle pièce !" : lvl[i] === 2 ? "Plus de lumière !" : "Qu'elle est jolie !"), first ? 1500 : 300);
+  setTimeout(() => goTo(ROOMS[i].id + "e0", "Une nouvelle pièce !"), 1500);
+}
+function control(i, gain, platine) {
+  const r = ROOMS[i], s = st[i];
+  const n0 = items(i), z0 = zonesOf(i), p0 = s.platine;
+  s.stars += gain; if (platine) s.platine = true;
+  const n1 = items(i), z1 = zonesOf(i);
+  r._prevN = n0;
+  if (z1 > z0) {
+    const zone = r.zones[z1 - 1];
+    flyTo(zone.cx - r.dir * 40, zone.cy, 3.2);
+    sync(true, 900);
+    setTimeout(() => goTo(r.id + "z" + (z1 - 1), "Une nouvelle zone !"), 1700);
+  } else if (n1 > n0) {
+    const k = Math.ceil(n1 / 2) - 1, zone = r.zones[k];
+    flyTo(zone.cx, zone.cy, 2.4);
+    sync(true, 500);
+    setTimeout(() => goTo(r.id + "z" + k + ((n1 - 1) % 2), "Un nouveau trésor !"), 1200);
+  } else {
+    sync(true);
+  }
+  if (platine && !p0) {
+    setTimeout(() => { fx(r.cx + r.dir * 10, r.cy - 78, 10, [], 70, "✦", 20); if (n1 === n0) { flyTo(r.cx, r.cy, 2.4); goTo(r.id + "t", "Une étoile de platine !"); } }, 600);
+  } else if (n1 === n0) {
+    const next = SEUILS.find((t) => t > s.stars);
+    say(next ? `Encore ${next - s.stars} ★ pour un trésor !` : "Bravo !", 2600);
+  }
 }
 
 /* Panneau */
-ROOMS.forEach((r, i) => {
-  const c = document.createElement("div");
-  c.className = "card";
-  c.innerHTML = `<span class="dot" style="background:${r.tint}"></span><span class="nom">${r.nom}</span><span class="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span><button></button>`;
-  c.querySelector("button").onclick = () => { closeSheet(); finish(i); };
-  $("#cards").appendChild(c);
-});
+const cards = $("#cards");
+function renderCards() {
+  cards.innerHTML = "";
+  ROOMS.forEach((r, i) => {
+    const s = st[i], c = document.createElement("div"), next = SEUILS.find((t) => t > s.stars);
+    c.className = "card";
+    c.innerHTML = `<div class="l1"><span class="dot" style="background:${r.tint}"></span><span class="nom">${r.nom}</span><span class="st">${s.open ? `★ ${s.stars}${s.platine ? " · 💎" : ""}` : ""}</span></div>` +
+      (s.open
+        ? `<div class="l2"><span class="lbl">Contrôle :</span><button data-g="1">★</button><button data-g="2">★★</button><button data-g="3">★★★</button><button class="pl" data-g="3" data-p="1">💎 Platine</button></div>
+           <div class="next">${next ? `Prochain trésor à ${next} ★ · ${items(i)}/6 trésors` : "Les 6 trésors sont là !"}</div>`
+        : `<div class="l2"><button data-lesson="1">Terminer la première leçon</button></div>`);
+    c.querySelectorAll("button").forEach((b) => b.onclick = () => {
+      closeSheet();
+      if (b.dataset.lesson) finishLesson(i);
+      else control(i, +b.dataset.g, !!b.dataset.p);
+    });
+    cards.appendChild(c);
+  });
+}
 const sheet = $("#sheet");
 function closeSheet() { sheet.classList.remove("open"); }
 $("#openSheet").onclick = () => sheet.classList.add("open");
 $("#closeSheet").onclick = closeSheet;
 ["pointerdown", "pointermove", "pointerup"].forEach((t) => sheet.addEventListener(t, (e) => e.stopPropagation()));
-$("#all").onclick = () => { closeSheet(); lvl.fill(3); sync(true); const i = Math.floor(Math.random() * 6); cam.flight = { x: 400, y: 760, t: 2.5 }; setTimeout(() => visit(i, "Waouh !"), 1600); };
-$("#reset").onclick = () => { closeSheet();
-  lvl.fill(0); sync(false);
+$("#all").onclick = () => {
+  closeSheet();
+  st.forEach((s) => { s.open = true; s.stars = 15; s.platine = true; });
+  ROOMS.forEach((r) => (r._prevN = 0));
+  flyTo(900, 760, 2.5); sync(true, 600);
+  setTimeout(() => goTo(ROOMS[Math.floor(Math.random() * 6)].id + "z2", "Waouh !"), 1600);
+};
+$("#reset").onclick = () => {
+  closeSheet();
+  st.forEach((s) => { s.open = false; s.stars = 0; s.platine = false; });
+  sync(false);
   g.goal = null; g.path = []; g.say = null; g.wait = .5;
-  g.x = SP.H[0] - 62; g.y = SP.H[1] - 40; g.at = "H0";
+  g.x = START[0]; g.y = START[1]; g.at = "H0";
   cam.flight = null; setFollow(true);
 };
-ROOMS.forEach((r, i) => ["floor", "hi", "furn"].forEach((k) => r.parts[k].addEventListener("click", () => { if (!justDragged && lvl[i] > 0) { visit(i, null); setFollow(true); } })));
+ROOMS.forEach((r, i) => {
+  const parts = [...r.entry, ...r.zones.flatMap((z) => z.shape)].filter((p) => p.classList.contains("click"));
+  parts.forEach((p) => p.addEventListener("click", () => {
+    if (justDragged || !st[i].open) return;
+    const z = zonesOf(i);
+    goTo(z ? r.id + "z" + Math.floor(Math.random() * z) + Math.floor(Math.random() * 2) : r.id + "e" + Math.floor(Math.random() * 4), null);
+    setFollow(true);
+  }));
+});
 gb.addEventListener("click", (e) => {
   if (justDragged) return;
   e.stopPropagation();
@@ -649,8 +778,6 @@ gb.addEventListener("click", (e) => {
 });
 
 sync(false);
-ROOMS.forEach((r) => r.set(false, 0, false));
-cam.y = H - VH; clampCam();
 requestAnimationFrame(tick);
 </script>
 </body>

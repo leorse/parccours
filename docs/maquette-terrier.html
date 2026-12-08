@@ -51,7 +51,15 @@ button:hover{filter:brightness(1.08)}
 .rm.on .pop{transform:scale(1)}
 .item{transform:scale(0);opacity:0;transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.2,1.5,.4,1),opacity .3s}
 .item.on{transform:scale(1);opacity:1}
-.fog{transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
+.zfog{opacity:0;transition:opacity 1.6s ease}
+.zfog.on{opacity:1}
+.tr.on{cursor:pointer}
+.fiche{position:absolute;left:12px;right:12px;top:48px;padding:10px 12px;border-radius:14px;background:#fff8e6;color:#2a170c;box-shadow:0 6px 18px #000a;font-size:13px;line-height:1.35;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;pointer-events:none;cursor:pointer}
+.fiche.on{opacity:1;transform:none;pointer-events:auto}
+.fiche b{font-size:15px}
+.fiche i{display:block;color:#8a6a45;font-size:12px;font-style:normal;font-weight:700}
+.fiche p{margin:5px 0 0}
+.fiche .seuil{float:right;font-weight:800;color:#b07a20}
 .click{cursor:pointer}
 .tun{visibility:hidden}
 .tun.on{visibility:visible;transition:stroke-dashoffset 1s ease-out}
@@ -92,8 +100,6 @@ button:hover{filter:brightness(1.08)}
         <radialGradient id="pg"><stop offset="0" stop-color="#e4f0ff" stop-opacity=".95"/><stop offset=".5" stop-color="#b8d4ff" stop-opacity=".35"/><stop offset="1" stop-color="#b8d4ff" stop-opacity="0"/></radialGradient>
         <radialGradient id="hole"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset=".55" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
         <radialGradient id="fhi"><stop offset="0" stop-color="#d9a46e" stop-opacity=".35"/><stop offset="1" stop-color="#d9a46e" stop-opacity="0"/></radialGradient>
-        <linearGradient id="fogR" x1="0" x2="1"><stop offset="0" stop-color="#050201" stop-opacity="0"/><stop offset=".3" stop-color="#050201" stop-opacity=".88"/><stop offset=".55" stop-color="#050201" stop-opacity="1"/></linearGradient>
-        <linearGradient id="fogL" x1="1" x2="0"><stop offset="0" stop-color="#050201" stop-opacity="0"/><stop offset=".3" stop-color="#050201" stop-opacity=".88"/><stop offset=".55" stop-color="#050201" stop-opacity="1"/></linearGradient>
         <linearGradient id="dayline" gradientUnits="userSpaceOnUse" x1="0" y1="1500" x2="0" y2="1150"><stop offset="0" stop-color="#fff6d2" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe7a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></linearGradient>
         <mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="1800" height="1500">
           <rect width="1800" height="1500" fill="#fff"/>
@@ -110,10 +116,10 @@ button:hover{filter:brightness(1.08)}
         <g id="Lhi"></g>
         <g id="Lpeb"></g>
         <g id="Lfurn"></g>
-        <g id="LrootO" stroke="#1a0d06" stroke-linecap="round" fill="none"></g>
-        <g id="LrootF" stroke="#5e3920" stroke-linecap="round" fill="none"></g>
-        <g id="LrootH" stroke="#7f5233" stroke-linecap="round" fill="none" transform="translate(-.8 -.8)"></g>
-        <g id="Llamp"></g>
+        <g id="LrootO" stroke="#1a0d06" stroke-linecap="round" fill="none" pointer-events="none"></g>
+        <g id="LrootF" stroke="#5e3920" stroke-linecap="round" fill="none" pointer-events="none"></g>
+        <g id="LrootH" stroke="#7f5233" stroke-linecap="round" fill="none" transform="translate(-.8 -.8)" pointer-events="none"></g>
+        <g id="Llamp" pointer-events="none"></g>
         <g id="Lfog" pointer-events="none"></g>
         <g id="gb"><g id="gbrot"></g></g>
         <rect width="1800" height="1500" fill="#060201" opacity=".72" mask="url(#lm)" pointer-events="none"/>
@@ -124,6 +130,7 @@ button:hover{filter:brightness(1.08)}
       </g>
     </svg>
     <div class="hud"><span id="hudRooms">Pièces 1 / 7</span><span id="hudStars">★ 0</span><button id="follow" class="hide">🎯 Gribouille</button></div>
+    <div class="fiche" id="fiche"></div>
     <div class="hint" id="hint">Glisse pour explorer. Touche le bouton ci-dessous pour terminer une leçon.</div>
     <button class="dig" id="openSheet">📚 Leçons et contrôles</button>
     <div class="sheet" id="sheet">
@@ -140,7 +147,10 @@ button:hover{filter:brightness(1.08)}
       <b>Règle de la maquette</b><br>
       La <b>pièce à vivre</b> existe dès le début ; la lumière du jour entre par le bas.<br>
       Première leçon d'une matière → la galerie se creuse et on découvre l'<b>entrée de sa pièce</b>. Le fond reste dans le noir.<br>
-      Les <b>étoiles des contrôles</b> débloquent des <b>récompenses</b> (à 1, 3, 5, 8, 11 et 15 ★). Quand une récompense n'a plus de place, la pièce <b>s'allonge</b> : le noir recule et une nouvelle zone apparaît, avec ses récompenses.<br>
+      Les <b>étoiles des contrôles</b> débloquent des <b>trésors</b>. Quand un trésor n'a plus de place, la pièce <b>s'allonge</b> : le noir recule et une nouvelle zone apparaît, avec ses trésors.<br>
+      <b>Maths</b> : 18 trésors de l'histoire des maths, de l'os d'Ishango à la calculatrice de poche (de 1 à 75 ★, 3 par zone). La pièce tourne et redescend sous la pièce à vivre.<br>
+      Autres matières : 6 trésors (à 1, 3, 5, 8, 11 et 15 ★), 2 par zone.<br>
+      <b>Touche un trésor</b> pour lire sa fiche.<br>
       L'<b>étoile de platine</b> vaut 3 ★ et pose un trophée à l'entrée de la pièce.
     </div>
   </div>
@@ -155,9 +165,9 @@ const W = 1800, H = 1500, VW = 420, VH = 756;
 const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const R = rng(42);
-function blob(r, seed, n = 14, v = 0.1) {
+function blob(r, seed, n = 14, v = 0.1, ox = 0, oy = 0) {
   const Q = rng(seed), p = [];
-  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (1 + (Q() - .5) * 2 * v); p.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (1 + (Q() - .5) * 2 * v); p.push([ox + Math.cos(a) * rr, oy + Math.sin(a) * rr]); }
   let d = "M" + f(p[0]);
   for (let i = 0; i < n; i++) {
     const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
@@ -185,19 +195,34 @@ const ROOMS = [
   { id: "sciences", nom: "Sciences", cx: 660, cy: 430, dir: -1, at: 3, bend: 25, tint: "#8a64c4", think: ["🔬", "⚗️", "🌱"] },
   { id: "anglais", nom: "Anglais", cx: 1140, cy: 290, dir: 1, at: 4, bend: -25, tint: "#d4784a", think: ["☕", "Hello !", "🇬🇧"] },
 ];
-const SEUILS = [1, 3, 5, 8, 11, 15];   // étoiles pour chaque récompense
-const ZONES = 3;                       // zones à récompenses (2 récompenses par zone), plus une zone dans le noir
+// Par défaut : 6 trésors, 2 par zone (soit 3 zones, plus une zone toujours dans le noir)
+const DEFAULT_SEUILS = [1, 3, 5, 8, 11, 15];
+// Réglages propres à une matière : paliers d'étoiles, trésors par zone, et chemin des zones quand la pièce tourne
+const CAT = {
+  maths: {
+    seuils: [1, 3, 5, 8, 11, 14, 18, 22, 26, 30, 35, 40, 45, 50, 56, 62, 68, 75],
+    per: 3,
+    // la pièce part vers la gauche, tourne et redescend sous la pièce à vivre ; le dernier point reste dans le noir
+    path: [[485, 1010], [315, 1030], [150, 1085], [150, 1260], [325, 1340], [505, 1390], [680, 1430]],
+    lamps: [-90, 125, 180, 150, -90, -90],
+  },
+};
 const st = ROOMS.map(() => ({ open: false, stars: 0, platine: false }));
-const items = (i) => SEUILS.filter((s) => st[i].stars >= s).length;
-const zonesOf = (i) => Math.ceil(items(i) / 2);
+const items = (i) => ROOMS[i].seuils.filter((s) => st[i].stars >= s).length;
+const zonesOf = (i) => Math.ceil(items(i) / ROOMS[i].per);
 const anyRoom = () => st.some((s) => s.open);
 const spineOn = (k) => ROOMS.some((r, i) => st[i].open && r.at > k);
 
 ROOMS.forEach((r, i) => {
   r.r = 112; r.seed = 11 + i * 17;
+  const c = CAT[r.id] || {};
+  r.seuils = c.seuils || DEFAULT_SEUILS; r.per = c.per || 2; r.nz = r.seuils.length / r.per; r.path = c.path; r.lampAngles = c.lamps;
   const Q = rng(500 + i);
   r.zones = [];
-  for (let k = 1; k <= ZONES + 1; k++) r.zones.push({ k, cx: r.cx + r.dir * (175 * k + 10), cy: r.cy + (Q() - .5) * 40, r: 100 + Q() * 12, seed: r.seed * 10 + k });
+  for (let k = 1; k <= r.nz + 1; k++) {
+    const [cx, cy] = r.path ? r.path[k - 1] : [r.cx + r.dir * (175 * k + 10), r.cy + (Q() - .5) * 40];
+    r.zones.push({ k, cx, cy, r: 100 + Q() * 12, seed: r.seed * 10 + k });
+  }
 });
 
 /* ---------------- Dessins ---------------- */
@@ -210,15 +235,75 @@ const EMBLEM = {
   anglais: `<rect x="-30" y="-20" width="60" height="40" fill="#274b8a" ${S}/><path d="M-30 -20L30 20M30 -20L-30 20" stroke="#fff" stroke-width="4"/><path d="M0 -20V20M-30 0H30" stroke="#fff" stroke-width="9"/><path d="M0 -20V20M-30 0H30" stroke="#c8362d" stroke-width="5"/>`,
 };
 const W2 = (x1, y1, x2, y2, c, w) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2a170c" stroke-width="${w + 2.8}" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-// Six récompenses par matière, dessinées autour de (0,0) dans un carré d'environ 44 de côté
+// Petites aides de dessin : polygone régulier, lemniscate (ruban de Möbius), spirale (coquillage)
+const PG = (n, r, x, y, a = -90) => Array.from({ length: n }, (_, i) => { const t = (a + i * 360 / n) * Math.PI / 180; return (x + Math.cos(t) * r).toFixed(1) + "," + (y + Math.sin(t) * r).toFixed(1); }).join(" ");
+const LEM = (t0, t1, a) => Array.from({ length: 25 }, (_, i) => { const t = t0 + (t1 - t0) * i / 24, d = 1 + Math.sin(t) ** 2; return (i ? "L" : "M") + (a * Math.cos(t) / d).toFixed(1) + " " + (a * Math.sin(t) * Math.cos(t) / d).toFixed(1); }).join("");
+const SPIRAL = Array.from({ length: 70 }, (_, i) => { const t = i / 69 * 4.2 * Math.PI, rr = Math.exp(.18 * t); return (i ? "L" : "M") + (Math.cos(t) * rr).toFixed(1) + " " + (Math.sin(t) * rr).toFixed(1); }).join("");
+const SPOKES = (x, y, r0, r1, n, col, w, off = 0) => Array.from({ length: n }, (_, i) => { const a = off + i * 2 * Math.PI / n; return `<path d="M${(x + Math.cos(a) * r0).toFixed(1)} ${(y + Math.sin(a) * r0).toFixed(1)}L${(x + Math.cos(a) * r1).toFixed(1)} ${(y + Math.sin(a) * r1).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; }).join("");
+// Trésors dessinés autour de (0,0) dans un carré d'environ 44 de côté.
+// Les maths suivent l'histoire : de l'entrée (préhistoire) vers le fond (temps modernes).
 const ITEMS = {
   maths: [
-    `<rect x="-20" y="-11" width="40" height="22" rx="3" fill="#8a5a2b" ${S}/><rect x="-15" y="-7" width="13" height="11" fill="#f4efe0" ${S} transform="rotate(-6 -8 -2)"/>${W2(4,-6,14,5,"#ffd25e",2.4)}`,
-    `<rect x="-18" y="-12" width="36" height="24" rx="2" fill="#8a5a2b" ${S}/>${[0,1,2].map(r=>`<line x1="-14" y1="${-6+r*7}" x2="14" y2="${-6+r*7}" stroke="#2a170c" stroke-width=".8"/>`+[0,1,2,3].map(c=>`<circle cx="${-10+c*7+(r*3)%6}" cy="${-6+r*7}" r="2.6" fill="${["#e0524d","#ffd25e","#5fb3e6"][r]}"/>`).join("")).join("")}`,
-    `<rect x="-16" y="-8" width="14" height="14" fill="#e0524d" ${S}/><rect x="-8" y="2" width="14" height="14" fill="#5fb3e6" ${S}/><rect x="2" y="-12" width="12" height="12" fill="#ffd25e" ${S}/>`,
-    `${W2(0,-12,-11,15,"#aab2c0",3)}${W2(0,-12,11,15,"#aab2c0",3)}<circle cx="0" cy="-13" r="4" fill="#d8dde4" ${S}/><circle cx="11" cy="15" r="2" fill="#ffd25e" ${S}/>`,
-    `<rect x="-22" y="-14" width="44" height="28" rx="2" fill="#2f5a3e" stroke="#8a5a2b" stroke-width="3"/><text x="-4" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" fill-opacity=".85" font-family="Georgia,serif">x²</text><path d="M8 -4h8M8 4h6" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>`,
-    `<path d="M-20 -12h16v16h-16z" fill="#e0524d" ${S}/><path d="M-20 -12l16 16M-4 -12l-16 16" stroke="#2a170c" stroke-width="1"/><circle cx="10" cy="-4" r="8" fill="#5fb3e6" ${S}/><circle cx="7" cy="-7" r="2.4" fill="#fff" opacity=".7"/><circle cx="2" cy="12" r="6" fill="#ffd25e" ${S}/><circle cx="2" cy="12" r="3" fill="none" stroke="#2a170c" stroke-width="1"/>`,
+    // Zone 1 : les premiers comptes
+    { nom: "Os d'Ishango", quand: "Il y a environ 20 000 ans · Afrique",
+      fiche: "Quelqu'un a gravé des encoches sur cet os, au bord d'un lac d'Afrique. C'est l'un des plus vieux objets à compter connus.",
+      svg: `<g transform="rotate(-25)">${[[-16,-4],[-16,4],[16,-4],[16,4]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="#efe3c6" ${S}/>`).join("")}<rect x="-16" y="-4" width="32" height="8" fill="#efe3c6"/><path d="M-11.4 -4H11.4M-11.4 4H11.4" stroke="#2a170c" stroke-width="1.4"/>${[-9,-6,-3,0,3,6,9].map((x,i)=>`<path d="M${x} -4V${i%2?-1:.6}" stroke="#6b4423" stroke-width="1.1"/>`).join("")}${[-7.5,-4.5,1.5,4.5].map((x)=>`<path d="M${x} 4V1.6" stroke="#6b4423" stroke-width="1.1"/>`).join("")}</g>` },
+    { nom: "Petits cailloux à compter", quand: "Depuis la préhistoire",
+      fiche: "En latin, « calculus » veut dire « petit caillou ». On comptait avec des cailloux : c'est l'origine du mot « calcul » !",
+      svg: `<circle cx="-5" cy="-4" r="12" fill="#a87a4a" ${S}/><ellipse cx="-5" cy="-4" rx="5" ry="4" fill="#5a3a1e"/><path d="M-13 -11Q-5 -5 3 -11" fill="none" stroke="#e8c25a" stroke-width="1.4"/>${[[9,6,"#cfc6b4"],[15,-2,"#9a9488"],[5,14,"#e4dcc8"],[15,11,"#b8b0a0"],[-6,15,"#9a9488"]].map(([x,y,c])=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="2.8" fill="${c}" ${S}/>`).join("")}` },
+    { nom: "Tablette babylonienne", quand: "Vers 1800 av. J.-C. · Babylone",
+      fiche: "Les Babyloniens écrivaient dans l'argile et comptaient par paquets de 60. C'est pour ça qu'une heure a 60 minutes.",
+      svg: `<g transform="rotate(-8)"><rect x="-15" y="-18" width="30" height="36" rx="5" fill="#c9a06a" ${S}/><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#d6b07a"/>${Array.from({length:20},(_,i)=>{const x=-9+(i%4)*5.5,y=-12.5+Math.floor(i/4)*5.6;return i%7===3?"":`<path d="M${x} ${y.toFixed(1)}l3.6 1.3l-3.6 1.3z" fill="#6b4423"/>`}).join("")}</g>` },
+    // Zone 2 : Égypte et Grèce
+    { nom: "Corde à 13 nœuds", quand: "Égypte antique",
+      fiche: "12 espaces égaux, tendus en triangle 3-4-5, donnent un angle droit parfait. On raconte que les bâtisseurs égyptiens s'en servaient.",
+      svg: `<path d="M-14 10H10L-14 -8Z" fill="#c9a25f" fill-opacity=".18" stroke="#2a170c" stroke-width="4.4" stroke-linejoin="round"/><path d="M-14 10H10L-14 -8Z" fill="none" stroke="#d9b56a" stroke-width="2.2" stroke-linejoin="round"/><path d="M-14 6H-10V10" fill="none" stroke="#c0392b" stroke-width="1"/>${[...[0,1,2,3].map(i=>[-14+6*i,10]),...[0,1,2,3,4].map(i=>[10-4.8*i,10-3.6*i]),...[0,1,2].map(i=>[-14,-8+6*i])].map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9" fill="#8a5a2b" ${S}/>`).join("")}${[[-14,10],[10,10],[-14,-8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#6b4423" ${S}/>`).join("")}` },
+    { nom: "Solides de Platon", quand: "Vers 360 av. J.-C. · Grèce",
+      fiche: "Il n'existe que 5 solides dont toutes les faces sont des polygones réguliers identiques. Platon en parlait déjà.",
+      svg: `<rect x="-21" y="-16" width="42" height="32" rx="4" fill="#6b4423" ${S}/><polygon points="${PG(3,6.5,-13,-7)}" fill="#e0524d" ${S}/><path d="${PG(3,6.5,-13,-7).split(" ").map((p)=>"M-13 -7L"+p.replace(","," ")).join("")}" stroke="#2a170c" stroke-width=".8"/><polygon points="${PG(6,6.5,0,-7)}" fill="#5fb3e6" ${S}/><path d="${PG(3,6.5,0,-7,90).split(" ").map((p)=>"M0 -7L"+p.replace(","," ")).join("")}" stroke="#2a170c" stroke-width=".8"/><polygon points="${PG(4,6.5,13,-7)}" fill="#ffd25e" ${S}/><path d="M6.5 -7H19.5M13 -13.5V-.5" stroke="#2a170c" stroke-width=".8"/><polygon points="${PG(5,6.5,-6.5,8)}" fill="#4aa85a" ${S}/><polygon points="${PG(5,3.2,-6.5,8,90)}" fill="none" stroke="#2a170c" stroke-width=".8"/><polygon points="${PG(6,6.5,6.5,8,0)}" fill="#b07ac4" ${S}/><polygon points="${PG(3,3.6,6.5,8)}" fill="none" stroke="#2a170c" stroke-width=".8"/>` },
+    { nom: "Le livre d'Euclide", quand: "Vers 300 av. J.-C. · Alexandrie",
+      fiche: "Avec une règle et un compas, Euclide démontre la géométrie dans « Les Éléments », un livre étudié pendant plus de 2 000 ans.",
+      svg: `<rect x="-19" y="-14" width="18" height="24" rx="1" fill="#fff8e6" ${S}/><rect x="1" y="-14" width="18" height="24" rx="1" fill="#fff8e6" ${S}/><circle cx="-10" cy="-2" r="6" fill="none" stroke="#5b84c4" stroke-width="1.1"/><path d="M-16 -2H-4" stroke="#5b84c4" stroke-width=".8"/><path d="M4 5H16L10 -6Z" fill="none" stroke="#c0392b" stroke-width="1.1"/><rect x="-20" y="12" width="40" height="5" fill="#e8c25a" ${S}/>${Array.from({length:9},(_,i)=>`<path d="M${-16+i*4} 12v${i%2?1.6:2.6}" stroke="#2a170c" stroke-width=".7"/>`).join("")}${W2(14,-18,8,-5,"#aab2c0",1.6)}${W2(14,-18,19,-5,"#aab2c0",1.6)}<circle cx="14" cy="-18" r="2.2" fill="#d8dde4" ${S}/>` },
+    // Zone 3 : de la Grèce à l'Inde
+    { nom: "Presse-papiers π", quand: "Vers 250 av. J.-C. · Archimède",
+      fiche: "Archimède a montré que π vaut un peu plus de 3,14. Ses chiffres après la virgule ne s'arrêtent jamais !",
+      svg: `<circle r="15" fill="#cfe6f2" fill-opacity=".9" ${S}/><circle r="11" fill="#5b84c4" opacity=".22"/><text y="6.5" text-anchor="middle" font-size="19" font-weight="700" fill="#274b8a" font-family="Georgia,serif">π</text><ellipse cx="-5" cy="-8" rx="4.5" ry="2.2" fill="#fff" opacity=".85" transform="rotate(-30 -5 -8)"/>` },
+    { nom: "Bâton d'Ératosthène", quand: "Vers 240 av. J.-C. · Égypte",
+      fiche: "En comparant l'ombre d'un bâton dans deux villes d'Égypte, Ératosthène a calculé le tour de la Terre.",
+      svg: `<circle cx="13" cy="-13" r="5" fill="#ffd25e" ${S}/>${SPOKES(13,-13,7,9.5,8,"#ffd25e",1.4)}<path d="M-6 -1L-19 15L-15 16L-2 -3Z" fill="#2a170c" opacity=".5"/><circle cx="-4" cy="-2" r="3" fill="#8a5a2b" ${S}/><circle cx="8" cy="11" r="7.5" fill="#8a8f96" ${S}/><circle cx="8" cy="11" r="4.6" fill="#3a7ec4"/><circle cx="6.5" cy="9.5" r="1.4" fill="#ffd25e"/>` },
+    { nom: "Chiffres indiens et zéro", quand: "Vers 630 · Inde",
+      fiche: "Nos chiffres viennent d'Inde. Le savant Brahmagupta explique comment calculer avec le zéro, le nombre qui veut dire « rien ».",
+      svg: `<rect x="-19" y="-14" width="38" height="28" rx="5" fill="#9a9488" ${S}/><rect x="-15.5" y="-10.5" width="31" height="21" rx="3" fill="none" stroke="#6d675c" stroke-width="1.2"/><text x="-7" y="8" text-anchor="middle" font-size="20" font-weight="700" fill="#3a2a1a" font-family="Georgia,serif">0</text><text x="7" y="-1" text-anchor="middle" font-size="6.5" font-weight="700" fill="#3a2a1a" font-family="Georgia,serif">1 2 3</text><text x="7" y="7.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#3a2a1a" font-family="Georgia,serif">4 5 6</text>` },
+    // Zone 4 : Bagdad et le Moyen Âge
+    { nom: "Livre d'al-Khwarizmi", quand: "Vers 820 · Bagdad",
+      fiche: "Son nom a donné le mot « algorithme », et le titre de son livre le mot « algèbre ».",
+      svg: `<rect x="-15" y="-19" width="30" height="38" rx="2" fill="#2f6b5a" ${S}/><rect x="-15" y="-19" width="6" height="38" rx="1" fill="#1f4a3e" ${S}/><g transform="translate(3 0)"><rect x="-7" y="-7" width="14" height="14" fill="#e8c25a" ${S}/><rect x="-7" y="-7" width="14" height="14" fill="#e8c25a" ${S} transform="rotate(45)"/><rect x="-7" y="-7" width="14" height="14" fill="#e8c25a"/><rect x="-7" y="-7" width="14" height="14" fill="#e8c25a" transform="rotate(45)"/><circle r="3.4" fill="#2f6b5a"/></g><path d="M-4 -15H10M-4 15H10" stroke="#e8c25a" stroke-width="1"/>` },
+    { nom: "Astrolabe", quand: "IXe siècle · monde arabe",
+      fiche: "Les savants arabes l'ont perfectionné : en visant une étoile ou le Soleil, on trouve l'heure et on s'oriente.",
+      svg: `<circle cy="-17" r="3.6" fill="none" stroke="#2a170c" stroke-width="3.4"/><circle cy="-17" r="3.6" fill="none" stroke="#d8a840" stroke-width="1.6"/><circle r="15" fill="#b8862a" ${S}/><circle r="11.5" fill="#e8c25a" ${S}/>${SPOKES(0,0,12,14.4,24,"#5a3a10",.8)}<circle cy="-3" r="6.5" fill="none" stroke="#7a5520" stroke-width="1.1"/><path d="M-11.5 0H11.5M0 -11.5V11.5" stroke="#7a5520" stroke-width=".7"/><path d="M-6 6Q0 2 6 6" fill="none" stroke="#7a5520" stroke-width=".8"/><rect x="-14" y="-1.7" width="28" height="3.4" rx="1.2" fill="#8a5a20" ${S} transform="rotate(-30)"/><circle r="2" fill="#2a170c"/>` },
+    { nom: "Coquillage de Fibonacci", quand: "1202 · Italie",
+      fiche: "1, 1, 2, 3, 5, 8, 13… chaque nombre est la somme des deux d'avant. On retrouve cette suite dans les spirales des pommes de pin et des coquillages.",
+      svg: `<circle cy="-3" r="14.5" fill="#f3e2c2" ${S}/>${SPOKES(0,-3,11.5,13.6,10,"#d09060",2,.3)}<path d="${SPIRAL}" transform="translate(0 -3)" fill="none" stroke="#8a4a2a" stroke-width="1.6" stroke-linecap="round"/><text y="20" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff3dc" font-family="system-ui,sans-serif" paint-order="stroke" stroke="#2a170c" stroke-width="2">1 1 2 3 5 8</text>` },
+    // Zone 5 : les machines à calculer
+    { nom: "Boulier chinois", quand: "Chine · depuis le Moyen Âge",
+      fiche: "On fait glisser des boules sur des tiges. Certains calculent encore plus vite avec un boulier qu'avec une calculatrice !",
+      svg: `<rect x="-21" y="-15" width="42" height="30" rx="2" fill="#6b4423" ${S}/><rect x="-18" y="-12" width="36" height="24" fill="#3a2414"/>${[-15,-9,-3,3,9,15].map((x)=>`<path d="M${x} -12V12" stroke="#c9a25f" stroke-width=".9"/>`).join("")}<rect x="-18" y="-3.6" width="36" height="1.8" fill="#8a5a2b"/>${[-15,-9,-3,3,9,15].map((x,c)=>{const top=[1,0,0,1,0,1][c],low=[3,1,4,0,2,5][c],ys=top?[-10.2,-5.2]:[-10.2,-7.4];for(let k=0;k<5;k++)ys.push(k<low?-.2+k*2.6:10.2-(4-k)*2.6);return ys.map((y)=>`<ellipse cx="${x}" cy="${y.toFixed(1)}" rx="2.7" ry="1.2" fill="#c0693f" stroke="#2a170c" stroke-width=".6"/>`).join("")}).join("")}` },
+    { nom: "Règle à calcul", quand: "Vers 1620 · Angleterre",
+      fiche: "En faisant glisser deux règles graduées, on multiplie sans poser l'opération. Les ingénieurs s'en servaient encore pour aller sur la Lune.",
+      svg: `<g transform="rotate(-18)"><rect x="-22" y="-7" width="44" height="14" rx="1.5" fill="#f4efe0" ${S}/><rect x="-25" y="-2.6" width="42" height="5.2" fill="#e6dcc2" ${S}/>${Array.from({length:17},(_,i)=>`<path d="M${-20+i*2.5} -7v${i%4?1.4:2.6}M${-20+i*2.5} 7v${i%4?-1.4:-2.6}" stroke="#2a170c" stroke-width=".6"/>`).join("")}<rect x="3" y="-9" width="7" height="18" rx="1" fill="#bfe0f0" fill-opacity=".55" ${S}/><path d="M6.5 -9V9" stroke="#c0392b" stroke-width=".9"/></g>` },
+    { nom: "Pascaline", quand: "1642 · France",
+      fiche: "Blaise Pascal, 19 ans, invente cette machine à roues pour aider son père à faire ses comptes. Elle additionne et soustrait.",
+      svg: `<rect x="-22" y="-13" width="44" height="26" rx="2" fill="#c9952e" ${S}/><rect x="-20" y="-11" width="40" height="7" rx="1" fill="#3a2414"/>${[-16,-8,0,8,16].map((x,i)=>`<rect x="${x-2.4}" y="-10" width="4.8" height="5" fill="#fff8e6"/><text x="${x}" y="-6" text-anchor="middle" font-size="4.6" font-weight="700" fill="#2a170c" font-family="monospace">${"01642"[i]}</text><circle cx="${x}" cy="4.5" r="3.6" fill="#e8c25a" ${S}/><path d="M${x} .9V8.1M${x-3.6} 4.5H${x+3.6}" stroke="#7a5520" stroke-width=".7"/><circle cx="${x}" cy="4.5" r="1" fill="#2a170c"/>`).join("")}` },
+    // Zone 6 : les temps modernes
+    { nom: "Cartes perforées d'Ada Lovelace", quand: "1843 · Angleterre",
+      fiche: "Pour la machine de Charles Babbage, Ada Lovelace écrit ce qu'on considère comme le premier programme informatique.",
+      svg: `${[[5,5,14],[1,1,6]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-17 -10H13L17 -6V10H-17Z" fill="#d9c58e" ${S}/></g>`).join("")}<g transform="translate(-3 -3) rotate(-4)"><path d="M-17 -10H13L17 -6V10H-17Z" fill="#efe0b4" ${S}/>${Array.from({length:40},(_,i)=>{const c=i%10,r=Math.floor(i/10);return (c*7+r*3)%5<2?`<rect x="${-14+c*3}" y="${-7+r*4}" width="1.6" height="2.6" fill="#2a170c"/>`:""}).join("")}</g>` },
+    { nom: "Ruban de Möbius", quand: "1858 · Allemagne",
+      fiche: "Un ruban tordu qui n'a qu'une seule face : une fourmi peut en faire tout le tour sans jamais passer par le bord.",
+      svg: `<path d="${LEM(Math.PI/2,3*Math.PI/2,20)}" fill="none" stroke="#2a170c" stroke-width="9.5"/><path d="${LEM(Math.PI/2,3*Math.PI/2,20)}" fill="none" stroke="#3a8ac4" stroke-width="6.5"/><path d="${LEM(-Math.PI/2-.3,Math.PI/2+.3,20)}" fill="none" stroke="#2a170c" stroke-width="9.5"/><path d="${LEM(-Math.PI/2-.3,Math.PI/2+.3,20)}" fill="none" stroke="#7fc4ee" stroke-width="6.5"/><path d="${LEM(0,2*Math.PI,20)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".8" stroke-dasharray="2 2"/><circle cx="14.3" cy="6.8" r="1.4" fill="#2a170c"/><circle cx="12.2" cy="7.6" r="1.1" fill="#2a170c"/>` },
+    { nom: "Calculatrice de poche", quand: "Années 1970",
+      fiche: "Les premiers ordinateurs remplissaient une pièce entière. Au début des années 1970, une machine à calculer tient enfin dans la poche.",
+      svg: `<rect x="-13" y="-19" width="26" height="38" rx="3" fill="#3a3f4a" ${S}/><rect x="-10" y="-16" width="20" height="8" rx="1" fill="#9fc79a" ${S}/><text x="8.5" y="-10" text-anchor="end" font-size="5" font-weight="700" fill="#1f3a1f" font-family="monospace">3.1415</text>${Array.from({length:16},(_,i)=>{const c=i%4,r=Math.floor(i/4);return `<rect x="${-10+c*5.4}" y="${-5+r*5.6}" width="4" height="4" rx="1" fill="${c===3?"#f08a2a":"#cfd4dc"}"/>`}).join("")}` },
   ],
   francais: [
     `<rect x="-24" y="-8" width="48" height="16" rx="2" fill="#6b4423" ${S}/>${Array.from({length:11},(_,i)=>`<rect x="${-22+i*4}" y="-6.5" width="3.2" height="13" fill="${["#c45a4a","#e8c25a","#5a8fc4","#6aa86a","#b07ac4","#e88a4a"][i%6]}"/>`).join("")}`,
@@ -260,6 +345,18 @@ const ITEMS = {
     `<path d="${Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2;return (i?"L":"M")+(Math.cos(a)*15).toFixed(1)+" "+(Math.sin(a)*15).toFixed(1)}).join("")}Z" fill="#274b8a" ${S}/>${Array.from({length:4},(_,i)=>{const a=i/8*Math.PI*2;return `<path d="M${(Math.cos(a)*15).toFixed(1)} ${(Math.sin(a)*15).toFixed(1)}L${(-Math.cos(a)*15).toFixed(1)} ${(-Math.sin(a)*15).toFixed(1)}" stroke="#2a170c" stroke-width=".9"/>`}).join("")}<circle r="2" fill="#ffd25e" ${S}/>`,
     `<circle r="14" fill="#c9a25f" ${S}/><circle r="11" fill="#fff8e6" ${S}/><path d="M0 0V-8M0 0L6 3" stroke="#2a170c" stroke-width="2" stroke-linecap="round"/>${[0,1,2,3].map(i=>`<circle cx="${(Math.cos(i*Math.PI/2)*8.5).toFixed(1)}" cy="${(Math.sin(i*Math.PI/2)*8.5).toFixed(1)}" r="1" fill="#2a170c"/>`).join("")}`,
   ],
+};
+// Les autres matières n'ont encore que des noms, sans fiche
+const NOMS = {
+  francais: ["Bibliothèque", "Fauteuil", "Pupitre et livre ouvert", "Plume et encrier", "Lettres", "Pile de livres"],
+  histoire: ["Colonnes", "Amphore", "Parchemin", "Casque de chevalier", "Bouclier et épée", "Coffre"],
+  geo: ["Globe", "Table de cartes", "Boussole", "Maquette de montagne", "Jumelles", "Valise"],
+  sciences: ["Paillasse et fioles", "Plante", "Microscope", "Télescope", "Aquarium", "Atome"],
+  anglais: ["Table à thé", "Boîte aux lettres", "Cabine téléphonique", "Bus à impériale", "Parapluie", "Horloge"],
+};
+for (const id in ITEMS) ITEMS[id] = ITEMS[id].map((x, k) => (typeof x === "string" ? { nom: NOMS[id][k], svg: x } : x));
+const TROPHIES = {
+  maths: `<circle r="14" fill="#8d8f99" ${S}/><circle r="10.5" fill="#e4ebf6"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#5a6a8a" font-family="Georgia,serif">π</text>`,
 };
 const TROPHY = `<circle r="14" fill="#8d8f99" ${S}/><circle r="10" fill="#a9acb8"/><path d="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?4.5:10;return (i?"L":"M")+(Math.cos(a)*rr).toFixed(1)+" "+(Math.sin(a)*rr).toFixed(1)}).join("")}Z" fill="#eef4ff" stroke="#7d93c0" stroke-width="1.4" stroke-linejoin="round"/>`;
 const HUB_FURN = `
@@ -335,30 +432,42 @@ HUB.parts = [...cave(HUB), ...lamps(HUB, [-130, -50, 160, -20]),
 HUB.parts.forEach((p) => show(p, true, false));
 
 // Pièces des matières : l'entrée, puis des zones de plus en plus loin
-const SLOTS = [[-12, -50], [14, 48]];
+// Emplacements des trésors dans une zone, selon leur nombre par zone
+const SLOTS = { 2: [[-12, -50], [14, 48]], 3: [[-40, -40], [40, -34], [2, 46]] };
+const FOG_STOPS = `<stop offset="0" stop-color="#050201" stop-opacity="0"/><stop offset=".3" stop-color="#050201" stop-opacity=".88"/><stop offset=".55" stop-color="#050201" stop-opacity="1"/>`;
 ROOMS.forEach((r, i) => {
   r.entry = [...cave(r, "click"), ...lamps(r, r.dir < 0 ? [-60, 60] : [-120, 120]),
     piece("furn", r.cx, r.cy, `<g transform="scale(2.2)">${EMBLEM[r.id]}</g>`, "click"),
     piece("lab", r.cx, r.cy, `<text class="lab" y="${r.r + 34}"></text>`)];
-  r.trophy = el("g", { transform: `translate(${r.cx + r.dir * 10} ${r.cy - 78})` }, L.furn, `<g class="item"><g transform="scale(1.9)">${TROPHY}</g></g>`).firstChild;
+  r.trophy = el("g", { transform: `translate(${r.cx + r.dir * 10} ${r.cy - 78})` }, L.furn, `<g class="item"><g transform="scale(1.9)">${TROPHIES[r.id] || TROPHY}</g></g>`).firstChild;
   r.trophyGlow = el("g", { class: "item" }, L.glow, `<circle class="plat" cx="${r.cx + r.dir * 10}" cy="${r.cy - 78}" r="60" fill="url(#pg)"/>`);
+  const slots = SLOTS[r.per], sc = r.per > 2 ? 1.5 : 1.75;
   r.zones.forEach((z, k) => {
+    const p = k ? r.zones[k - 1] : r, dx = z.cx - p.cx, dy = z.cy - p.cy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
     z.tint = r.tint;
     z.shape = cave(z, "click");
-    if (k < ZONES) {
-      z.lights = lamps(z, [k % 2 ? 90 + r.dir * 20 : -90 - r.dir * 20]);
-      z.items = SLOTS.map((s, j) => {
-        const x = z.cx + s[0] * r.dir, y = z.cy + s[1];
-        const it = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, L.furn, `<g class="item"><g transform="scale(1.75)">${ITEMS[r.id][k * 2 + j]}</g></g>`).firstChild;
+    if (k < r.nz) {
+      z.lights = lamps(z, [r.lampAngles ? r.lampAngles[k] : k % 2 ? 90 + r.dir * 20 : -90 - r.dir * 20]);
+      z.items = slots.map((s, j) => {
+        const idx = k * r.per + j, x = z.cx + s[0] * r.dir, y = z.cy + s[1];
+        const it = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, L.furn, `<g class="item tr"><g transform="scale(${sc})">${ITEMS[r.id][idx].svg}</g></g>`).firstChild;
         it.pos = [x, y];
+        it.addEventListener("click", (e) => {
+          if (justDragged) return;
+          e.stopPropagation();
+          showFiche(r, idx);
+          goTo(r.id + "z" + k + j, null);
+          setFollow(true);
+        });
         return it;
       });
     }
+    // Le noir : posé sur la première zone pas encore éclairée, il commence juste après le centre de la zone d'avant.
+    // Il suit la direction de la pièce, ce qui marche aussi quand elle tourne.
+    const gid = `fg-${r.id}-${k}`;
+    el("linearGradient", { id: gid, gradientUnits: "userSpaceOnUse", x1: p.cx + ux * 30, y1: p.cy + uy * 30, x2: p.cx + ux * 930, y2: p.cy + uy * 930 }, $("defs"), FOG_STOPS);
+    z.fog = el("path", { class: "zfog", d: blob(p.r + 13, p.seed, 14, .1, p.cx, p.cy) + blob(z.r + 13, z.seed, 14, .1, z.cx, z.cy), fill: `url(#${gid})` }, L.fog);
   });
-  // Le noir au fond de la pièce : il recule quand la pièce s'allonge
-  // … mais seulement à l'intérieur de la pièce, pas sur la terre autour
-  el("clipPath", { id: "fc-" + r.id }, $("defs"), [r, ...r.zones].map((c) => `<path transform="translate(${c.cx.toFixed(1)} ${c.cy.toFixed(1)})" d="${blob(c.r + 13, c.seed)}"/>`).join(""));
-  r.fog = el("rect", { class: "fog", x: r.dir > 0 ? 0 : -900, y: r.cy - 175, width: 900, height: 350, fill: r.dir > 0 ? "url(#fogR)" : "url(#fogL)" }, el("g", { "clip-path": `url(#fc-${r.id})` }, L.fog));
 });
 
 /* ---------------- Galeries ---------------- */
@@ -430,7 +539,7 @@ ROOMS.forEach((r, i) => tunnel(curve(SP[SPINE[r.at]], [r.cx, r.cy], r.bend), 62,
   const Q = rng(77), deg = Math.PI / 180;
   [[240, -20, 80, 380, 22], [1060, -20, 100, 320, 18], [1500, -20, 85, 340, 18], [620, -20, 95, 200, 12], [-20, 880, 8, 170, 11], [1820, 1150, 192, 160, 11], [1820, 560, 182, 180, 12], [-20, 300, 4, 160, 11]]
     .forEach(([x, y, a, l, w]) => grow(x, y, a * deg, l, w, Q, 0));
-  const anchors = [HUB, ...ROOMS, ...ROOMS.flatMap((r) => r.zones.slice(0, ZONES))];
+  const anchors = [HUB, ...ROOMS, ...ROOMS.flatMap((r) => r.zones.slice(0, r.nz))];
   anchors.forEach((c) => {
     for (let i = 0; i < 2; i++) {
       const a = c === HUB ? (-150 + i * 100 + Q() * 20) * deg : (i ? 60 + Q() * 60 : -120 + Q() * 60) * deg;
@@ -460,10 +569,10 @@ ROOMS.forEach((r, i) => {
   [[-40, -38], [36, -40], [40, 40], [-40, 40]].forEach((p, k) => { node(r.id + "e" + k, r.cx + p[0], r.cy + p[1], on); edge(r.id, r.id + "e" + k); });
   node(r.id + "t", r.cx + r.dir * 10, r.cy - 40, () => st[i].platine); edge(r.id, r.id + "t");
   let prev = r.id;
-  r.zones.slice(0, ZONES).forEach((z, k) => {
+  r.zones.slice(0, r.nz).forEach((z, k) => {
     const zon = () => st[i].open && zonesOf(i) > k, id = r.id + "z" + k;
     node(id, z.cx, z.cy, zon); edge(prev, id); prev = id;
-    SLOTS.forEach((s, j) => { node(id + j, z.cx + s[0] * r.dir, z.cy + s[1] * .5, zon); edge(id, id + j); });
+    SLOTS[r.per].forEach((s, j) => { node(id + j, z.cx + s[0] * r.dir, z.cy + s[1] * .5, zon); edge(id, id + j); });
   });
 });
 segs.forEach((s, si) => {
@@ -545,7 +654,7 @@ function pickTarget() {
   ROOMS.forEach((r, i) => {
     if (!st[i].open) return;
     for (let k = 0; k < 4; k++) c.push([r.id + "e" + k, .7]);
-    for (let k = 0; k < zonesOf(i); k++) for (let j = 0; j < 2; j++) c.push([r.id + "z" + k + j, 1.2]);
+    for (let k = 0; k < zonesOf(i); k++) for (let j = 0; j < r.per; j++) c.push([r.id + "z" + k + j, 1.2]);
     if (st[i].platine) c.push([r.id + "t", 1]);
   });
   const list = c.filter((x) => x[0] !== g.at && N[x[0]].on());
@@ -633,10 +742,6 @@ function tick(t) {
 }
 
 /* ---------------- État ---------------- */
-function fogX(r, i) {
-  const z = zonesOf(i), c = z ? r.zones[z - 1] : r;
-  return c.cx + r.dir * 30;
-}
 function sync(animate, stagger) {
   let fresh = 0;
   segs.forEach((s) => {
@@ -661,9 +766,12 @@ function sync(animate, stagger) {
       const z = zonesOf(i), n = items(i);
       r.zones.forEach((zone, k) => {
         zone.shape.forEach((p) => show(p, s.open && k <= z, animate));
+        if (!animate) zone.fog.style.transition = "none";
+        zone.fog.classList.toggle("on", s.open && k === z);
+        if (!animate) { zone.fog.getBoundingClientRect(); zone.fog.style.transition = ""; }
         if (zone.lights) zone.lights.forEach((p) => show(p, s.open && k < z, animate));
         if (zone.items) zone.items.forEach((it, j) => {
-          const idx = k * 2 + j, on = s.open && idx < n;
+          const idx = k * r.per + j, on = s.open && idx < n;
           if (on === it.classList.contains("on")) return;
           if (!on || !animate) { it.style.transition = "none"; it.classList.toggle("on", on); it.getBoundingClientRect(); it.style.transition = ""; return; }
           const wait = (stagger || 0) + (idx - (stagger ? r._prevN : 0)) * 450;
@@ -674,10 +782,6 @@ function sync(animate, stagger) {
         });
       });
       [r.trophy, r.trophyGlow].forEach((e) => e.classList.toggle("on", s.open && s.platine));
-      r.fog.style.display = s.open ? "" : "none";
-      if (!animate) r.fog.style.transition = "none";
-      r.fog.style.transform = `translate(${fogX(r, i)}px, 0px)`;
-      if (!animate) { r.fog.getBoundingClientRect(); r.fog.style.transition = ""; }
     });
   }, delay);
   $("#hudRooms").textContent = `Pièces ${1 + st.filter((s) => s.open).length} / 7`;
@@ -706,17 +810,17 @@ function control(i, gain, platine) {
     sync(true, 900);
     setTimeout(() => goTo(r.id + "z" + (z1 - 1), "Une nouvelle zone !"), 1700);
   } else if (n1 > n0) {
-    const k = Math.ceil(n1 / 2) - 1, zone = r.zones[k];
+    const k = Math.ceil(n1 / r.per) - 1, zone = r.zones[k];
     flyTo(zone.cx, zone.cy, 2.4);
     sync(true, 500);
-    setTimeout(() => goTo(r.id + "z" + k + ((n1 - 1) % 2), "Un nouveau trésor !"), 1200);
+    setTimeout(() => goTo(r.id + "z" + k + ((n1 - 1) % r.per), "Un nouveau trésor !"), 1200);
   } else {
     sync(true);
   }
   if (platine && !p0) {
     setTimeout(() => { fx(r.cx + r.dir * 10, r.cy - 78, 10, [], 70, "✦", 20); if (n1 === n0) { flyTo(r.cx, r.cy, 2.4); goTo(r.id + "t", "Une étoile de platine !"); } }, 600);
   } else if (n1 === n0) {
-    const next = SEUILS.find((t) => t > s.stars);
+    const next = r.seuils.find((t) => t > s.stars);
     say(next ? `Encore ${next - s.stars} ★ pour un trésor !` : "Bravo !", 2600);
   }
 }
@@ -726,12 +830,12 @@ const cards = $("#cards");
 function renderCards() {
   cards.innerHTML = "";
   ROOMS.forEach((r, i) => {
-    const s = st[i], c = document.createElement("div"), next = SEUILS.find((t) => t > s.stars);
+    const s = st[i], c = document.createElement("div"), next = r.seuils.find((t) => t > s.stars), tot = r.seuils.length;
     c.className = "card";
     c.innerHTML = `<div class="l1"><span class="dot" style="background:${r.tint}"></span><span class="nom">${r.nom}</span><span class="st">${s.open ? `★ ${s.stars}${s.platine ? " · 💎" : ""}` : ""}</span></div>` +
       (s.open
-        ? `<div class="l2"><span class="lbl">Contrôle :</span><button data-g="1">★</button><button data-g="2">★★</button><button data-g="3">★★★</button><button class="pl" data-g="3" data-p="1">💎 Platine</button></div>
-           <div class="next">${next ? `Prochain trésor à ${next} ★ · ${items(i)}/6 trésors` : "Les 6 trésors sont là !"}</div>`
+        ? `<div class="l2"><span class="lbl">Contrôle :</span><button data-g="1">★</button><button data-g="2">★★</button><button data-g="3">★★★</button><button class="pl" data-g="3" data-p="1">💎 Platine</button><button data-g="10">+10 ★</button></div>
+           <div class="next">${next ? `Prochain trésor à ${next} ★ · ${items(i)}/${tot} trésors` : `Les ${tot} trésors sont là !`}</div>`
         : `<div class="l2"><button data-lesson="1">Terminer la première leçon</button></div>`);
     c.querySelectorAll("button").forEach((b) => b.onclick = () => {
       closeSheet();
@@ -748,7 +852,7 @@ $("#closeSheet").onclick = closeSheet;
 ["pointerdown", "pointermove", "pointerup"].forEach((t) => sheet.addEventListener(t, (e) => e.stopPropagation()));
 $("#all").onclick = () => {
   closeSheet();
-  st.forEach((s) => { s.open = true; s.stars = 15; s.platine = true; });
+  st.forEach((s, i) => { s.open = true; s.stars = ROOMS[i].seuils.at(-1); s.platine = true; });
   ROOMS.forEach((r) => (r._prevN = 0));
   flyTo(900, 760, 2.5); sync(true, 600);
   setTimeout(() => goTo(ROOMS[Math.floor(Math.random() * 6)].id + "z2", "Waouh !"), 1600);
@@ -766,10 +870,22 @@ ROOMS.forEach((r, i) => {
   parts.forEach((p) => p.addEventListener("click", () => {
     if (justDragged || !st[i].open) return;
     const z = zonesOf(i);
-    goTo(z ? r.id + "z" + Math.floor(Math.random() * z) + Math.floor(Math.random() * 2) : r.id + "e" + Math.floor(Math.random() * 4), null);
+    goTo(z ? r.id + "z" + Math.floor(Math.random() * z) + Math.floor(Math.random() * r.per) : r.id + "e" + Math.floor(Math.random() * 4), null);
     setFollow(true);
   }));
 });
+/* Fiche d'un trésor */
+const fiche = $("#fiche");
+let ficheTimer = 0;
+function showFiche(r, idx) {
+  const t = ITEMS[r.id][idx];
+  fiche.innerHTML = `<span class="seuil">${r.seuils[idx]} ★</span><b>${t.nom}</b>${t.quand ? `<i>${t.quand}</i>` : ""}${t.fiche ? `<p>${t.fiche}</p>` : ""}`;
+  fiche.classList.add("on");
+  clearTimeout(ficheTimer); ficheTimer = setTimeout(hideFiche, 9000);
+}
+function hideFiche() { fiche.classList.remove("on"); }
+fiche.onclick = hideFiche;
+svg.addEventListener("click", () => { if (!justDragged) hideFiche(); });
 gb.addEventListener("click", (e) => {
   if (justDragged) return;
   e.stopPropagation();

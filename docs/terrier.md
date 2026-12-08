@@ -44,24 +44,63 @@ Les pièces des matières sont **longues**, et **on n'en voit jamais le fond** :
 
 ### L'étoile de platine
 
-L'étoile de platine (sans-faute) compte comme 3 étoiles et pose un **trophée** argenté, qui luit à l'entrée de la pièce.
+L'étoile de platine (sans-faute) compte comme 3 étoiles et pose un **trophée** argenté, qui luit à l'entrée de la pièce (un π pour les maths).
 
 ### Valeurs de la maquette (à calibrer)
 
-| Élément | Valeur dans la maquette |
-|---|---|
-| Trésors par matière | 6 |
-| Seuils des trésors | 1, 3, 5, 8, 11, 15 étoiles |
-| Trésors par zone | 2 (soit 3 zones, plus une zone toujours dans le noir) |
-| Platine | +3 étoiles et un trophée |
+Chaque matière a ses propres paliers, son nombre de trésors par zone et, si besoin, un tracé de pièce (catalogue `CAT` dans la maquette).
 
-Ce rythme est volontairement rapide pour la démonstration : dans l'appli, il faudra l'étaler pour que la pièce grandisse sur toute l'année.
+| Élément | Maths | Autres matières |
+|---|---|---|
+| Trésors | 18 | 6 |
+| Paliers | 1, 3, 5, 8, 11, 14, 18, 22, 26, 30, 35, 40, 45, 50, 56, 62, 68, 75 étoiles | 1, 3, 5, 8, 11, 15 étoiles |
+| Trésors par zone | 3 (soit 6 zones, plus une zone toujours dans le noir) | 2 (soit 3 zones, plus une zone dans le noir) |
+| Tracé de la pièce | part vers la gauche, tourne et redescend sous la pièce à vivre | ligne droite |
+| Platine | +3 étoiles et un trophée π en platine | +3 étoiles et un trophée |
 
-### Les trésors de chaque matière
+Les paliers des maths sont calculés pour toute l'année, en supposant environ 30 contrôles à 3 étoiles maximum, soit environ 90 étoiles possibles. Les écarts grandissent : 2 ou 3 étoiles entre les premiers trésors, 6 ou 7 entre les derniers. Le dernier trésor (75 étoiles) s'obtient sans faire de sans-faute partout. Il faudra recalculer ces paliers avec le vrai nombre de contrôles. Les autres matières gardent pour l'instant le rythme rapide de la démonstration.
+
+### Fiche d'un trésor
+
+Quand l'élève touche un trésor, une petite fiche s'affiche, comme un cartel de musée : le nom, l'époque, le palier d'étoiles et une anecdote de deux lignes. Gribouille va voir l'objet. Les trésors deviennent ainsi un petit musée de la matière.
+
+### Les trésors des maths : une frise de l'histoire des maths
+
+Plus l'élève gagne d'étoiles, plus il avance dans la pièce et dans le temps : la préhistoire est à l'entrée et la calculatrice de poche au fond, près du noir.
+
+| Zone | ★ | Trésor | Époque | Anecdote de la fiche |
+|---|---|---|---|---|
+| 1. Les premiers comptes | 1 | Os d'Ishango | il y a environ 20 000 ans, Afrique | Des encoches gravées sur un os pour compter : l'un des plus vieux objets à compter connus. |
+| | 3 | Petits cailloux à compter | depuis la préhistoire | En latin, *calculus* veut dire « petit caillou » : c'est l'origine du mot « calcul ». |
+| | 5 | Tablette babylonienne | vers 1800 av. J.-C. | Les Babyloniens comptaient par 60 : c'est pour ça qu'une heure a 60 minutes. |
+| 2. Égypte et Grèce | 8 | Corde à 13 nœuds | Égypte antique | Tendue en triangle 3-4-5, elle donne un angle droit. On raconte que les bâtisseurs égyptiens s'en servaient. |
+| | 11 | Solides de Platon | vers 360 av. J.-C. | Il n'existe que 5 solides dont toutes les faces sont des polygones réguliers identiques. |
+| | 14 | Le livre d'Euclide (avec règle et compas) | vers 300 av. J.-C. | *Les Éléments*, un livre de géométrie étudié pendant plus de 2 000 ans. |
+| 3. De la Grèce à l'Inde | 18 | Presse-papiers π | vers 250 av. J.-C., Archimède | Archimède a montré que π vaut un peu plus de 3,14. Ses décimales ne s'arrêtent jamais. |
+| | 22 | Bâton d'Ératosthène | vers 240 av. J.-C. | Avec l'ombre d'un bâton dans deux villes, il a calculé le tour de la Terre. |
+| | 26 | Chiffres indiens et zéro | vers 630, Inde | Nos chiffres viennent d'Inde ; Brahmagupta explique comment calculer avec le zéro. |
+| 4. Bagdad et le Moyen Âge | 30 | Livre d'al-Khwarizmi | vers 820, Bagdad | Son nom a donné « algorithme », et le titre de son livre « algèbre ». |
+| | 35 | Astrolabe | IXᵉ siècle, monde arabe | En visant une étoile ou le Soleil, on trouve l'heure et on s'oriente. |
+| | 40 | Coquillage de Fibonacci | 1202, Italie | 1, 1, 2, 3, 5, 8… : une suite qu'on retrouve dans les pommes de pin et les coquillages. |
+| 5. Les machines à calculer | 45 | Boulier chinois | Chine, depuis le Moyen Âge | Certains calculent encore plus vite avec un boulier qu'avec une calculatrice. |
+| | 50 | Règle à calcul | vers 1620 | On multiplie en faisant glisser deux règles. Elle a servi jusqu'aux missions vers la Lune. |
+| | 56 | Pascaline | 1642, France | Blaise Pascal, 19 ans, invente cette machine pour aider son père à faire ses comptes. |
+| 6. Les temps modernes | 62 | Cartes perforées d'Ada Lovelace | 1843 | Elle écrit ce qu'on considère comme le premier programme informatique. |
+| | 68 | Ruban de Möbius | 1858 | Un ruban qui n'a qu'une seule face : une fourmi en fait le tour sans passer par le bord. |
+| | 75 | Calculatrice de poche | années 1970 | La machine qui remplissait une pièce tient enfin dans la poche. |
+
+À vérifier avant l'intégration :
+
+- **Corde à 13 nœuds** : son usage par les Égyptiens est une tradition discutée par les historiens, d'où le « on raconte ».
+- **Boulier chinois** : il est attesté au Moyen Âge, sans date précise.
+- **Idées de bibelots hors frise**, à débloquer par exemple avec les lueurs : bâtons de Napier, feuille quadrillée de Descartes, sablier, cube casse-tête, tangram.
+
+### Les trésors des autres matières
+
+Ils restent à refaire sur le même modèle : une frise ou un thème par matière, avec une fiche par trésor.
 
 | Matière | Trésors |
 |---|---|
-| Maths | bureau, boulier, cubes, compas, tableau noir, solides géométriques |
 | Français | bibliothèque, fauteuil, pupitre avec livre ouvert, plume et encrier, lettres, pile de livres |
 | Histoire | colonnes, amphore, parchemin, casque de chevalier, bouclier et épée, coffre |
 | Géographie | globe, table de cartes, boussole, maquette de montagne, jumelles, valise |
@@ -87,7 +126,7 @@ Le style s'inspire d'une illustration de terrier creusé dans une terre peu prof
 
 - La progression est déjà un JSON (`src/lib/progress.ts`) synchronisé dans D1. Le terrier n'a presque rien à stocker : les pièces ouvertes, les étoiles et les platines se **déduisent** de la progression existante (leçons vues, `records`, `exams`, via `bestReward`).
 - Seuls des choix de l'élève, si on en ajoute plus tard (placement d'objets, accessoires de Gribouille), demanderaient un champ en plus, fusionné entre appareils comme le reste (union des ensembles, plus récent l'emporte).
-- **Catalogue statique** en TypeScript : pièces, zones, seuils et trésors.
+- **Catalogue statique** en TypeScript : pièces, zones, seuils et trésors (nom, époque, palier, fiche, dessin), avec des réglages propres à chaque matière.
 
 ### Dessin et poids
 
@@ -122,7 +161,8 @@ Dans Next.js, la boucle d'animation ne doit pas passer par l'état React, mais p
 
 ## Questions ouvertes
 
-- **Rythme** : combien d'étoiles par trésor, et combien de zones par matière, pour que la pièce grandisse sur toute l'année ?
+- **Rythme** : les paliers des maths visent toute l'année, mais ils reposent sur une estimation (environ 30 contrôles). Combien de contrôles par matière, en vrai ?
+- **Place sur la carte** : avec 6 zones, la pièce des maths doit tourner pour tenir dans le plan. Si les autres matières passent aussi à 18 trésors, il faudra un plan plus grand ou des pièces qui tournent toutes.
 - **Pièces** : une par matière, comme dans la maquette, ou une par cours ? Une par cours demanderait un plan plus grand.
 - **Leçons suivantes** : les leçons après la première ne servent plus dans le terrier. Les **lueurs** pourraient y revenir, par exemple pour allumer davantage de lanternes ou faire reculer un peu le noir.
 - **Matières et positions** : elles sont provisoires et devront suivre les matières réelles de l'appli.

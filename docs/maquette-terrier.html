@@ -10,15 +10,20 @@
 html,body{margin:0}
 body{background:#140c07;color:#f3e9d8;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:16px}
 .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;max-width:900px;margin:0 auto}
-.stage{position:relative;width:min(100%,400px);aspect-ratio:420/756;background:#3a2315;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #2a170c,0 18px 40px #000a;flex:none}
+.stage{position:relative;width:min(100%,400px,calc((100svh - 32px) * 420 / 756));aspect-ratio:420/756;background:#3a2315;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #2a170c,0 18px 40px #000a;flex:none}
 .stage svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage svg.drag{cursor:grabbing}
 .hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;font-weight:700;font-size:13px}
 .hud span,.hud button{background:#000a;border:1px solid #ffffff22;border-radius:999px;padding:4px 10px;color:#f3e9d8}
 .hud button{pointer-events:auto;margin:0;font-weight:700;font-size:13px;transition:opacity .3s}
 .hud button.hide{opacity:0;pointer-events:none}
-.hint{position:absolute;left:14px;right:14px;bottom:14px;text-align:center;padding:8px 12px;border-radius:12px;background:#000b;color:#e8d9bf;font-size:13px;transition:opacity .8s;pointer-events:none}
+.hint{position:absolute;left:14px;right:14px;bottom:66px;text-align:center;padding:8px 12px;border-radius:12px;background:#000b;color:#e8d9bf;font-size:13px;transition:opacity .8s;pointer-events:none}
 .hint.gone{opacity:0}
+.dig{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:999px;font-size:15px;box-shadow:0 4px 14px #000a;white-space:nowrap}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:#1d130aee;border-top:2px solid #5a3f24;border-radius:18px 18px 0 0;padding:12px 12px 14px;transform:translateY(105%);transition:transform .35s ease}
+.sheet.open{transform:none}
+.sheet .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800;color:#ffd98a}
+.sheet .top button{margin:0;background:#3a2a1a;color:#e8d9bf;padding:4px 10px}
 .panel{flex:1 1 300px;max-width:360px;min-width:280px}
 h1{font-size:20px;margin:4px 0 4px;color:#ffd98a}
 .sub{color:#bba98f;margin:0 0 14px;font-size:13px}
@@ -112,14 +117,18 @@ button[disabled]{background:#3a2a1a;color:#8d7a62;cursor:default;filter:none}
       </g>
     </svg>
     <div class="hud"><span id="hudRooms">Pièces 1 / 7</span><button id="follow" class="hide">🎯 Gribouille</button></div>
-    <div class="hint" id="hint">Glisse pour explorer. Termine une leçon pour creuser une nouvelle pièce.</div>
+    <div class="hint" id="hint">Glisse pour explorer. Touche « Terminer une leçon » pour creuser une nouvelle pièce.</div>
+    <button class="dig" id="openSheet">📚 Terminer une leçon</button>
+    <div class="sheet" id="sheet">
+      <div class="top"><span>Quelle leçon as-tu terminée ?</span><button id="closeSheet">✕</button></div>
+      <div id="cards"></div>
+      <div class="row"><button id="all">Tout débloquer</button><button id="reset">Recommencer</button></div>
+    </div>
   </div>
 
   <div class="panel">
     <h1>Terrier de Gribouille</h1>
-    <p class="sub">Maquette : les boutons simulent la fin d'une leçon. Glisse la carte pour explorer, touche une pièce pour y envoyer Gribouille, touche Gribouille pour le caresser.</p>
-    <div id="cards"></div>
-    <div class="row"><button id="all">Tout débloquer</button><button id="reset">Recommencer</button></div>
+    <p class="sub">Maquette : le bouton « 📚 Terminer une leçon », en bas de la carte, simule la fin d'une leçon. Glisse la carte pour explorer, touche une pièce pour y envoyer Gribouille, touche Gribouille pour le caresser.</p>
     <div class="rules">
       <b>Règle de la maquette</b><br>
       La <b>pièce à vivre</b> existe dès le début ; la lumière du jour entre par le bas.<br>
@@ -272,7 +281,7 @@ function buildCave(c, isHub) {
   parts.lamp = piece("lamp", lamps);
   parts.glow = piece("glow", glows);
   parts.holes = piece("holes", holes);
-  parts.lab = piece("lab", `<text class="lab" y="${r + 34}"></text>`);
+  parts.lab = piece("lab", `<text class="lab" y="${isHub ? -(r + 22) : r + 34}"></text>`);
   c.parts = parts;
   c.set = (on, level, animate) => {
     Object.values(parts).forEach((p) => {
@@ -616,11 +625,16 @@ ROOMS.forEach((r, i) => {
   const c = document.createElement("div");
   c.className = "card";
   c.innerHTML = `<span class="dot" style="background:${r.tint}"></span><span class="nom">${r.nom}</span><span class="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span><button></button>`;
-  c.querySelector("button").onclick = () => finish(i);
+  c.querySelector("button").onclick = () => { closeSheet(); finish(i); };
   $("#cards").appendChild(c);
 });
-$("#all").onclick = () => { lvl.fill(3); sync(true); const i = Math.floor(Math.random() * 6); cam.flight = { x: 400, y: 760, t: 2.5 }; setTimeout(() => visit(i, "Waouh !"), 1600); };
-$("#reset").onclick = () => {
+const sheet = $("#sheet");
+function closeSheet() { sheet.classList.remove("open"); }
+$("#openSheet").onclick = () => sheet.classList.add("open");
+$("#closeSheet").onclick = closeSheet;
+["pointerdown", "pointermove", "pointerup"].forEach((t) => sheet.addEventListener(t, (e) => e.stopPropagation()));
+$("#all").onclick = () => { closeSheet(); lvl.fill(3); sync(true); const i = Math.floor(Math.random() * 6); cam.flight = { x: 400, y: 760, t: 2.5 }; setTimeout(() => visit(i, "Waouh !"), 1600); };
+$("#reset").onclick = () => { closeSheet();
   lvl.fill(0); sync(false);
   g.goal = null; g.path = []; g.say = null; g.wait = .5;
   g.x = SP.H[0] - 62; g.y = SP.H[1] - 40; g.at = "H0";

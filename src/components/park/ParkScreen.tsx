@@ -28,7 +28,6 @@ type Props = {
   arriveDir: TravelDir;
   /** Retour aux panneaux, avec la direction du traveling de départ. */
   onBack: (dir: TravelDir) => void;
-  onHome: () => void;
   /** Leçons déjà terminées (progression de l'élève). */
   seen: number;
   /** Ouverture d'une leçon : la prochaine, ou une leçon déjà allumée (révision). */
@@ -41,7 +40,7 @@ type Props = {
   exam?: { glass: string | null; etoiles?: 0 | 1 | 2 | 3; platine?: boolean; onOpen: () => void };
 };
 
-export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, onSelectLesson, exam, niveaux, retour }: Props) {
+export function ParkScreen({ parkKey, ground, arriveDir, onBack, seen, onSelectLesson, exam, niveaux, retour }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<SVGSVGElement>(null);
   const span = useViewportSpan("column");
@@ -290,7 +289,7 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
         </svg>
       </div>
 
-      {/* En-tête fixe : retour et accueil (pas de texte) */}
+      {/* En-tête fixe : retour (pas de texte) */}
       <div className={styles.header}>
         <svg viewBox="0 0 400 100" className={styles.headerSvg}>
           <g
@@ -305,25 +304,6 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, onHome, seen, o
             {/* Pastille claire : l'icône reste lisible au-dessus des arbres */}
             <circle cx="31" cy="46" r="24" fill="#ffffff" fillOpacity="0.7" />
             <path d="M40 28 L22 46 L40 64" fill="none" stroke={OUTLINE} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-          <g
-            role="button"
-            tabIndex={0}
-            aria-label="Accueil"
-            className={styles.icon}
-            onClick={onHome}
-            onKeyDown={(e) => e.key === "Enter" && onHome()}
-          >
-            <rect x="336" y="10" width="60" height="70" fill="transparent" />
-            <circle cx="364" cy="46" r="24" fill="#ffffff" fillOpacity="0.7" />
-            <path
-              d="M346 46 L364 30 L382 46 M350 43 L350 62 L378 62 L378 43 M359 62 L359 51 L369 51 L369 62"
-              fill="none"
-              stroke={OUTLINE}
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
           </g>
         </svg>
       </div>

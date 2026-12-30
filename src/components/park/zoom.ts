@@ -1,3 +1,5 @@
+import { barHeight } from "../nav/stage";
+
 // Cadrage commun au gros plan d'un réverbère (miniature d'une leçon) et au zoom du parc :
 // à la fin du zoom, le parc se superpose exactement à la miniature.
 
@@ -11,10 +13,11 @@ export function cropOf(lamp: { x: number; y: number; pathCx: number }) {
 
 // Place de la miniature sur l'écran d'ouverture (cf. lesson.module.css) :
 // colonne de 480 au plus, en-tête de 60, marges de 18, bordure de 2,5 ; format 360 × 300.
+// L'écran de leçon commence sous la barre de navigation.
 function miniature() {
   const column = Math.min(window.innerWidth, 480);
   const width = column - 41;
-  return { x: window.innerWidth / 2, y: 68.5 + (width * 300) / 360 / 2, width };
+  return { x: window.innerWidth / 2, y: barHeight() + 68.5 + (width * 300) / 360 / 2, width };
 }
 
 /** Transformation CSS (origine en haut à gauche de `scroller`) qui amène le cadre sur la miniature. */

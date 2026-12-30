@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useState } from "react";
+import { stageSize } from "../nav/stage";
 
 // Les scènes sont dessinées dans un repère de 400 de large. Sur un écran plus large
 // (ordinateur), on voit au-delà : ce hook donne la portion visible, arrondie à la
@@ -19,8 +20,7 @@ export function useViewportSpan(mode: "meet" | "column"): Span {
 
   useLayoutEffect(() => {
     function update() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const { w, h } = stageSize();
       const pxPerUnit = mode === "meet" ? Math.min(w / 400, h / 800) : Math.min(w, h / 2) / 400;
       // Demi-largeur visible, plus le décalage du traveling (30vw, cf. travel.ts) :
       // la scène qui glisse ne doit pas découvrir de bande vide.

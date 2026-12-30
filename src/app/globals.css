@@ -3,6 +3,8 @@
 :root {
 	--background: #ffffff;
 	--foreground: #171717;
+	/* Hauteur de la barre de navigation du haut (cf. nav/NavBar.module.css). */
+	--barre: calc(52px + env(safe-area-inset-top));
 }
 
 @theme inline {

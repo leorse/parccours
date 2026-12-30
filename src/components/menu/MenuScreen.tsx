@@ -27,10 +27,15 @@ const ENTERING_MS = 1400; // zoom dans le portail + flash
 type Props = {
   /** Appelé une fois la traversée du portail terminée. */
   onEntered?: () => void;
+  /** Grille fermée : session en cours de chargement, ou élève non connecté. */
+  verrou?: "chargement" | "deconnecte" | null;
+  /** Bouton « Se connecter » de la bulle (grille fermée). */
+  onLocked?: () => void;
 };
 
-export function MenuScreen({ onEntered }: Props) {
+export function MenuScreen({ onEntered, verrou = null, onLocked }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const [avis, setAvis] = useState(false);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
@@ -40,6 +45,11 @@ export function MenuScreen({ onEntered }: Props) {
 
   function enter() {
     if (phase !== "idle") return;
+    // Sans connexion, la grille reste fermée : Gribouille explique comment entrer.
+    if (verrou) {
+      if (verrou === "deconnecte") setAvis(true);
+      return;
+    }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("inside");
@@ -158,10 +168,19 @@ export function MenuScreen({ onEntered }: Props) {
             letterSpacing="1"
             className={styles.hint}
           >
-            Touche l&apos;écran pour entrer
+            {verrou === "deconnecte" ? "Connecte-toi pour entrer" : "Touche l’écran pour entrer"}
           </text>
         </g>
       </svg>
+
+      {verrou === "deconnecte" && avis && (
+        <div className={styles.bulle} role="dialog" aria-label="Connexion nécessaire" onClick={(e) => e.stopPropagation()}>
+          <p>La grille est fermée ! Connecte-toi avec ton compte Google pour entrer dans le parc.</p>
+          <button type="button" onClick={onLocked}>
+            Se connecter
+          </button>
+        </div>
+      )}
 
       <div className={styles.flash} />
     </div>

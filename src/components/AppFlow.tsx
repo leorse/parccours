@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MenuScreen } from "./menu/MenuScreen";
 import { SubjectScreen } from "./subjects/SubjectScreen";
 import { ChapterScreen } from "./chapters/ChapterScreen";
@@ -20,19 +20,49 @@ import { CHAPTERS } from "./chapters/data";
 import { getCourses } from "./courses/data";
 import { islandColor } from "./chapters/island";
 import { useDebugParc } from "@/lib/debug";
-import { completeLesson, useProgress } from "@/lib/progress";
+import { completeLesson, setDernierParc, useProgress } from "@/lib/progress";
 import type { TravelDir } from "./space/travel";
+import { NavBar, type NavTarget } from "./nav/NavBar";
+import navStyles from "./nav/NavBar.module.css";
+import { TerrierScreen } from "./terrier/TerrierScreen";
+import { ReglagesScreen } from "./nav/ReglagesScreen";
+import { useCompte, type Statut } from "./nav/compte";
 
 type ParkRef = { subjectId: string; year: string; chapterIndex: number; courseIndex: number; dir: TravelDir };
 
 type State =
   | { screen: "menu" }
-  | { screen: "subjects"; from: "menu" | "chapters"; subjectId?: string; year?: string }
+  | { screen: "subjects"; from: "menu" | "chapters" | "nav"; subjectId?: string; year?: string }
   | { screen: "chapters"; subjectId: string; year: string; returnFrom?: number }
   | { screen: "courses"; subjectId: string; year: string; chapterIndex: number; arriveDir?: TravelDir }
   | ({ screen: "park"; retour?: number } & ParkRef)
   | ({ screen: "lesson"; index: number } & ParkRef)
-  | ({ screen: "exam" } & ParkRef);
+  | ({ screen: "exam" } & ParkRef)
+  | { screen: "terrier" }
+  | { screen: "preferences" };
+
+// Sans connexion, seuls l'accueil (grille fermée) et les réglages sont accessibles.
+const PUBLICS: State["screen"][] = ["menu", "preferences"];
+const RESERVES: NavTarget[] = ["planete", "parc", "terrier"];
+
+function navActive(screen: State["screen"]): NavTarget | null {
+  switch (screen) {
+    case "menu":
+      return "accueil";
+    case "subjects":
+    case "chapters":
+    case "courses":
+      return "planete";
+    case "park":
+    case "lesson":
+    case "exam":
+      return "parc";
+    case "terrier":
+      return "terrier";
+    case "preferences":
+      return "preferences";
+  }
+}
 
 function subjectInfo(subjectId: string, year: string, chapterIndex: number) {
   const s = Math.max(0, SUBJECTS.findIndex((x) => x.id === subjectId));
@@ -45,11 +75,60 @@ function subjectInfo(subjectId: string, year: string, chapterIndex: number) {
   };
 }
 
-// Enchaînement des écrans de l'application.
+// Enchaînement des écrans de l'application, sous la barre de navigation.
 export function AppFlow() {
   const [state, setState] = useState<State>({ screen: "menu" });
-  const progress = useProgress();
+  const { statut } = useCompte();
+  const connecte = statut === "connecte";
+  // Dernier parc visité, gardé dans la progression (donc sur tous les appareils du compte).
+  const lastPark = useProgress().dernierParc ?? null;
   const home = () => setState({ screen: "menu" });
+
+  useEffect(() => {
+    if (state.screen !== "park") return;
+    const { subjectId, year, chapterIndex, courseIndex, dir } = state;
+    setDernierParc({ subjectId, year, chapterIndex, courseIndex, dir });
+  }, [state]);
+
+  // Déconnecté (ou session expirée) : retour à l'accueil, grille fermée.
+  useEffect(() => {
+    if (statut === "deconnecte" && !PUBLICS.includes(state.screen)) setState({ screen: "menu" });
+  }, [statut, state.screen]);
+
+  function go(target: NavTarget) {
+    switch (target) {
+      case "accueil":
+        return home();
+      case "planete": {
+        // Les planètes, centrées sur la matière en cours (ou celle du dernier parc).
+        const cur = "subjectId" in state ? state : lastPark;
+        return setState({ screen: "subjects", from: "nav", subjectId: cur?.subjectId, year: cur?.year });
+      }
+      case "parc":
+        if (lastPark) {
+          const { subjectId, year, chapterIndex, courseIndex, dir } = lastPark;
+          setState({ screen: "park", subjectId, year, chapterIndex, courseIndex, dir });
+        }
+        return;
+      case "terrier":
+        return setState({ screen: "terrier" });
+      case "preferences":
+        return setState({ screen: "preferences" });
+    }
+  }
+
+  return (
+    <>
+      <NavBar active={navActive(state.screen)} onGo={go} locked={connecte ? [] : RESERVES} disabled={lastPark ? [] : ["parc"]} />
+      <div className={navStyles.stage} data-stage>
+        <Screen state={state} setState={setState} home={home} statut={statut} />
+      </div>
+    </>
+  );
+}
+
+function Screen({ state, setState, home, statut }: { state: State; setState: (s: State) => void; home: () => void; statut: Statut }) {
+  const progress = useProgress();
   useDebugParc(
     state.screen === "park" || state.screen === "lesson" || state.screen === "exam"
       ? { parkKey: parkKey(state.subjectId, state.year, state.chapterIndex, state.courseIndex), chapterKey: chapterKey(state.subjectId, state.year, state.chapterIndex) }
@@ -58,7 +137,13 @@ export function AppFlow() {
 
   switch (state.screen) {
     case "menu":
-      return <MenuScreen onEntered={() => setState({ screen: "subjects", from: "menu" })} />;
+      return (
+        <MenuScreen
+          verrou={statut === "connecte" ? null : statut}
+          onLocked={() => setState({ screen: "preferences" })}
+          onEntered={() => setState({ screen: "subjects", from: "menu" })}
+        />
+      );
 
     case "subjects":
       return (
@@ -71,6 +156,12 @@ export function AppFlow() {
         />
       );
 
+    case "terrier":
+      return <TerrierScreen progress={progress} />;
+
+    case "preferences":
+      return <ReglagesScreen />;
+
     case "chapters": {
       const { subjectId, year } = state;
       return (
@@ -79,7 +170,6 @@ export function AppFlow() {
           year={year}
           returnFrom={state.returnFrom}
           onBack={() => setState({ screen: "subjects", from: "chapters", subjectId, year })}
-          onHome={home}
           onSelectChapter={(chapterIndex) => setState({ screen: "courses", subjectId, year, chapterIndex })}
         />
       );
@@ -94,7 +184,6 @@ export function AppFlow() {
           chapterIndex={chapterIndex}
           arriveDir={state.arriveDir}
           onBack={() => setState({ screen: "chapters", subjectId, year, returnFrom: chapterIndex })}
-          onHome={home}
           onSelectCourse={(courseIndex, dir) => setState({ screen: "park", subjectId, year, chapterIndex, courseIndex, dir })}
         />
       );
@@ -121,7 +210,6 @@ export function AppFlow() {
           arriveDir={dir}
           seen={progress.seen[key] ?? 0}
           onBack={(d) => setState({ screen: "courses", subjectId, year, chapterIndex, arriveDir: d })}
-          onHome={home}
           onSelectLesson={(index) => setState({ screen: "lesson", index, ...ref })}
           exam={getExam(chKey) ? { glass: best === "eteint" ? null : LIGHTS[best].glass, etoiles: ETOILES[best], platine: best === "platine", onOpen: () => setState({ screen: "exam", ...ref }) } : undefined}
         />

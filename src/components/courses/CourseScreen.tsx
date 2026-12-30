@@ -145,14 +145,13 @@ type Props = {
   year: string;
   chapterIndex: number;
   onBack: () => void;
-  onHome: () => void;
   /** Appelé à la fin du traveling vers le parc, dans la direction du panneau choisi. */
   onSelectCourse?: (index: number, dir: TravelDir) => void;
   /** Retour depuis le parc : traveling d'arrivée dans cette direction. */
   arriveDir?: TravelDir;
 };
 
-export function CourseScreen({ subjectId, year, chapterIndex, onBack, onHome, onSelectCourse, arriveDir }: Props) {
+export function CourseScreen({ subjectId, year, chapterIndex, onBack, onSelectCourse, arriveDir }: Props) {
   const s = Math.max(0, SUBJECTS.findIndex((x) => x.id === subjectId));
   const y = Math.max(0, YEARS.indexOf(year));
   const subject = SUBJECTS[s];
@@ -360,7 +359,7 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onHome, on
           </g>
         ))}
 
-        {/* En-tête : retour, titre, accueil */}
+        {/* En-tête : retour, titre */}
         <g
           role="button"
           tabIndex={0}
@@ -390,24 +389,6 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onHome, on
           ))}
         </text>
 
-        <g
-          role="button"
-          tabIndex={0}
-          aria-label="Accueil"
-          className={styles.icon}
-          onClick={onHome}
-          onKeyDown={(e) => e.key === "Enter" && onHome()}
-        >
-          <rect x="336" y="10" width="60" height="70" fill="transparent" />
-          <path
-            d="M346 46 L364 30 L382 46 M350 43 L350 62 L378 62 L378 43 M359 62 L359 51 L369 51 L369 62"
-            fill="none"
-            stroke={INK}
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
       </svg>
 
       {/* Arrivée depuis le zoom sur l'île : sa couleur s'estompe */}

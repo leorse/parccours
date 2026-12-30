@@ -58,10 +58,10 @@ Hors maths, les valeurs ne se calculent pas : elles viennent d'une **banque écr
 
 ### Écrire pour l'élève
 
-- **Une histoire d'abord**, façon *C'est pas sorcier* : l'ami bute sur un problème concret et pose la question naïve, Lumi explique. Le dialogue finit en nommant la notion.
-- **Une idée par carte**, peu de texte, portée par une bulle de Lumi et si possible une illustration.
+- **Une histoire d'abord**, façon *C'est pas sorcier* : Gribouille (la mascotte) joue Fred : elle rend visite à l'ami de la notion et pose les questions naïves. L'ami joue Jamy : c'est lui le prof, il a les réponses. Ne jamais inverser, et ne plus utiliser Lumi. Le dialogue finit en nommant la notion.
+- **Une idée par carte**, peu de texte, portée par une bulle de l'ami, qui s'adresse à l'élève et si possible une illustration.
 - **Un défi juste après chaque idée**, et la même idée redemandée sous des formats différents.
-- Au moins un **dialogue interactif** où l'ami se trompe (sur le piège principal) et où l'élève l'aide.
+- Au moins un **dialogue interactif** « Aide Gribouille », où l'ami interroge Gribouille, qui se trompe (sur le piège principal) et que l'élève aide.
 - En fin de cours : un monologue court, une question ouverte à 3 critères avec la formulation attendue, puis « À retenir » en 3 ou 4 points.
 - **Chaque mauvaise réponse a sa propre explication**, qui dit pourquoi c'est faux sans seulement donner la réponse.
 - Phrases courtes, tutoiement, vocabulaire du collège.

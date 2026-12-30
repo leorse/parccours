@@ -2,9 +2,9 @@
 
 import { Fragment, useContext, useState, type ReactNode } from "react";
 import styles from "./lesson.module.css";
-import { Lumi } from "./characters";
+import { Prof } from "./prof";
 import { Calculette, CalculetteContext } from "./Calculette";
-import type { Humeur, Rich as RichText } from "./types";
+import type { Rich as RichText } from "./types";
 
 /* ------------------------------------------------------------------ */
 /* Texte enrichi : **gras** et ==mot-clé surligné==                    */
@@ -155,7 +155,7 @@ export function LanternIcon({ glass = "#ffffff", size = 16, lit = true }: { glas
 /* Briques                                                             */
 /* ------------------------------------------------------------------ */
 
-type BtnVariant = "primary" | "ok" | "ko" | "light" | "lumi";
+type BtnVariant = "primary" | "ok" | "ko" | "light" | "aide";
 
 export function Button({
   children,
@@ -174,7 +174,7 @@ export function Button({
   className?: string;
   ariaLabel?: string;
 }) {
-  const v = { primary: "", ok: styles.btnOk, ko: styles.btnKo, light: styles.btnLight, lumi: styles.btnLumi }[variant];
+  const v = { primary: "", ok: styles.btnOk, ko: styles.btnKo, light: styles.btnLight, aide: styles.btnAide }[variant];
   return (
     <button type="button" className={`${styles.btn} ${v} ${small ? styles.btnSmall : ""} ${className ?? ""}`} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
       {children}
@@ -190,15 +190,6 @@ export function Tag({ icon, children }: { icon: TagIcon; children: ReactNode }) 
       {Icons[icon]}
       {children}
     </span>
-  );
-}
-
-export function LumiSays({ children, humeur = "contente", size = 56 }: { children: ReactNode; humeur?: Humeur; size?: number }) {
-  return (
-    <div className={styles.bubbleRow}>
-      <Lumi humeur={humeur} size={size} className={humeur === "calme" ? undefined : styles.bob} />
-      <div className={styles.bubble}>{children}</div>
-    </div>
   );
 }
 
@@ -300,7 +291,7 @@ export function AnswerBanner({
   return (
     <div className={`${styles.banner} ${ok ? "" : styles.bannerKo}`} role="status">
       <div className={styles.bannerHead}>
-        <Lumi humeur={ok ? "ravie" : "oups"} size={38} />
+        <Prof humeur={ok ? "ravie" : "oups"} size={38} />
         <span>{nbsp(titre ?? (ok ? "Bien vu !" : "Pas tout à fait…"))}</span>
         {ok && !!lueurs && <span className={styles.lueurs}>+{lueurs} lueurs</span>}
       </div>

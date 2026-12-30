@@ -101,11 +101,13 @@ Dans l'ordre où elles ont été formulées :
 
 ---
 
+> **Mise à jour (30 décembre 2026) : Lumi est remplacée.** Façon *C'est pas sorcier*, **Gribouille** (le cochon d'Inde) joue Fred : elle parcourt les leçons et pose les questions. **L'ami de la leçon** (Rainette, Noisette, Pio, Fil, Bruno) joue Jamy : c'est le **prof**, il a les réponses et s'adresse à l'élève (explications, indices, corrections, questions ouvertes). Cette règle remplace les demandes 3, 4, 8 et 9 ci-dessus.
+
 ## 4. Structure commune d'une leçon
 
 ### 4.1 Écran d'ouverture (avant l'étape 1)
-- Une scène du parc, avec le réverbère qui clignote et Lumi.
-- Une **bulle de Lumi** d'accroche (« Salut, moi c'est Lumi ! On allume ce réverbère ensemble ? »).
+- Une scène du parc, avec le réverbère qui clignote et Gribouille.
+- Une **bulle de Gribouille** d'accroche (« Salut, moi c'est Gribouille ! On allume ce réverbère ensemble ? »).
 - L'étiquette du type (COURS), puis « MATIÈRE · année · chapitre », le titre, une phrase de résumé.
 - Des puces : nombre d'étapes, nombre de défis, durée.
 - Le bouton **COMMENCER**.
@@ -122,8 +124,8 @@ Dans l'ordre où elles ont été formulées :
 - **VÉRIFIER** sur les défis. Il est grisé tant qu'aucune réponse n'est choisie.
 
 ### 4.4 Bandeau de réponse (façon Duolingo)
-- **Juste** : fond vert, Lumi ravie, « Bien vu ! », pastille **+10 lueurs**, une explication courte, bouton **CONTINUER**.
-- **Faux** : fond orange, Lumi « oups », « Pas tout à fait… », **une explication propre à la mauvaise réponse choisie**, bouton **RÉESSAYER**.
+- **Juste** : fond vert, prof ravi, « Bien vu ! », pastille **+10 lueurs**, une explication courte, bouton **CONTINUER**.
+- **Faux** : fond orange, prof « oups », « Pas tout à fait… », **une explication propre à la mauvaise réponse choisie**, bouton **RÉESSAYER**.
 - Une fois la bonne réponse validée, on ne peut plus changer sa réponse.
 
 ### 4.5 Bilan de fin de leçon
@@ -138,7 +140,7 @@ Dans l'ordre où elles ont été formulées :
 
 ### 5.1 Carte de cours (notion, exemple, méthode)
 - **Une seule idée par écran**, peu de texte.
-- **Lumi porte l'explication dans une bulle**, pour que ce ne soit pas lourd.
+- **Le prof porte l'explication dans une bulle**, pour que ce ne soit pas lourd.
 - Une **illustration manipulable ou parlante**. Exemples :
   - les lucioles rangées en rangées égales (12 = 3 × 4), puis celles qui restent seules avec 5 ;
   - les arcs qui relient les paires de diviseurs ;
@@ -148,46 +150,46 @@ Dans l'ordre où elles ont été formulées :
 ### 5.2 Dialogue « à lire » (ouvre une leçon)
 - Une scène en haut avec les deux personnages et leurs étiquettes de nom.
 - En dessous, des bulles façon messagerie :
-  - le personnage ami à gauche, sur fond blanc ;
-  - Lumi à droite, sur fond jaune.
+  - l'ami (le prof) à gauche, sur fond jaune ;
+  - Gribouille à droite, sur fond blanc.
 - **Démarre vide** : une invitation, puis le bouton **LIRE L'HISTOIRE**. Une réplique s'ajoute à chaque **SUITE**.
 - **←** retire la dernière réplique.
 - La dernière réplique annonce le sujet de la leçon, puis vient **COMMENCER LA LEÇON** ou **CONTINUER**.
-- Le personnage change d'humeur (inquiet, puis soulagé) une fois que Lumi a donné la réponse.
-- La forme suit *C'est pas sorcier* : **l'ami pose la question naïve, Lumi explique**.
+- Gribouille change d'humeur (pensive, puis contente) une fois que le prof a donné la réponse.
+- La forme suit *C'est pas sorcier* : **Gribouille pose la question naïve, l'ami explique**.
 
 ### 5.3 Dialogue interactif (en plein cours)
 - La même présentation, mais certaines répliques sont des **questions posées à l'élève**.
 - Elles apparaissent sous forme de carte « À TOI », avec 2 ou 3 boutons de réponse.
-- **SUITE est bloqué** tant que l'élève n'a pas répondu (bouton « RÉPONDS À … »).
+- **SUITE est bloqué** tant que l'élève n'a pas répondu (bouton « AIDE GRIBOUILLE »).
 - Le retour s'affiche dans la carte, en vert ou en orange.
 - **←** annule aussi la réponse si l'on revient avant la question.
 - **Démarre vide** (« C'EST PARTI »).
-- Le scénario type : l'ami se trompe ou se bloque, et **l'élève l'aide** (« Aide Noisette », « Aide Fil »…).
+- Le scénario type : l'ami interroge Gribouille, qui se trompe ou se bloque, et **l'élève l'aide** (« Aide Gribouille »).
 
-### 5.4 Monologue « Lumi fait le point » (en plein cours)
-- Lumi en grand, avec un bouton **Écouter** (synthèse vocale à prévoir).
-- **Démarre vide**. Le bouton **ÉCOUTER LUMI** fait apparaître les bulles une par une avec SUITE, puis **À MOI DE JOUER**.
+### 5.4 Monologue « Rainette fait le point » (en plein cours)
+- Le prof en grand, avec un bouton **Écouter** (synthèse vocale à prévoir).
+- **Démarre vide**. Le bouton **ÉCOUTER RAINETTE** fait apparaître les bulles une par une avec SUITE, puis **À MOI DE JOUER**.
 - Il enchaîne sur une **question ouverte**.
 
 ### 5.5 Question ouverte analysée par l'IA
-- La question, puis une bulle de Lumi : « Explique-moi comme à une copine, pas besoin d'une phrase parfaite ».
+- La question, puis une bulle du prof : « Explique avec tes mots, comme si tu parlais à Gribouille. Pas besoin d'une phrase parfaite ».
 - Une zone de texte (200 caractères), un bouton **Dicter** (micro) et un compteur.
-- **ENVOYER À LUMI**, puis « Lumi lit ta réponse… » avec des points animés.
+- **ENVOYER À RAINETTE**, puis « Rainette lit ta réponse… » avec des points animés.
 - Le résultat affiché :
   - la réponse de l'élève, en citation ;
   - un **verdict** (« Parfait », « Tu as compris l'idée », « C'est un bon début ») ;
   - **0 à 3 lueurs** ;
   - **3 critères** cochés ✓ ou à revoir ! ;
-  - « **LUMI TE PROPOSE** » : une reformulation correcte.
-- **Mention obligatoire** : « Réponse analysée par Lumi (IA). Elle peut se tromper : en cas de doute, demande à ton prof. »
+  - « **RAINETTE TE PROPOSE** » : une reformulation correcte.
+- **Mention obligatoire** : « Réponse analysée par Rainette (IA). Elle peut se tromper : en cas de doute, demande à ton prof. »
 - **Modifier ma réponse** permet de recommencer.
 - Dans la maquette, l'analyse est **simulée par des mots-clés** (voir la partie 9).
 
 ### 5.6 Mode « sobre » (sujets graves : Shoah, déportation, crimes de guerre)
 - C'est un réglage sur une leçon ou une étape, par exemple `ton: "sobre"`.
 - **Couleurs** : fond gris-bleu, texte ardoise, bordures fines, plus de jaune, une icône bougie.
-- **Lumi « calme »** : yeux baissés, sans halo, sans rebond.
+- **Le prof « calme »** : visage neutre, sans rebond.
 - Elle prévient : « On prend le temps de lire. Ici, pas de jeu ni de points. »
 - **Aucune lueur, aucune mimique, aucun « Bien vu ! »**. Seulement « C'est exact. » ou « Ce n'est pas cela. », avec une explication neutre.
 - **Documents d'archive réels uniquement** (photo, témoignage), issus d'un fonds reconnu, **avec la source et la date**.
@@ -225,7 +227,7 @@ Dans l'ordre où elles ont été formulées :
   - « multiple » au lieu de « diviseur » → « c'est l'inverse » ;
   - « parallèles » au lieu de « perpendiculaires ».
 - Toute autre réponse : faux, avec une piste.
-- **Un indice, Lumi ?** : nombre de lettres et première lettre.
+- **Un indice, Rainette ?** : nombre de lettres et première lettre.
 - Le clavier AZERTY dessiné dans la maquette sert à l'illustration. En vrai, c'est le clavier du système.
 
 ---
@@ -234,13 +236,13 @@ Dans l'ordre où elles ont été formulées :
 
 | Personnage | Rôle | Matière dans la maquette | Repères visuels |
 |---|---|---|---|
-| **Lumi** (luciole) | Guide et explicatrice. Présente partout. | Toutes | Corps jaune `#ffd84a`, ailes blanches, halo |
-| **Noisette** (écureuil) | Celle qui pose les questions naïves | Maths : divisibilité (36 noisettes à mettre en boîtes) | Roux, grande queue, tient une noisette |
-| **Pio** (pigeon voyageur) | Celui qui pose les questions | Histoire (monument aux morts « 1939-1945 ») | Gris-bleu, cou irisé, sacoche à courrier |
-| **Fil** (araignée) | Celle qui pose les questions | Géométrie (pont de fils entre deux branches) | Violet foncé, grands yeux, pend à un fil |
-| **Bruno** (castor) | Celui qui pose les questions | Algèbre (radeau carré de côté x + 3) | Brun, queue plate quadrillée, grandes dents |
+| **Gribouille** (cochon d'Inde) | Celle qui pose les questions naïves. Présente partout. | Toutes | Roux et blanc, sac à dos bleu (modèle : `documentations/accueil.jpg`) |
+| **Noisette** (écureuil) | La prof | Maths : divisibilité (36 noisettes à mettre en boîtes) | Roux, grande queue, tient une noisette |
+| **Pio** (pigeon voyageur) | Le prof | Histoire (monument aux morts « 1939-1945 ») | Gris-bleu, cou irisé, sacoche à courrier |
+| **Fil** (araignée) | La prof | Géométrie (pont de fils entre deux branches) | Violet foncé, grands yeux, pend à un fil |
+| **Bruno** (castor) | Le prof | Algèbre (radeau carré de côté x + 3) | Brun, queue plate quadrillée, grandes dents |
 
-### 7.1 Humeurs de Lumi
+### 7.1 Humeurs de Gribouille et des profs
 - **contente** : sourire ;
 - **pensive** : yeux en l'air et un « ? », pour les pièges et les indices ;
 - **oups** : bouche en « o », pour les erreurs ;
@@ -248,7 +250,7 @@ Dans l'ordre où elles ont été formulées :
 - **calme** : pour le mode sobre.
 
 ### 7.2 Pour les amis
-- Au moins deux humeurs : **inquiet** et **content**.
+- Les cinq mêmes humeurs que Gribouille.
 - **Un ami par matière (ou par grand thème)** : c'est une bonne règle pour la suite.
 
 ---
@@ -286,7 +288,7 @@ Dans l'ordre où elles ont été formulées :
   - **TERMINER L'EXAMEN** à la dernière question.
 - **Écran de résultat** :
   - une scène de **nuit** pour faire ressortir la couleur ;
-  - Lumi réagit selon le palier ;
+  - Gribouille réagit selon le palier ;
   - la note en grand ;
   - **une jauge avec les paliers** ;
   - le message « encore N points pour la lumière d'or » ;
@@ -328,8 +330,8 @@ Dans l'ordre où elles ont été formulées :
   - les lignes « A = … », « = … », avec **le badge de la règle** (vert juste, orange avertissement, gris info) et sa note ;
   - **« effacer »** sur la dernière ligne ;
   - **l'aperçu en direct** de la saisie, avec le message d'erreur de lecture (« Il manque une parenthèse fermante ») ;
-  - **3 indices progressifs**, affichés dans une bulle de Lumi pensive ;
-  - **les erreurs** affichées avec Lumi « oups » ;
+  - **3 indices progressifs**, affichés dans une bulle du prof pensive ;
+  - **les erreurs** affichées avec le prof « oups » ;
   - **« J'ai fini »**, qui force le bilan ;
   - **le bilan à trois états** :
     - `ok` : « Bravo, c'est factorisé ! », +10 lueurs, CONTINUER ;
@@ -384,7 +386,7 @@ Dans l'ordre où elles ont été formulées :
 2. **Dialogue** :
    - A, histoire à lire : les 36 noisettes de Noisette ;
    - B, dialogue interactif : les diviseurs de 24 (« 24 = 3 × ? », « 5 divise-t-il 24 ? »).
-3. **Monologue** : Lumi fait le point, puis « C'est quoi, un diviseur ? » avec l'analyse simulée.
+3. **Monologue** : Le prof fait le point, puis « C'est quoi, un diviseur ? » avec l'analyse simulée.
 4. **Saisie** : « 7 est un ___ de 21 », en cours de frappe, puis avec une petite faute (« divizeur »).
 5. **Histoire — « Une guerre mondiale (1939-1945) »** avec Pio :
    - histoire du monument aux morts ;
@@ -450,7 +452,7 @@ type Lecon = {
 };
 
 type Etape =
-  | { k: "carte"; tag: "NOTION" | "EXEMPLE" | "MÉTHODE" | "FRISE"; titre: string; lumi?: Bulle; corps: Bloc[]; ton?: Ton }
+  | { k: "carte"; tag: "NOTION" | "EXEMPLE" | "MÉTHODE" | "FRISE"; titre: string; bulle?: Bulle; corps: Bloc[]; ton?: Ton }
   | { k: "dialogue"; interactif: boolean; repliques: Replique[] }          // démarre vide
   | { k: "monologue"; bulles: string[]; suite?: QuestionOuverte }          // démarre vide
   | { k: "qcm"; enonce: string; phrase?: string; options: Option[]; bonne: number; ton?: Ton }
@@ -462,7 +464,7 @@ type Etape =
   | { k: "ouverte"; question: string; criteres: string[]; suggestion: string }
   | { k: "bilan"; points: string[] };
 
-type Replique = { qui: "lumi" | "ami"; texte: string }
+type Replique = { qui: "prof" | "gribouille"; texte: string }
   | { qui: "question"; texte: string; options: string[]; bonne: number; ok: string; ko: string };
 type Option = { texte: string; pourquoi?: string };   // `pourquoi` = explication si l'élève choisit cette option fausse
 
@@ -484,7 +486,7 @@ type Recompense = "lueur" | "bronze" | "argent" | "or" | "platine";
 ### 12.1 Bugs et dette repérés au départ
 - **Parcs identiques** : `ParkScreen` initialise le hasard avec `parkKey.length`, au lieu d'un vrai hash de la clé. Deux cours avec une clé de même longueur et le même découpage en parties ont le même décor. **Réutiliser `hash()` de `park/data.ts`.**
 - **ESLint plante** : `eslint.config.mjs` utilise `FlatCompat` avec `eslint-config-next` 16 (« Converting circular structure to JSON »). Il faut passer à la config native (flat config). De plus, **`next lint` n'existe plus dans Next 16**, donc il faut corriger le script `lint`.
-- **Code SVG dupliqué** : `RoundTree`, `ConeTree`, `Bush` et `OUTLINE` sont redéfinis dans plusieurs écrans. Il faut les rassembler dans `space/`, et y mettre **aussi Lumi, les amis et le réverbère paramétrable** (couleur de lumière, simple ou double).
+- **Code SVG dupliqué** : `RoundTree`, `ConeTree`, `Bush` et `OUTLINE` sont redéfinis dans plusieurs écrans. Il faut les rassembler dans `space/`, et y mettre **aussi Gribouille, les amis et le réverbère paramétrable** (couleur de lumière, simple ou double).
 - **README** : c'est encore celui du modèle OpenNext.
 - **Progression écrite en dur** (`SEEN`, `DEFAULT_SEEN`) : la brancher sur D1 et `/api/progress`.
 
@@ -500,20 +502,20 @@ src/components/lesson/
   LessonHeader.tsx        // ← barre lanterne ✕
   AnswerBanner.tsx        // juste / faux / +lueurs (+ variante sobre)
   steps/                  // Carte, Dialogue, Monologue, Qcm, Trous, Ordre, Saisie, Trace, Calcul, Ouverte, Bilan
-  characters/             // Lumi (humeurs), Noisette, Pio, Fil, Bruno
+  characters/             // Gribouille (humeurs), Noisette, Pio, Fil, Bruno
 src/components/exam/      // ExamHub, ExamQuestion (pastilles), ExamResult (scène de nuit + jauge)
 src/lib/facto/engine.js   // moteur de factorisation, tel quel (éventuellement dans un Worker)
 src/lib/levenshtein.ts    // saisie tolérante
 ```
 - Les **tokens** (couleurs, ombres, rayons) doivent être centralisés.
-- Le bouton 3D, la pastille d'étiquette, la bulle de Lumi et le bandeau de réponse doivent être des composants.
+- Le bouton 3D, la pastille d'étiquette, la bulle du prof et le bandeau de réponse doivent être des composants.
 
 ### 12.4 Accessibilité (déjà respectée dans la maquette, à conserver)
 - De vrais `<button>`, `<a>`, `<input>` + `<label>`. `aria-pressed` sur les choix, `role="progressbar"` sur la barre de progression.
 - `aria-label` sur les icônes (←, ✕, touches du clavier), et sur les figures SVG porteuses de sens.
 - Contraste ≥ 4,5:1, y compris sur les petits libellés. Les couleurs à distinguer **diffèrent aussi par la luminosité** (par exemple bleu/orange plutôt que rouge/vert).
 - Zones tactiles ≥ 44 px, poignées de tracé comprises.
-- **À ajouter** : `prefers-reduced-motion`, et la lecture vocale réelle des bulles de Lumi.
+- **À ajouter** : `prefers-reduced-motion`, et la lecture vocale réelle des bulles du prof.
 
 ---
 

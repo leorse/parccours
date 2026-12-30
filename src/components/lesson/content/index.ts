@@ -1,4 +1,4 @@
-import type { Lecon, QuestionExamen } from "../types";
+import type { Ami, Lecon, QuestionExamen } from "../types";
 import { EXAMEN_DIVISIBILITE, LECONS_DIVISEURS } from "./divisibilite";
 import { LECONS_GUERRE } from "./histoire";
 import { LECONS_DROITES } from "./geometrie";
@@ -14,8 +14,8 @@ const LECONS: Record<string, Lecon[]> = {
 };
 
 // Examens, par chapitre ("matière/année/n° de chapitre").
-const EXAMENS: Record<string, QuestionExamen[]> = {
-  "math/3ème/0": EXAMEN_DIVISIBILITE,
+const EXAMENS: Record<string, { ami: Ami; questions: QuestionExamen[] }> = {
+  "math/3ème/0": { ami: "noisette", questions: EXAMEN_DIVISIBILITE },
 };
 
 /** Leçon d'attente, tant que le contenu d'un réverbère n'est pas rédigé. */
@@ -32,7 +32,7 @@ function bientot(parkKey: string, index: number, coursTitre: string): Lecon {
         k: "carte",
         tag: "NOTION",
         titre: coursTitre,
-        lumi: "Je prépare cette leçon avec les enseignants. Elle sera bientôt prête !",
+        bulle: "Le prof de cette leçon n'est pas encore arrivé. Elle sera bientôt prête !",
         corps: [{ k: "texte", texte: "En attendant, tu peux revoir les leçons déjà allumées : touche un réverbère allumé dans le parc." }],
       },
       { k: "bilan", points: ["Cette leçon est en préparation.", "Reviens bientôt : de nouvelles leçons arrivent."] },
@@ -44,7 +44,7 @@ export function getLesson(parkKey: string, index: number, coursTitre: string): L
   return LECONS[parkKey]?.[index] ?? bientot(parkKey, index, coursTitre);
 }
 
-export function getExam(chapterKey: string): QuestionExamen[] | undefined {
+export function getExam(chapterKey: string): (typeof EXAMENS)[string] | undefined {
   return EXAMENS[chapterKey];
 }
 

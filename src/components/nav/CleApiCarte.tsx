@@ -37,7 +37,7 @@ export function CleApiCarte() {
 
   return (
     <section className={styles.carte}>
-      <h2>Clé API de Lumi</h2>
+      <h2>Clé API de l&apos;IA</h2>
       {enregistree ? (
         <>
           <p>
@@ -63,7 +63,7 @@ export function CleApiCarte() {
         </>
       ) : (
         <form className={styles.formulaire} onSubmit={enregistrer}>
-          <p>Colle ta clé 1min.ai pour que Lumi analyse tes réponses avec l&apos;IA. Sans clé, l&apos;analyse est plus simple.</p>
+          <p>Colle ta clé 1min.ai pour que tes réponses soient analysées par l&apos;IA. Sans clé, l&apos;analyse est plus simple.</p>
           <label htmlFor="cle-api">Clé API</label>
           <input
             id="cle-api"

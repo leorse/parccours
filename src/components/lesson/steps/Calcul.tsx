@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { analyseFinale, checkStep, EXOS, isFactored, parse, render, type Ast, type Bilan, type StepCheck } from "@/lib/facto/engine";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
+import { Prof, useProf } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import { Button, Footer, Icons, Tag } from "../ui";
 
@@ -28,6 +28,7 @@ const ast = (src: string): Ast => {
 
 export function Calcul({ exoId }: { exoId: string }) {
   const { next, result } = useStep();
+  const { nom } = useProf();
   const exo = EXOS[exoId];
   const [lines, setLines] = useStepState<Line[]>("lines", () => [{ src: exo.depart }]);
   const [input, setInput] = useStepState("input", "");
@@ -113,7 +114,7 @@ export function Calcul({ exoId }: { exoId: string }) {
   const bilanView = bilan && (
     <div className={styles.card} style={bilan.etat === "ok" ? { background: "#d7efe6", borderColor: "#2c6b55", boxShadow: "0 4px 0 #2c6b55" } : bilan.etat === "partial" ? { background: "#fff6c8" } : { background: "#fde3cf", borderColor: "#b4541a", boxShadow: "0 4px 0 #b4541a" }} role="status">
       <div className={styles.bubbleRow} style={{ marginBottom: 8 }}>
-        <Lumi humeur={bilan.etat === "ok" ? "ravie" : bilan.etat === "partial" ? "pensive" : "oups"} size={40} />
+        <Prof humeur={bilan.etat === "ok" ? "ravie" : bilan.etat === "partial" ? "pensive" : "oups"} size={40} />
         <strong style={{ fontFamily: "var(--font-fredoka)", fontSize: 19, flex: 1, color: bilan.etat === "ok" ? "#2c6b55" : undefined }}>
           {bilan.etat === "ok" ? "Bravo, c'est factorisé\u00a0!" : bilan.etat === "partial" ? "Résultat juste, détaille davantage" : "Pas encore terminé"}
         </strong>
@@ -191,7 +192,7 @@ export function Calcul({ exoId }: { exoId: string }) {
             {parsed && (parsed.ok ? <div className={styles.preview}>Aperçu : {render(parsed.ast)}</div> : <div className={styles.parseError}>{parsed.error}</div>)}
             {notice && (
               <div className={`${styles.notice} ${notice.k === "hint" ? styles.noticeHint : ""}`} role="status">
-                <Lumi humeur={notice.k === "hint" ? "pensive" : "oups"} size={44} halo={false} />
+                <Prof humeur={notice.k === "hint" ? "pensive" : "oups"} size={44} />
                 <div>
                   <strong>{notice.k === "hint" ? `Indice ${Math.min(hints, 3)}/3` : "Étape fausse"}</strong>
                   <div>{notice.texte}</div>
@@ -223,8 +224,8 @@ export function Calcul({ exoId }: { exoId: string }) {
       ) : (
         <div className={styles.mathPad}>
           <div className={styles.padTop}>
-            <Button small variant="lumi" onClick={indice} disabled={hints >= 3 && notice?.k === "hint"} ariaLabel="Un indice de Lumi">
-              <Lumi humeur="pensive" size={24} halo={false} /> Indice
+            <Button small variant="aide" onClick={indice} disabled={hints >= 3 && notice?.k === "hint"} ariaLabel={`Un indice de ${nom}`}>
+              <Prof humeur="pensive" size={24} /> Indice
             </Button>
             <Button small variant="light" onClick={() => finish(lines)}>
               J&apos;ai fini

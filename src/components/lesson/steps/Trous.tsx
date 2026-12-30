@@ -2,9 +2,10 @@
 
 import { Fragment } from "react";
 import styles from "../lesson.module.css";
+import { ProfDit } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer, LumiSays, Rich, plain } from "../ui";
+import { AnswerBanner, Button, Footer, Rich, plain } from "../ui";
 import { useChallenge } from "./challenge";
 import { ChallengeTag } from "./Qcm";
 
@@ -43,10 +44,10 @@ export function Trous({ e }: { e: TrousEtape }) {
         <h2 className={styles.title}>
           <Rich text={e.titre} />
         </h2>
-        {e.lumi && (
-          <LumiSays humeur="pensive">
-            <Rich text={e.lumi} />
-          </LumiSays>
+        {e.bulle && (
+          <ProfDit humeur="pensive">
+            <Rich text={e.bulle} />
+          </ProfDit>
         )}
         <div className={styles.card}>
           {e.contexte && (

@@ -2,10 +2,10 @@
 
 import { corriger, lireNombre } from "../../evaluation/reponses";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
+import { Prof, ProfDit, useProf } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer, LumiSays, Rich } from "../ui";
+import { AnswerBanner, Button, Footer, Rich } from "../ui";
 import { useChallenge } from "./challenge";
 import { PhraseNombre } from "./champs";
 import { ChallengeTag } from "./Qcm";
@@ -14,6 +14,7 @@ type NombreEtape = Extract<Etape, { k: "nombre" }>;
 
 export function Nombre({ e }: { e: NombreEtape }) {
   const { next } = useStep();
+  const { nom } = useProf();
   const [text, setText] = useStepState("text", "");
   const [hint, setHint] = useStepState("hint", false);
   const { verdict, solved, verify, retry, lueurs } = useChallenge();
@@ -41,12 +42,12 @@ export function Nombre({ e }: { e: NombreEtape }) {
         {!solved &&
           e.indice &&
           (hint ? (
-            <LumiSays humeur="pensive">
+            <ProfDit humeur="pensive">
               <Rich text={e.indice} />
-            </LumiSays>
+            </ProfDit>
           ) : (
-            <Button small variant="lumi" className={styles.btnLumi} onClick={() => setHint(true)}>
-              <Lumi humeur="pensive" size={26} halo={false} /> Un indice, Lumi ?
+            <Button small variant="aide" className={styles.btnAide} onClick={() => setHint(true)}>
+              <Prof humeur="pensive" size={26} /> Un indice, {nom} ?
             </Button>
           ))}
       </div>

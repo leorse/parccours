@@ -4,14 +4,11 @@
 
 export const IRON = "#17122b";
 export const GOLD = "#f0b871";
-const FUR = "#d8843a";
-const FUR_LIGHT = "#fff6ea";
-const PINK = "#f4b9a6";
-const OUTLINE = "#4a2a14";
 
-// Centre du portail (intérieur de l'arche), cible du zoom.
+// Centre du portail, cible du zoom : au-dessus de la tête de Gribouille,
+// qui sort ainsi du cadre par le bas (même valeur dans MenuScreen.module.css).
 export const PORTAL_CX = 200;
-export const PORTAL_CY = 520;
+export const PORTAL_CY = 400;
 
 import { round } from "../space/sky";
 
@@ -304,99 +301,6 @@ export function GateLeaf() {
       {/* Bas */}
       <line x1={HINGE} y1="744" x2={LATCH} y2="744" strokeWidth="4" />
       <line x1={HINGE} y1={GROUND} x2={LATCH} y2={GROUND} strokeWidth="6" />
-    </g>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Mascotte : cochon d'Inde avec sac à dos                             */
-/* Repère local : pieds en (0, 0), tête vers y négatif.                */
-/* ------------------------------------------------------------------ */
-
-export const MASCOT_X = 200;
-export const MASCOT_Y = 765;
-
-export function MascotBody() {
-  return (
-    <g transform={`translate(${MASCOT_X} ${MASCOT_Y})`}>
-      <ellipse cx="0" cy="2" rx="95" ry="12" fill="#0b0820" opacity="0.3" />
-
-      {/* Sac à dos, derrière le corps */}
-      <rect x="-104" y="-150" width="58" height="112" rx="16" fill="#3a9db0" stroke={OUTLINE} strokeWidth="3" />
-      <rect x="-108" y="-96" width="34" height="40" rx="9" fill="#2f8697" stroke={OUTLINE} strokeWidth="3" />
-      <line x1="-104" y1="-84" x2="-78" y2="-84" stroke={OUTLINE} strokeWidth="2" />
-
-      {/* Contour commun (oreilles, tête, corps) puis remplissage par-dessus */}
-      <g fill={OUTLINE} stroke={OUTLINE} strokeWidth="7">
-        <ellipse cx="-52" cy="-212" rx="17" ry="14" />
-        <ellipse cx="52" cy="-212" rx="17" ry="14" />
-        <ellipse cx="0" cy="-170" rx="68" ry="58" />
-        <ellipse cx="0" cy="-75" rx="72" ry="78" />
-      </g>
-      <g fill={FUR}>
-        <ellipse cx="-52" cy="-212" rx="17" ry="14" />
-        <ellipse cx="52" cy="-212" rx="17" ry="14" />
-        <ellipse cx="0" cy="-75" rx="72" ry="78" />
-        <ellipse cx="0" cy="-170" rx="68" ry="58" />
-      </g>
-      <ellipse cx="-53" cy="-211" rx="9" ry="7" fill="#e8a39a" />
-      <ellipse cx="53" cy="-211" rx="9" ry="7" fill="#e8a39a" />
-
-      {/* Liste blanche du visage et ventre */}
-      <ellipse cx="0" cy="-66" rx="54" ry="64" fill={FUR_LIGHT} />
-      <path
-        d="M-8 -226 Q0 -232 8 -226 L20 -182 Q46 -162 38 -132 Q30 -110 0 -108 Q-30 -110 -38 -132 Q-46 -162 -20 -182 Z"
-        fill={FUR_LIGHT}
-      />
-
-      {/* Épi sur le haut de la tête */}
-      <path
-        d="M-16 -224 Q-14 -242 -4 -230 Q0 -248 6 -230 Q15 -242 16 -224"
-        fill={FUR}
-        stroke={OUTLINE}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-
-      {/* Yeux */}
-      <circle cx="-27" cy="-178" r="8.5" fill="#2b1a10" />
-      <circle cx="27" cy="-178" r="8.5" fill="#2b1a10" />
-      <circle cx="-29.5" cy="-181" r="2.8" fill="#fff" />
-      <circle cx="24.5" cy="-181" r="2.8" fill="#fff" />
-
-      {/* Joues */}
-      <ellipse cx="-42" cy="-150" rx="10" ry="6" fill="#f08c8c" opacity="0.35" />
-      <ellipse cx="42" cy="-150" rx="10" ry="6" fill="#f08c8c" opacity="0.35" />
-
-      {/* Nez et bouche */}
-      <path d="M-9 -156 Q0 -162 9 -156 Q4 -147 0 -147 Q-4 -147 -9 -156 Z" fill="#ea9a9a" stroke={OUTLINE} strokeWidth="2" />
-      <line x1="0" y1="-147" x2="0" y2="-141" stroke={OUTLINE} strokeWidth="2" />
-      <path d="M-15 -140 Q0 -136 15 -140 Q12 -122 0 -121 Q-12 -122 -15 -140 Z" fill="#7a2a2a" stroke={OUTLINE} strokeWidth="2" strokeLinejoin="round" />
-      <ellipse cx="0" cy="-126" rx="7" ry="4" fill="#ee8a8a" />
-
-      {/* Pieds */}
-      <ellipse cx="-30" cy="-4" rx="22" ry="9" fill={PINK} stroke={OUTLINE} strokeWidth="3" />
-      <ellipse cx="30" cy="-4" rx="22" ry="9" fill={PINK} stroke={OUTLINE} strokeWidth="3" />
-
-      {/* Bretelle et bras qui la tient */}
-      <path d="M-56 -130 Q-66 -90 -56 -48" fill="none" stroke={OUTLINE} strokeWidth="11" strokeLinecap="round" />
-      <path d="M-56 -130 Q-66 -90 -56 -48" fill="none" stroke="#2f8697" strokeWidth="6" strokeLinecap="round" />
-      <line x1="-58" y1="-112" x2="-46" y2="-90" stroke={OUTLINE} strokeWidth="22" strokeLinecap="round" />
-      <line x1="-58" y1="-112" x2="-46" y2="-90" stroke={FUR} strokeWidth="16" strokeLinecap="round" />
-      <circle cx="-45" cy="-87" r="9" fill={PINK} stroke={OUTLINE} strokeWidth="3" />
-    </g>
-  );
-}
-
-// Bras qui montre le portail (animé séparément, pivot à l'épaule).
-export function MascotPointingArm() {
-  return (
-    <g transform={`translate(${MASCOT_X} ${MASCOT_Y})`}>
-      <line x1="50" y1="-112" x2="92" y2="-128" stroke={OUTLINE} strokeWidth="22" strokeLinecap="round" />
-      <line x1="50" y1="-112" x2="92" y2="-128" stroke={FUR} strokeWidth="16" strokeLinecap="round" />
-      <line x1="100" y1="-134" x2="112" y2="-148" stroke={OUTLINE} strokeWidth="8" strokeLinecap="round" />
-      <line x1="100" y1="-134" x2="112" y2="-148" stroke={PINK} strokeWidth="4" strokeLinecap="round" />
-      <circle cx="96" cy="-130" r="9.5" fill={PINK} stroke={OUTLINE} strokeWidth="3" />
     </g>
   );
 }

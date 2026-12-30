@@ -2,18 +2,22 @@
 
 import { useEffect, useRef } from "react";
 import styles from "../lesson.module.css";
-import { AMIS, AmiAvatar, Lumi, LumiAvatar, type HumeurAmi } from "../characters";
+import { Prof, useProf } from "../prof";
+import { GribouilleAvatar } from "../../mascot/Gribouille";
+import { AMIS, AmiAvatar } from "../characters";
 import { FriendScene } from "../scenes";
 import { useBackHandler, useStep, useStepState } from "../stepContext";
-import type { Etape, Replique } from "../types";
+import type { Etape, Humeur, Replique } from "../types";
 import { Button, Footer, Rich, Tag } from "../ui";
 
 type DialogueEtape = Extract<Etape, { k: "dialogue" }>;
 
-// Dialogue mis en scène, vide au départ : une réplique s'ajoute à chaque SUITE,
+// Dialogue façon « C'est pas sorcier » : Gribouille pose les questions, le prof de la leçon a les réponses.
+// Vide au départ : une réplique s'ajoute à chaque SUITE,
 // « ← » retire la dernière. Interactif : certaines répliques sont des questions à l'élève.
 export function Dialogue({ e }: { e: DialogueEtape }) {
-  const { next, ground, ami = "noisette", setHeader, index, result } = useStep();
+  const { next, ground, setHeader, index, result } = useStep();
+  const ami = useProf().ami ?? "noisette";
   const [count, setCount] = useStepState("count", 0);
   const [answers, setAnswers] = useStepState<Record<number, number>>("answers", {});
   const [missed, setMissed] = useStepState("missed", false);
@@ -54,15 +58,15 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
   }
 
   const shown = e.repliques.slice(0, count);
-  // Humeur de l'ami : celle de sa dernière réplique qui en précise une (inquiet au départ).
-  const humeur: HumeurAmi = count ? humeurAt(e.repliques, count - 1) : "inquiet";
+  // Humeur de Gribouille : celle de la dernière réplique qui en précise une (pensive au départ).
+  const humeur = humeurAt(e.repliques, count - 1);
   const lastIdx = count - 1;
   const last = shown[lastIdx];
   const blocked = last?.qui === "question" && answers[lastIdx] !== last.bonne;
 
   let label: string;
   if (count === 0) label = e.interactif ? "C'est parti" : "Lire l'histoire";
-  else if (blocked) label = `Aide ${nom}`;
+  else if (blocked) label = "Aide Gribouille";
   else if (count < total) label = "Suite";
   else label = index === 0 && !e.interactif ? "Commencer la leçon" : "Continuer";
 
@@ -76,7 +80,7 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
         <FriendScene ami={ami} ground={ground} humeur={humeur} />
         {count === 0 ? (
           <div className={styles.empty}>
-            <Lumi size={52} className={styles.bob} />
+            <GribouilleAvatar humeur="pensive" size={60} className={styles.bob} />
             <p style={{ margin: 0 }}>{e.invitation}</p>
           </div>
         ) : (
@@ -116,10 +120,10 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
                   )}
                 </div>
               ) : (
-                <div key={i} className={`${styles.msg} ${r.qui === "lumi" ? styles.msgLumi : ""}`}>
-                  {r.qui === "lumi" ? <LumiAvatar size={38} /> : <AmiAvatar ami={ami} humeur={humeurAt(e.repliques, i)} size={38} />}
+                <div key={i} className={`${styles.msg} ${r.qui === "prof" ? styles.msgProf : styles.msgGribouille}`}>
+                  {r.qui === "prof" ? <AmiAvatar ami={ami} size={38} /> : <GribouilleAvatar humeur={humeurAt(e.repliques, i)} size={38} />}
                   <div className={styles.msgText}>
-                    <span className={styles.srOnly}>{r.qui === "lumi" ? "Lumi : " : `${nom} : `}</span>
+                    <span className={styles.srOnly}>{r.qui === "prof" ? `${nom} : ` : "Gribouille : "}</span>
                     <Rich text={r.texte} />
                   </div>
                 </div>
@@ -137,10 +141,10 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
   );
 }
 
-function humeurAt(reps: Replique[], i: number): HumeurAmi {
+function humeurAt(reps: Replique[], i: number): Humeur {
   for (let k = i; k >= 0; k--) {
     const r = reps[k];
     if (r.qui !== "question" && r.humeur) return r.humeur;
   }
-  return "inquiet";
+  return "pensive";
 }

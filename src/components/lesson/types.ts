@@ -14,8 +14,8 @@ export type Rich = string;
 export type Option = { texte: string; pourquoi?: string };
 
 export type Replique =
-  /** humeur : celle de l’ami à partir de cette réplique (il est soulagé une fois que Lumi a répondu). */
-  | { qui: "lumi" | "ami"; texte: Rich; humeur?: "inquiet" | "content" }
+  /** humeur : celle de Gribouille à partir de cette réplique (pensive au départ, contente une fois qu'elle a compris). */
+  | { qui: "prof" | "gribouille"; texte: Rich; humeur?: Humeur }
   /** kos : explication propre à chaque mauvaise option (sinon `ko`). */
   | { qui: "question"; texte: string; options: string[]; bonne: number; ok: string; ko: string; kos?: string[] };
 
@@ -60,9 +60,10 @@ export type Etape = (
       k: "carte";
       tag: "NOTION" | "EXEMPLE" | "MÉTHODE" | "FRISE" | "MÉMOIRE";
       titre: string;
-      lumi?: Rich;
-      /** Bulle de Lumi placée sous l'illustration (au lieu d'au-dessus). */
-      lumiApres?: boolean;
+      /** Bulle du prof. */
+      bulle?: Rich;
+      /** Bulle placée sous l'illustration (au lieu d'au-dessus). */
+      bulleApres?: boolean;
       corps: Illustration[];
     }
   | {
@@ -93,7 +94,7 @@ export type Etape = (
       k: "trous";
       tag?: string;
       titre: string;
-      lumi?: Rich;
+      bulle?: Rich;
       contexte?: string;
       phrase: string[];
       mots: string[];
@@ -130,8 +131,9 @@ export type Lecon = {
   type: "cours" | "exercices" | "histoire" | "problemes";
   titre: string;
   resume: string;
-  /** Bulle d'accroche de Lumi sur l'écran d'ouverture. */
+  /** Bulle d'accroche de Gribouille sur l'écran d'ouverture. */
   accroche: string;
+  /** Le prof de la leçon : il explique, corrige et répond à Gribouille. */
   ami?: Ami;
   /** Puces de l'écran d'ouverture (« 7 étapes », « 3 défis »…). */
   puces: string[];

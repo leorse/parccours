@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { cleDeLaRequete, CleRefusee, streamChat } from "@/lib/oneMinAi";
 
-// Analyse d'une réponse à une question ouverte (« Lumi lit ta réponse »).
+// Analyse d'une réponse à une question ouverte (« Rainette lit ta réponse »).
 // Le modèle reçoit une grille de critères et doit répondre en JSON strict :
 // { "criteres": [true, false, true] }. Seuls ces booléens sont renvoyés à l'élève :
 // verdict, critères et reformulation affichés sont des textes fixes du contenu.

@@ -33,7 +33,7 @@ export function repondu(e: Etape, r: string[] | null | undefined): boolean {
   }
 }
 
-/** Les questions ouvertes ne passent pas ici : elles sont analysées par Lumi. */
+/** Les questions ouvertes ne passent pas ici : elles sont analysées par l'IA. */
 export function corriger(e: Etape, r: string[] | null | undefined): boolean {
   if (!r || !repondu(e, r)) return false;
   switch (e.k) {

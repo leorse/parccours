@@ -6,22 +6,23 @@ import styles from "./MenuScreen.module.css";
 import {
   Arch,
   GateLeaf,
-  MascotBody,
-  MascotPointingArm,
   Planet,
   PortalGlow,
   PORTAL_CLIP,
+  PORTAL_CX,
+  PORTAL_CY,
   SPARKLES,
   STARS,
   Sparkle,
 } from "./art";
+import { GribouilleArt } from "../mascot/Gribouille";
 
 const cinzel = Cinzel_Decorative({ subsets: ["latin"], weight: ["700", "900"] });
 
 type Phase = "idle" | "opening" | "entering" | "inside";
 
 // Durées alignées sur les transitions de MenuScreen.module.css.
-const OPENING_MS = 1350; // grille + saut de la mascotte
+const OPENING_MS = 1100; // la grille s'ouvre, Gribouille reste à sa place
 const ENTERING_MS = 1400; // zoom dans le portail + flash
 
 type Props = {
@@ -118,7 +119,7 @@ export function MenuScreen({ onEntered, verrou = null, onLocked }: Props) {
           <clipPath id="pc-portal-clip">
             <path d={PORTAL_CLIP} />
           </clipPath>
-          <radialGradient id="pc-portal-grad" cx="200" cy="520" r="300" gradientUnits="userSpaceOnUse">
+          <radialGradient id="pc-portal-grad" cx={PORTAL_CX} cy={PORTAL_CY} r="300" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor="#fffaf0" />
             <stop offset="0.2" stopColor="#e2ccff" />
             <stop offset="0.55" stopColor="#8f6cf0" />
@@ -150,13 +151,8 @@ export function MenuScreen({ onEntered, verrou = null, onLocked }: Props) {
 
           <Arch fontFamily={cinzel.style.fontFamily} />
 
-          <g className={styles.mascot}>
-            <g className={styles.bob}>
-              <MascotBody />
-              <g className={styles.arm}>
-                <MascotPointingArm />
-              </g>
-            </g>
+          <g transform="translate(200 765) scale(2.45)">
+            <GribouilleArt montre brasClassName={styles.arm} />
           </g>
 
           <text

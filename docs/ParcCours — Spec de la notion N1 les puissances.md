@@ -11,7 +11,7 @@ La notion N1, « le sens de aⁿ », se travaille sur 6 réverbères, de la déc
 - **Inclus :** aⁿ comme produit de n facteurs égaux, base, exposant, « au carré », « au cube », calcul et comparaison.
 - **Exclus :** a⁰, a¹, exposants négatifs, bases négatives, règles de calcul sur les puissances.
 - **Hors sujet :** ni calculatrice, ni brevet.
-- **Amie de la notion :** Rainette, une grenouille (nouveau personnage à dessiner, humeurs inquiète et contente).
+- **Amie de la notion (la prof) :** Rainette, une grenouille (nouveau personnage à dessiner, humeurs inquiète et contente).
 
 | Réverbère | Type | But | Contenu | Valeurs |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Rythme proposé : réverbères 1 et 2 le premier jour, 3 le lendemain, 4 à 6 ve
 
 ## 2. Réverbère 1 : « Les puissances, un raccourci »
 
-Le cours est entièrement écrit en dur, défis compris. L'écran d'ouverture montre le réverbère qui clignote et Lumi : « On découvre un super raccourci ? »
+Le cours est entièrement écrit en dur, défis compris. L'écran d'ouverture montre le réverbère qui clignote et Gribouille : « Rainette connaît un super raccourci. On va la voir ? »
 
 | Étape | Format | Contenu | Réponse |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Le cours est entièrement écrit en dur, défis compris. L'écran d'ouverture mo
 | 5 | Carte EXEMPLE | 3⁴ = 81 ; 10³ = 1 000 ; 0,5² = 0,25 |  |
 | 6 | QCM liste | « 5⁴ est égal à \_\_\_ » | 5 × 5 × 5 × 5 |
 | 7 | Phrase à trous | 7 × 7 × 7 = ▢ puissance ▢ ; mots : 7, 3, 21 | 7 puissance 3 |
-| 8 | Dialogue interactif | Rainette écrit 3⁴ = 12. « Aide Rainette » : 12 ou 81 | 3 × 3 × 3 × 3 = 81 |
+| 8 | Dialogue interactif | Gribouille écrit 3⁴ = 12. « Aide Gribouille » : 12 ou 81 | 3 × 3 × 3 × 3 = 81 |
 | 9 | Carte NOTION | 5² « au carré » (un carré), 5³ « au cube » (un cube) |  |
 | 10 | QCM grille, l'intrus | 2⁴ ; 4² ; 2 × 2 × 2 × 2 ; 2 × 4 | 2 × 4 |
 | 11 | Monologue et question ouverte | « Que veut dire 5³ ? » | analyse IA |
@@ -47,20 +47,21 @@ Le cours est entièrement écrit en dur, défis compris. L'écran d'ouverture mo
 
 **Étape 1**
 
-1. Rainette : « Dans ma mare, les nénuphars doublent chaque jour ! »
-2. Lumi : « Tu en avais combien au départ ? »
-3. Rainette : « Un seul. Dans 5 jours, je fais comment ? »
-4. Lumi : « On multiplie : 2 × 2 × 2 × 2 × 2. »
-5. Rainette : « Que c'est long à écrire… »
-6. Lumi : « Il existe un raccourci : les puissances. »
+1. Gribouille : « Rainette, il paraît que tes nénuphars sont un peu magiques ? »
+2. Rainette : « Presque ! Leur nombre double chaque jour. Aujourd'hui, j'en ai un seul. »
+3. Gribouille : « Et dans 5 jours, tu en auras combien ? »
+4. Rainette : « On multiplie : 2 × 2 × 2 × 2 × 2. »
+5. Gribouille : « Que c'est long à écrire… »
+6. Rainette : « Il existe un raccourci : les puissances. »
 
 **Étape 8**
 
-- Rainette : « 3⁴, c'est 3 × 4, donc 12 ! »
+- Rainette : « À toi, Gribouille : combien vaut 3⁴ ? »
+- Gribouille : « 3⁴, c'est 3 × 4, donc 12 ! »
 - Si l'élève choisit 81 : « Oui ! Quatre facteurs égaux à 3. »
 - Si l'élève choisit 12 : « L'exposant compte les facteurs, on ne multiplie pas par lui. »
 
-**Étape 11, monologue de Lumi**
+**Étape 11, monologue de Rainette**
 
 - « Une puissance, c'est une multiplication répétée. »
 - « La base dit quel nombre on répète. »
@@ -80,7 +81,7 @@ Le cours est entièrement écrit en dur, défis compris. L'écran d'ouverture mo
 ### Question ouverte
 
 - **Critères :** parle de multiplication ; dit que 5 est répété ; indique 3 facteurs.
-- **Suggestion de Lumi :** « 5³, c'est 5 × 5 × 5 : trois facteurs égaux à 5. »
+- **Suggestion de Rainette :** « 5³, c'est 5 × 5 × 5 : trois facteurs égaux à 5. »
 
 ### À retenir
 
@@ -103,7 +104,7 @@ Les valeurs ci-dessous sont des exemples : l'appli les tire à chaque passage à
 | 4 | Saisie | 4³ : « 4 au \_\_\_ » | cube | G4 |
 | 5 | Vrai ou faux | 5³ = 5 × 3 | faux | G5 |
 | 6 | QCM | 3⁵ = ? en produit | 3 × 3 × 3 × 3 × 3 | G1 |
-| 7 | Dialogue interactif | Rainette écrit 8 × 8 × 8 = 3⁸ | 8³ | G5 |
+| 7 | Dialogue interactif | Gribouille écrit 8 × 8 × 8 = 3⁸ | 8³ | G5 |
 | 8 | L'intrus | 10³ ; 10 × 10 × 10 ; 1 000 ; 30 | 30 | G6 |
 
 ### Réverbère 3 : « Calculer et comparer »
@@ -200,7 +201,7 @@ Question 10 du DM : le point est acquis à partir de 2 critères sur 3 (proposit
 | Correction | après le rendu | après la fin |
 | Nouvel essai | nouvelles valeurs | nouvelles valeurs |
 
-Avant le contrôle, Lumi dit : « Une fois entré dans le contrôle, tu dois aller jusqu'au bout. Si tu le quittes, tu recommenceras depuis le début. »
+Avant le contrôle, Rainette dit : « Une fois entré dans le contrôle, tu dois aller jusqu'au bout. Si tu le quittes, tu recommenceras depuis le début. »
 
 - Les écrans reprennent ceux des examens : pastilles pour sauter à une question, ←, scène de nuit, jauge, liste « À revoir ».
 - Aucun chronomètre ni surveillance des sorties de l'appli.
@@ -231,7 +232,7 @@ Le réverbère garde son meilleur niveau : 1, 2 ou 3 étoiles, et le platine ave
 
 Exemple : 1 étoile (40), puis 2 étoiles (45), puis 1 étoile (8), puis le platine (95), puis le platine (30).
 
-| Cas | Message de Lumi |
+| Cas | Message de Rainette |
 | --- | --- |
 | Progrès | « Ton réverbère passe à 2 étoiles ! » (ou « Tu gagnes l'étoile de platine ! ») |
 | Même lumière | « Tu confirmes ! » |

@@ -207,10 +207,10 @@ const G5: Gabarit<P> = {
       return {
         k: "dialogue",
         interactif: true,
-        titre: "Aide Rainette",
-        invitation: "Rainette a un doute sur son écriture. Touche « C'est parti ».",
+        titre: "Aide Gribouille",
+        invitation: "Gribouille a un doute sur son écriture. Touche « C'est parti ».",
         repliques: [
-          { qui: "ami", texte: `J'ai écrit : ${produit(p.a, p.n)} = ${pw({ a: p.n, n: p.a })}. C'est bon ?` },
+          { qui: "gribouille", texte: `Rainette, j'ai écrit : ${produit(p.a, p.n)} = ${pw({ a: p.n, n: p.a })}. C'est bon ?` },
           {
             qui: "question",
             texte: "Quelle est la bonne écriture ?",
@@ -220,7 +220,7 @@ const G5: Gabarit<P> = {
             ko: "Compte les facteurs.",
             kos: options.map((o) => o.ko),
           },
-          { qui: "ami", texte: "Merci ! La base, c'est le nombre que je répète.", humeur: "content" },
+          { qui: "gribouille", texte: "Merci ! La base, c'est le nombre que je répète.", humeur: "contente" },
         ],
       };
     },

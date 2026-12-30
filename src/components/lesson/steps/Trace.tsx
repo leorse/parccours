@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
+import { Prof } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape, Pt } from "../types";
 import { AnswerBanner, Button, Footer, Tag } from "../ui";
@@ -213,7 +213,7 @@ export function Trace({ e }: { e: TraceEtape }) {
           </svg>
         </div>
         <div className={styles.status} aria-live="polite">
-          <Lumi humeur="pensive" size={32} halo={false} />
+          <Prof humeur="pensive" size={32} />
           <span>
             <strong>Fais glisser les deux lucioles.</strong> <span className={styles.muted}>{status}</span>
           </span>

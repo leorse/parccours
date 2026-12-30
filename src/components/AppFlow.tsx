@@ -252,13 +252,16 @@ function Screen({ state, setState, statut }: { state: State; setState: (s: State
       const { subjectId, year, chapterIndex, courseIndex, dir } = state;
       const chKey = chapterKey(subjectId, year, chapterIndex);
       const info = subjectInfo(subjectId, year, chapterIndex);
+      const examen = getExam(chKey);
+      if (!examen) return null;
       return (
         <ExamFlow
           chapterKey={chKey}
           label={info.subjectLabel}
           chapterTitle={info.chapterTitle}
           ground={info.ground}
-          questions={getExam(chKey) ?? []}
+          ami={examen.ami}
+          questions={examen.questions}
           onExit={() => setState({ screen: "park", subjectId, year, chapterIndex, courseIndex, dir })}
         />
       );

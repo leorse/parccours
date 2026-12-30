@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { appelerIA } from "@/lib/cleApi";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
+import { Prof, ProfDit, useProf } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import type { QuestionOuverte } from "../types";
-import { Button, Footer, Icons, LanternIcon, LumiSays, Rich, Tag } from "../ui";
+import { Button, Footer, Icons, LanternIcon, Rich, Tag } from "../ui";
 
 const MAX = 200;
 
@@ -36,13 +36,13 @@ function analyseLocale(q: QuestionOuverte, answer: string): Analyse {
 }
 
 /**
- * Analyse par l'IA (route /api/lumi). Le modèle ne renvoie que des booléens par critère :
+ * Analyse par l'IA (route /api/analyse). Le modèle ne renvoie que des booléens par critère :
  * l'élève ne voit jamais de texte libre non contrôlé (verdict, critères et reformulation sont fixes).
  * Sans clé API dans les Réglages, ou si l'appel échoue : analyse par mots-clés.
  */
 export async function analyser(q: QuestionOuverte, answer: string): Promise<Analyse> {
   try {
-    const res = await appelerIA("/api/lumi", {
+    const res = await appelerIA("/api/analyse", {
       question: q.question,
       criteres: q.criteres.map((c) => c.ok),
       suggestion: q.suggestion,
@@ -67,11 +67,12 @@ function speechRecognition(): (new () => SpeechRec) | null {
 }
 
 /**
- * Question ouverte analysée par Lumi (IA).
+ * Question ouverte analysée par l'IA, au nom du prof de la leçon.
  * @param onBack retour à l'étape d'avant à l'intérieur de l'étape (monologue), si fourni.
  */
 export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?: string }) {
   const { next, result } = useStep();
+  const { ami, nom } = useProf();
   const [text, setText] = useStepState(`${prefix}:text`, "");
   const [analyse, setAnalyse] = useStepState<Analyse | null>(`${prefix}:analyse`, null);
   const [loading, setLoading] = useState(false);
@@ -122,7 +123,7 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
           <div className={styles.quote}>« {text} »</div>
           <div className={styles.card} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div className={styles.bubbleRow}>
-              <Lumi humeur={analyse.score >= 2 ? "ravie" : analyse.score === 1 ? "contente" : "pensive"} size={40} />
+              <Prof humeur={analyse.score >= 2 ? "ravie" : analyse.score === 1 ? "contente" : "pensive"} size={40} />
               <strong style={{ fontFamily: "var(--font-fredoka)", fontSize: 19 }}>{analyse.verdict}</strong>
             </div>
             <div className={styles.bubbleRow} style={{ gap: 4 }}>
@@ -144,14 +145,14 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
               ))}
             </ul>
             <div className={styles.propose}>
-              <div className={styles.sectionLabel}>Lumi te propose</div>
+              <div className={styles.sectionLabel}>{nom} te propose</div>
               <div>
                 <Rich text={analyse.suggestion} />
               </div>
             </div>
           </div>
           <p className={styles.disclaimer}>
-            Réponse analysée par Lumi (IA){analyse.source === "local" ? ", en mode hors ligne" : ""}. Elle peut se tromper : en cas de doute, demande à ton prof.
+            Réponse analysée par {nom} (IA){analyse.source === "local" ? ", en mode hors ligne" : ""}. Elle peut se tromper : en cas de doute, demande à ton prof.
           </p>
         </div>
         <Footer>
@@ -171,7 +172,7 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
         <h2 className={styles.title}>
           <Rich text={q.question} />
         </h2>
-        <LumiSays>Explique-moi comme à une copine. Pas besoin d&apos;une phrase parfaite !</LumiSays>
+        <ProfDit>{ami ? "Explique avec tes mots, comme si tu parlais à Gribouille." : "Explique-moi avec tes mots."} Pas besoin d&apos;une phrase parfaite !</ProfDit>
         <label className={`${styles.card} ${styles.answerBox}`}>
           <span className={styles.sectionLabel}>Ta réponse</span>
           <textarea value={text} maxLength={MAX} onChange={(ev) => setText(ev.target.value)} disabled={loading} aria-label="Ta réponse" />
@@ -192,7 +193,7 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
         </label>
         {loading && (
           <div className={styles.empty} style={{ minHeight: 0, flex: "none" }} role="status">
-            <span>Lumi lit ta réponse…</span>
+            <span>{nom} lit ta réponse…</span>
             <span className={styles.dots} aria-hidden="true">
               <span />
               <span />
@@ -203,7 +204,7 @@ export function Ouverte({ q, prefix = "ouverte" }: { q: QuestionOuverte; prefix?
       </div>
       <Footer>
         <Button disabled={text.trim().length < 3 || loading} onClick={send}>
-          Envoyer à Lumi
+          Envoyer à {nom}
         </Button>
       </Footer>
     </>

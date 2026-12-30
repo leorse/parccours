@@ -3,21 +3,22 @@
 import { corriger, lireNombre } from "../../evaluation/reponses";
 import { IllustrationView } from "../illustrations";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
+import { Prof, ProfDit, useProf } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer, LumiSays, Rich } from "../ui";
+import { AnswerBanner, Button, Footer, Rich } from "../ui";
 import { useChallenge } from "./challenge";
 import { ChampsPuissance } from "./champs";
 import { ChallengeTag } from "./Qcm";
 
 type ProblemeEtape = Extract<Etape, { k: "probleme" }>;
 
-const AIDES = ["Un dessin, Lumi ?", "Encore un coup de main ?", "Montre-moi la solution"];
+const AIDES = (nom: string) => [`Un dessin, ${nom} ?`, "Encore un coup de main ?", "Montre-moi la solution"];
 
 // Écrire la puissance puis la calculer. Aide en trois paliers : dessin, multiplication à compléter, solution.
 export function Probleme({ e }: { e: ProblemeEtape }) {
   const { next } = useStep();
+  const { nom } = useProf();
   const [value, setValue] = useStepState<string[]>("value", ["", "", ""]);
   const [aide, setAide] = useStepState("aide", 0);
   // Une fois la solution montrée, le défi ne rapporte plus de lueurs.
@@ -50,18 +51,18 @@ export function Probleme({ e }: { e: ProblemeEtape }) {
         </div>
         {aide >= 1 && <IllustrationView ill={e.dessin} />}
         {aide >= 2 && (
-          <LumiSays humeur="pensive">
+          <ProfDit humeur="pensive">
             Complète : {Array(e.exposant).fill("▢").join(" × ")}. Quel nombre va dans chaque case ?
-          </LumiSays>
+          </ProfDit>
         )}
         {aide >= 3 && (
-          <LumiSays>
+          <ProfDit>
             <Rich text={e.explication} />
-          </LumiSays>
+          </ProfDit>
         )}
         {!solved && aide < 3 && (
-          <Button small variant="lumi" className={styles.btnLumi} onClick={() => setAide(aide + 1)}>
-            <Lumi humeur="pensive" size={26} halo={false} /> {AIDES[aide]}
+          <Button small variant="aide" className={styles.btnAide} onClick={() => setAide(aide + 1)}>
+            <Prof humeur="pensive" size={26} /> {AIDES(nom)[aide]}
           </Button>
         )}
       </div>

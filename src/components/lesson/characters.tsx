@@ -6,125 +6,34 @@ import type { Ami, Humeur } from "./types";
 const O = "#14102a";
 
 /* ------------------------------------------------------------------ */
-/* Lumi, la luciole                                                    */
-/* ------------------------------------------------------------------ */
-
-function LumiFace({ humeur }: { humeur: Humeur }) {
-  const eye = { fill: O };
-  switch (humeur) {
-    case "pensive":
-      return (
-        <g>
-          <circle cx="-5" cy="-4" r="1.9" {...eye} />
-          <circle cx="5" cy="-4" r="1.9" {...eye} />
-          <path d="M-3 6 L3 5" stroke={O} strokeWidth="2" strokeLinecap="round" />
-          <text x="17" y="-14" fontSize="12" fontWeight="800" fill={O} fontFamily="var(--font-fredoka), sans-serif">
-            ?
-          </text>
-        </g>
-      );
-    case "oups":
-      return (
-        <g>
-          <circle cx="-5" cy="-1" r="2" {...eye} />
-          <circle cx="5" cy="-1" r="2" {...eye} />
-          <path d="M-8 -6 l4 1.5 M8 -6 l-4 1.5" stroke={O} strokeWidth="1.6" strokeLinecap="round" />
-          <ellipse cx="0" cy="6.5" rx="2.6" ry="3" fill={O} />
-        </g>
-      );
-    case "ravie":
-      return (
-        <g>
-          <path d="M-8 -1 q3 -4 6 0 M2 -1 q3 -4 6 0" fill="none" stroke={O} strokeWidth="2" strokeLinecap="round" />
-          <path d="M-5.5 3.5 Q0 11 5.5 3.5 Z" fill={O} />
-          <path d="M-22 -4 l-5 -2 M-22 3 l-5 1 M22 -4 l5 -2 M22 3 l5 1" stroke="#e7a500" strokeWidth="2" strokeLinecap="round" />
-        </g>
-      );
-    case "calme":
-      return (
-        <g>
-          <path d="M-8 0 q3 2.5 6 0 M2 0 q3 2.5 6 0" fill="none" stroke={O} strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M-2.5 6 L2.5 6" stroke={O} strokeWidth="1.8" strokeLinecap="round" />
-        </g>
-      );
-    default:
-      return (
-        <g>
-          <circle cx="-5" cy="-1" r="2" {...eye} />
-          <circle cx="5" cy="-1" r="2" {...eye} />
-          <path d="M-5 4 Q0 9 5 4" fill="none" stroke={O} strokeWidth="2" strokeLinecap="round" />
-        </g>
-      );
-  }
-}
-
-/** Lumi à l'origine, environ 60 × 50 à l'échelle 1. */
-export function LumiArt({ humeur = "contente", halo = true }: { humeur?: Humeur; halo?: boolean }) {
-  const calm = humeur === "calme";
-  return (
-    <g>
-      {halo && !calm && <circle cx="0" cy="2" r="30" fill="url(#lumi-halo)" />}
-      {/* Ailes */}
-      <path d="M-4 -12 C-14 -30 -34 -26 -26 -12 C-22 -6 -12 -6 -4 -12 Z" fill="#ffffff" stroke={O} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M4 -12 C14 -30 34 -26 26 -12 C22 -6 12 -6 4 -12 Z" fill="#ffffff" stroke={O} strokeWidth="2.5" strokeLinejoin="round" />
-      {/* Antennes */}
-      <path d="M-4 -14 Q-8 -24 -12 -24 M4 -14 Q8 -24 12 -24" fill="none" stroke={O} strokeWidth="2" strokeLinecap="round" />
-      {/* Corps */}
-      <circle cx="0" cy="2" r="15" fill={calm ? "#f2d77a" : "#ffd84a"} stroke={O} strokeWidth="2.5" />
-      <ellipse cx="-9" cy="5" rx="2.6" ry="1.6" fill="#f5a35c" opacity={calm ? 0 : 0.7} />
-      <ellipse cx="9" cy="5" rx="2.6" ry="1.6" fill="#f5a35c" opacity={calm ? 0 : 0.7} />
-      <g transform="translate(0 2)">
-        <LumiFace humeur={humeur} />
-      </g>
-    </g>
-  );
-}
-
-/** Dégradé du halo de Lumi : à placer une fois dans chaque <svg> qui dessine Lumi. */
-export function LumiDefs() {
-  return (
-    <defs>
-      <radialGradient id="lumi-halo">
-        <stop offset="0" stopColor="#fff3b0" stopOpacity="0.95" />
-        <stop offset="0.6" stopColor="#fff3b0" stopOpacity="0.45" />
-        <stop offset="1" stopColor="#fff3b0" stopOpacity="0" />
-      </radialGradient>
-    </defs>
-  );
-}
-
-/** Petite Lumi autonome (bulles, bandeaux…). */
-export function Lumi({ humeur = "contente", size = 44, className, halo = true }: { humeur?: Humeur; size?: number; className?: string; halo?: boolean }) {
-  return (
-    <svg viewBox="-31 -31 62 62" width={size} height={size} className={className} aria-hidden="true">
-      <LumiDefs />
-      <LumiArt humeur={humeur} halo={halo} />
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Les amis                                                            */
 /* ------------------------------------------------------------------ */
 
-export type HumeurAmi = "inquiet" | "content";
-
-function Brows({ humeur, y, dx = 6, color = O }: { humeur: HumeurAmi; y: number; dx?: number; color?: string }) {
-  return humeur === "inquiet" ? (
-    <path d={`M${-dx - 4} ${y - 1} l6 2 M${dx + 4} ${y - 1} l-6 2`} stroke={color} strokeWidth="2" strokeLinecap="round" />
-  ) : null;
+function Brows({ humeur, y, dx = 6, color = O }: { humeur: Humeur; y: number; dx?: number; color?: string }) {
+  if (humeur !== "oups" && humeur !== "pensive") return null;
+  // Oups : sourcils inquiets. Pensive : un sourcil levé.
+  const d = humeur === "oups" ? `M${-dx - 4} ${y - 1} l6 2 M${dx + 4} ${y - 1} l-6 2` : `M${-dx - 4} ${y} l6 0 M${dx + 4} ${y - 2} l-6 -1.5`;
+  return <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />;
 }
 
-function Mouth({ humeur, y, w = 4 }: { humeur: HumeurAmi; y: number; w?: number }) {
-  return humeur === "inquiet" ? (
-    <path d={`M${-w} ${y + 2} Q0 ${y - 2} ${w} ${y + 2}`} fill="none" stroke={O} strokeWidth="2" strokeLinecap="round" />
-  ) : (
-    <path d={`M${-w} ${y} Q0 ${y + 5} ${w} ${y}`} fill="none" stroke={O} strokeWidth="2" strokeLinecap="round" />
-  );
+function Mouth({ humeur, y, w = 4 }: { humeur: Humeur; y: number; w?: number }) {
+  const line = { fill: "none", stroke: O, strokeWidth: 2, strokeLinecap: "round" as const };
+  switch (humeur) {
+    case "ravie":
+      return <path d={`M${-w} ${y} L${w} ${y} Q${w * 0.7} ${y + 6} 0 ${y + 6} Q${-w * 0.7} ${y + 6} ${-w} ${y} Z`} fill="#7a2a2a" stroke={O} strokeWidth="1.8" strokeLinejoin="round" />;
+    case "oups":
+      return <ellipse cx="0" cy={y + 2} rx="2.2" ry="2.8" fill={O} stroke="none" />;
+    case "pensive":
+      return <path d={`M${-w * 0.6} ${y + 2} L${w * 0.6} ${y + 0.8}`} {...line} />;
+    case "calme":
+      return <path d={`M${-w * 0.7} ${y + 1} Q0 ${y + 2.4} ${w * 0.7} ${y + 1}`} {...line} />;
+    default:
+      return <path d={`M${-w} ${y} Q0 ${y + 5} ${w} ${y}`} {...line} />;
+  }
 }
 
 /** Noisette l'écureuil : roux, grande queue, tient une noisette. Pieds à (0, 0), ~90 de haut. */
-export function NoisetteArt({ humeur }: { humeur: HumeurAmi }) {
+export function NoisetteArt({ humeur }: { humeur: Humeur }) {
   return (
     <g stroke={O} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
       {/* Ombre */}
@@ -148,14 +57,12 @@ export function NoisetteArt({ humeur }: { humeur: HumeurAmi }) {
       <circle cx="4" cy="-53.5" r="2.9" fill="#f0a090" stroke="none" />
       <circle cx="23.2" cy="-56.2" r="2" fill={O} stroke="none" />
       <circle cx="11.2" cy="-61.6" r="2.3" fill={O} stroke="none" />
-      {humeur === "inquiet" ? (
-        <>
-          <path d="M6.6 -68 L13.8 -65" fill="none" />
-          <path d="M14.4 -48.4 Q17.6 -51.6 20.8 -48.4" fill="none" strokeWidth="1.9" />
-        </>
-      ) : (
-        <path d="M14 -50.4 Q17.4 -46.6 20.8 -50.4" fill="none" strokeWidth="1.9" />
-      )}
+      <g transform="translate(10 -66.5)">
+        <Brows humeur={humeur} y={0} dx={1.5} />
+      </g>
+      <g transform="translate(17.4 -50.4)">
+        <Mouth humeur={humeur} y={0} w={3.4} />
+      </g>
       {/* La noisette tenue contre la poitrine */}
       <ellipse cx="13.6" cy="-32" rx="7.3" ry="8.6" fill="#8f5a32" />
       <path d="M9 -37 Q13.6 -40.5 18.2 -37" fill="none" stroke="#b07a4a" strokeWidth="1.6" />
@@ -164,7 +71,7 @@ export function NoisetteArt({ humeur }: { humeur: HumeurAmi }) {
 }
 
 /** Pio le pigeon voyageur : gris-bleu, cou irisé, sacoche à courrier. */
-export function PioArt({ humeur }: { humeur: HumeurAmi }) {
+export function PioArt({ humeur }: { humeur: Humeur }) {
   return (
     <g stroke={O} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
       <path d="M-30 -22 L-50 -14 L-30 -10 Z" fill="#6f7d99" />
@@ -181,7 +88,7 @@ export function PioArt({ humeur }: { humeur: HumeurAmi }) {
       <g transform="translate(25 -62)">
         <Brows humeur={humeur} y={0} dx={-2} />
       </g>
-      <g transform="translate(34 -44)">{humeur === "content" ? <path d="M-3 0 Q0 2 3 0" fill="none" strokeWidth="1.8" /> : null}</g>
+      <g transform="translate(34 -44)">{humeur === "contente" || humeur === "ravie" ? <path d="M-3 0 Q0 2 3 0" fill="none" strokeWidth="1.8" /> : null}</g>
       {/* Sacoche */}
       <path d="M-6 -36 L10 -10" fill="none" stroke="#7a4f2c" strokeWidth="3" />
       <rect x="-2" y="-18" width="22" height="16" rx="3" fill="#c8814a" />
@@ -194,7 +101,7 @@ export function PioArt({ humeur }: { humeur: HumeurAmi }) {
 }
 
 /** Fil l'araignée : violet foncé, grands yeux, pend à un fil. */
-export function FilArt({ humeur }: { humeur: HumeurAmi }) {
+export function FilArt({ humeur }: { humeur: Humeur }) {
   const legs = [-1, 1].flatMap((s) => [
     `M${s * 12} -22 C${s * 26} -36 ${s * 34} -30 ${s * 38} -18`,
     `M${s * 14} -18 C${s * 30} -24 ${s * 38} -14 ${s * 40} -4`,
@@ -226,7 +133,7 @@ export function FilArt({ humeur }: { humeur: HumeurAmi }) {
 }
 
 /** Bruno le castor : brun, queue plate quadrillée, grandes dents. */
-export function BrunoArt({ humeur }: { humeur: HumeurAmi }) {
+export function BrunoArt({ humeur }: { humeur: Humeur }) {
   return (
     <g stroke={O} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
       {/* Queue */}
@@ -250,7 +157,7 @@ export function BrunoArt({ humeur }: { humeur: HumeurAmi }) {
       <g transform="translate(6 -65)">
         <Brows humeur={humeur} y={0} dx={2} />
       </g>
-      {humeur === "content" && <path d="M0 -47 Q-3 -45 -4 -48 M14 -47 Q17 -45 18 -48" fill="none" strokeWidth="1.8" />}
+      {(humeur === "contente" || humeur === "ravie") && <path d="M0 -47 Q-3 -45 -4 -48 M14 -47 Q17 -45 18 -48" fill="none" strokeWidth="1.8" />}
       {/* Pattes */}
       <ellipse cx="-6" cy="-28" rx="4.5" ry="3.5" fill="#9b6a43" />
       <ellipse cx="14" cy="-28" rx="4.5" ry="3.5" fill="#9b6a43" />
@@ -259,7 +166,7 @@ export function BrunoArt({ humeur }: { humeur: HumeurAmi }) {
 }
 
 /** Rainette la grenouille : verte, grands yeux sur le dessus de la tête. */
-export function RainetteArt({ humeur }: { humeur: HumeurAmi }) {
+export function RainetteArt({ humeur }: { humeur: Humeur }) {
   return (
     <g stroke={O} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
       <ellipse cx="2" cy="1" rx="28" ry="4" fill={O} opacity="0.15" stroke="none" />
@@ -300,11 +207,11 @@ export const AMIS: Record<Ami, { nom: string; Art: typeof NoisetteArt; avatarBg:
 };
 
 /** Tête de l'ami dans une pastille ronde (fil de discussion). */
-export function AmiAvatar({ ami, humeur = "content", size = 40 }: { ami: Ami; humeur?: HumeurAmi; size?: number }) {
+export function AmiAvatar({ ami, humeur = "contente", size = 40, className }: { ami: Ami; humeur?: Humeur; size?: number; className?: string }) {
   const a = AMIS[ami];
   const [cx, cy] = a.tete;
   return (
-    <svg viewBox={`${cx - 32} ${cy - 32} 64 64`} width={size} height={size} aria-hidden="true" style={{ flex: "none" }}>
+    <svg viewBox={`${cx - 32} ${cy - 32} 64 64`} width={size} height={size} className={className} aria-hidden="true" style={{ flex: "none" }}>
       <clipPath id={`av-${ami}`}>
         <circle cx={cx} cy={cy} r="30" />
       </clipPath>
@@ -313,18 +220,6 @@ export function AmiAvatar({ ami, humeur = "content", size = 40 }: { ami: Ami; hu
         <a.Art humeur={humeur} />
       </g>
       <circle cx={cx} cy={cy} r="30" fill="none" stroke={O} strokeWidth="3.4" />
-    </svg>
-  );
-}
-
-/** Lumi dans une pastille ronde (fil de discussion). */
-export function LumiAvatar({ size = 40, humeur = "contente" }: { size?: number; humeur?: Humeur }) {
-  return (
-    <svg viewBox="-24 -24 48 48" width={size} height={size} aria-hidden="true" style={{ flex: "none" }}>
-      <circle cx="0" cy="0" r="22" fill="#fff6c8" stroke={O} strokeWidth="2.5" />
-      <g transform="translate(0 3) scale(0.62)">
-        <LumiArt humeur={humeur} halo={false} />
-      </g>
     </svg>
   );
 }

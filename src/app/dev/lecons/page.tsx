@@ -17,9 +17,9 @@ const PARC_N1 = "math/3ème/1/0";
 const CTX_N1 = "MATH · 3ème · Calculs numériques";
 
 const ITEMS = [
-  { label: "MATH 3ème · Le problème de Noisette", park: "math/3ème/0/0", i: 0, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
+  { label: "MATH 3ème · Les boîtes de Noisette", park: "math/3ème/0/0", i: 0, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
   { label: "MATH 3ème · Rechercher des diviseurs", park: "math/3ème/0/0", i: 1, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
-  { label: "MATH 3ème · Aide Noisette (exercices)", park: "math/3ème/0/0", i: 2, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
+  { label: "MATH 3ème · Aide Gribouille (exercices)", park: "math/3ème/0/0", i: 2, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
   { label: "HISTOIRE 3ème · Une guerre mondiale", park: "histoire-geo/3ème/2/0", i: 0, ground: islandColor(2, 2), ctx: "HISTOIRE-GÉO · 3ème · La Seconde Guerre mondiale" },
   { label: "MATH 6ème · Droites parallèles et perpendiculaires", park: "math/6ème/3/0", i: 0, ground: islandColor(0, 3), ctx: "MATH · 6ème · Droites, cercles et angles" },
   { label: "MATH 3ème · Factoriser avec les identités", park: "math/3ème/7/1", i: 0, ground: islandColor(0, 7), ctx: "MATH · 3ème · Calcul littéral et identités remarquables" },
@@ -68,7 +68,8 @@ export default function LeconsPreview() {
         label="MATH · 3ème"
         chapterTitle="Divisibilité et nombres premiers"
         ground={islandColor(0, 0)}
-        questions={getExam("math/3ème/0") ?? []}
+        ami={getExam("math/3ème/0")!.ami}
+        questions={getExam("math/3ème/0")!.questions}
         onExit={() => setSel(null)}
       />
     );

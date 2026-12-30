@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
-import { LumiStage } from "../scenes";
+import { Prof, useProf } from "../prof";
+import { ProfStage } from "../scenes";
 import { useBackHandler, useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
 import { Button, Footer, Icons, Rich, Tag, speak } from "../ui";
@@ -11,10 +11,11 @@ import { Ouverte } from "./Ouverte";
 
 type MonologueEtape = Extract<Etape, { k: "monologue" }>;
 
-// « Lumi fait le point » : vide au départ, les bulles apparaissent une à une,
+// « Rainette fait le point » (le prof de la leçon) : vide au départ, les bulles apparaissent une à une,
 // puis on enchaîne sur une question ouverte.
 export function Monologue({ e }: { e: MonologueEtape }) {
   const { next, ground } = useStep();
+  const { ami, nom } = useProf();
   const [count, setCount] = useStepState("count", 0);
   const [phase, setPhase] = useStepState<"talk" | "ask">("phase", "talk");
   const [voice, setVoice] = useStepState("voice", false);
@@ -50,24 +51,24 @@ export function Monologue({ e }: { e: MonologueEtape }) {
   }
 
   let label: string;
-  if (count === 0) label = "Écouter Lumi";
+  if (count === 0) label = `Écouter ${nom}`;
   else if (count < total) label = "Suite";
   else label = e.suite ? "À moi de jouer" : "Continuer";
 
   return (
     <>
       <div className={styles.body} ref={bodyRef}>
-        <Tag icon="bulb">Lumi fait le point</Tag>
+        <Tag icon="bulb">{nom} fait le point</Tag>
         <div className={styles.scene}>
-          <LumiStage ground={ground} speaking={count > 0} />
-          <button type="button" className={styles.listen} onClick={listen} aria-label="Écouter Lumi à voix haute">
+          <ProfStage ami={ami} ground={ground} speaking={count > 0} />
+          <button type="button" className={styles.listen} onClick={listen} aria-label={`Écouter ${nom} à voix haute`}>
             {Icons.speaker} Écouter
           </button>
         </div>
         {count === 0 ? (
           <div className={styles.empty}>
-            <Lumi size={44} className={styles.bob} />
-            <p style={{ margin: 0 }}>Lumi a quelque chose à te dire. Touche « Écouter Lumi ».</p>
+            <Prof size={44} className={styles.bob} />
+            <p style={{ margin: 0 }}>{nom} a quelque chose à te dire. Touche « Écouter {nom} ».</p>
           </div>
         ) : (
           <div className={styles.chat} aria-live="polite">

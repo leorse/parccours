@@ -255,7 +255,7 @@
 	letter-spacing: 0;
 }
 
-.btnLumi {
+.btnAide {
 	background: var(--bubble);
 	color: var(--outline);
 	text-transform: none;
@@ -782,7 +782,7 @@
 	animation: pop 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-.msgLumi {
+.msgGribouille {
 	flex-direction: row-reverse;
 }
 
@@ -796,7 +796,7 @@
 	line-height: 1.38;
 }
 
-.msgLumi .msgText {
+.msgProf .msgText {
 	background: var(--bubble);
 }
 
@@ -1810,6 +1810,19 @@
 	transform-box: fill-box;
 }
 
+/* Gribouille respire, les pieds au sol. */
+.respire {
+	animation: respire 2.8s ease-in-out infinite;
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+
+@keyframes respire {
+	50% {
+		transform: scale(1.012, 0.98);
+	}
+}
+
 @keyframes bob {
 	50% {
 		translate: 0 -5px;
@@ -1851,6 +1864,7 @@
 
 	.flicker,
 	.bob,
+	.respire,
 	.twinkle,
 	.dots span {
 		animation: none;

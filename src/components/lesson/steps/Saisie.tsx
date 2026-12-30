@@ -2,10 +2,10 @@
 
 import { checkWord, normalize, type WordVerdict } from "@/lib/levenshtein";
 import styles from "../lesson.module.css";
-import { Lumi } from "../characters";
+import { Prof, ProfDit, useProf } from "../prof";
 import { useStep, useStepState } from "../stepContext";
 import type { Etape } from "../types";
-import { AnswerBanner, Button, Footer, LumiSays, Rich } from "../ui";
+import { AnswerBanner, Button, Footer, Rich } from "../ui";
 import { useChallenge } from "./challenge";
 import { ChallengeTag } from "./Qcm";
 
@@ -15,6 +15,7 @@ type SaisieEtape = Extract<Etape, { k: "saisie" }>;
 // comparaison au mot attendu avec tolérance d'orthographe (cf. lib/levenshtein.ts).
 export function Saisie({ e }: { e: SaisieEtape }) {
   const { next } = useStep();
+  const { nom } = useProf();
   const [text, setText] = useStepState("text", "");
   const [hint, setHint] = useStepState("hint", false);
   const [last, setLast] = useStepState<WordVerdict | null>("last", null);
@@ -67,12 +68,12 @@ export function Saisie({ e }: { e: SaisieEtape }) {
         </div>
         {!solved &&
           (hint ? (
-            <LumiSays humeur="pensive">
+            <ProfDit humeur="pensive">
               Le mot a <strong>{want.length} lettres</strong> et commence par « <strong>{want[0]}</strong> ».
-            </LumiSays>
+            </ProfDit>
           ) : (
-            <Button small variant="lumi" className={styles.btnLumi} onClick={() => setHint(true)}>
-              <Lumi humeur="pensive" size={26} halo={false} /> Un indice, Lumi ?
+            <Button small variant="aide" className={styles.btnAide} onClick={() => setHint(true)}>
+              <Prof humeur="pensive" size={26} /> Un indice, {nom} ?
             </Button>
           ))}
       </div>

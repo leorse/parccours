@@ -15,7 +15,7 @@ parc: <clé du parc, ex. math/3ème/1/0>
 - **Inclus :** …
 - **Exclus :** … (dont les notions suivantes)
 - **Piège principal :** …
-- **Ami :** … et son problème en une phrase
+- **Ami (le prof) :** … et la situation que Gribouille découvre chez lui, en une phrase
 
 Nombre de réverbères et pourquoi, en une phrase.
 
@@ -24,7 +24,7 @@ Nombre de réverbères et pourquoi, en une phrase.
 
 ## 2. Cours : « <titre> » (une section par réverbère de cours)
 
-Résumé (une phrase) et accroche de Lumi.
+Résumé (une phrase) et accroche de Gribouille.
 
 | Étape | Format | Contenu | Réponse |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Le texte de chaque dialogue et monologue, réplique par réplique.
 | --- | --- | --- |
 
 ### Question ouverte
-Question, 3 critères, formulation proposée par Lumi.
+Question, 3 critères, formulation proposée par l'ami.
 
 ### À retenir
 3 ou 4 points.

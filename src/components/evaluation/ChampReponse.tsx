@@ -3,12 +3,14 @@
 import { Fragment } from "react";
 import { IllustrationView } from "../lesson/illustrations";
 import styles from "../lesson/lesson.module.css";
+import { useProf } from "../lesson/prof";
 import { ChampsPuissance, PhraseNombre } from "../lesson/steps/champs";
 import type { Etape } from "../lesson/types";
 import { Rich } from "../lesson/ui";
 
 // Une question d'évaluation : on répond sans aucune correction ni indice.
 export function ChampReponse({ e, value, onChange }: { e: Etape; value: string[]; onChange: (v: string[]) => void }) {
+  const { nom } = useProf();
   switch (e.k) {
     case "qcm":
       return (
@@ -136,7 +138,7 @@ export function ChampReponse({ e, value, onChange }: { e: Etape; value: string[]
             <textarea value={value[0] ?? ""} maxLength={200} onChange={(ev) => onChange([ev.target.value])} aria-label="Ta réponse" />
             <span className={styles.muted}>{value[0]?.length ?? 0} / 200</span>
           </label>
-          <p className={styles.disclaimer}>Réponse analysée par Lumi (IA) quand tu rends le devoir. Elle peut se tromper.</p>
+          <p className={styles.disclaimer}>Réponse analysée par {nom} (IA) quand tu rends le devoir. Elle peut se tromper.</p>
         </>
       );
     default:

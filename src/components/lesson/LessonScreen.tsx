@@ -6,6 +6,7 @@ import styles from "./lesson.module.css";
 import { useDebugEcran } from "@/lib/debug";
 import { reponseEtape } from "../debug/reponses";
 import { avecCalcul, CalculetteContext } from "./Calculette";
+import { ProfContext } from "./prof";
 import { ParkScene } from "./scenes";
 import { StepContext, type StepApi } from "./stepContext";
 import { lessonVars } from "./tokens";
@@ -138,7 +139,6 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
     ? {
         index: step,
         ground,
-        ami: lecon.ami,
         sobre,
         defi: defis[step],
         next: () => setStep((s) => Math.min(total - 1, s + 1)),
@@ -194,29 +194,31 @@ export function LessonScreen({ lecon, ground, label, numero, onExit, onComplete 
   }
 
   return (
-    <div className={`${styles.root} ${sobre ? styles.sobre : ""} ${fromPark ? styles.fromPark : ""}`} style={lessonVars(ground, sobre)}>
-      <div className={styles.column}>
-        {etape && api ? (
-          <>
-            <LessonHeader
-              n={header?.n ?? step + 1}
-              total={header?.total ?? total}
-              lantern={header?.lantern ?? true}
-              onBack={back}
-              onClose={() => leave(onExit)}
-            />
-            <StepContext.Provider value={api}>
-              {/* key : chaque étape repart de sa propre mémoire */}
-              <CalculetteContext.Provider key={step} value={calcul}>
-                <StepBody>{renderStep(etape)}</StepBody>
-              </CalculetteContext.Provider>
-            </StepContext.Provider>
-          </>
-        ) : (
-          <Opening lecon={lecon} ground={ground} label={label} numero={numero} onStart={() => setStep(0)} onClose={() => leave(onExit)} />
-        )}
+    <ProfContext.Provider value={lecon.ami ?? null}>
+      <div className={`${styles.root} ${sobre ? styles.sobre : ""} ${fromPark ? styles.fromPark : ""}`} style={lessonVars(ground, sobre)}>
+        <div className={styles.column}>
+          {etape && api ? (
+            <>
+              <LessonHeader
+                n={header?.n ?? step + 1}
+                total={header?.total ?? total}
+                lantern={header?.lantern ?? true}
+                onBack={back}
+                onClose={() => leave(onExit)}
+              />
+              <StepContext.Provider value={api}>
+                {/* key : chaque étape repart de sa propre mémoire */}
+                <CalculetteContext.Provider key={step} value={calcul}>
+                  <StepBody>{renderStep(etape)}</StepBody>
+                </CalculetteContext.Provider>
+              </StepContext.Provider>
+            </>
+          ) : (
+            <Opening lecon={lecon} ground={ground} label={label} numero={numero} onStart={() => setStep(0)} onClose={() => leave(onExit)} />
+          )}
+        </div>
       </div>
-    </div>
+    </ProfContext.Provider>
   );
 }
 

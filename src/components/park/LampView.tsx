@@ -4,9 +4,9 @@ import { createContext, useMemo } from "react";
 import { useProgress } from "@/lib/progress";
 import { LUMIERES_10 } from "../evaluation/lueurs";
 import { LIGHTS } from "../exam/rewards";
-import { LumiArt, LumiDefs } from "../lesson/characters";
 import styles from "../lesson/lesson.module.css";
 import type { Humeur } from "../lesson/types";
+import { GribouilleArt } from "../mascot/Gribouille";
 import { landPalette } from "../space/color";
 import { Lamp } from "../space/decor";
 import { HaloEtoiles } from "../space/stars";
@@ -31,7 +31,7 @@ export function LampView({ parkKey, index, hasExam, ground, lit, humeur, tall }:
   const center = cropOf(lamp);
   const h = (CROP_W * (tall ? 300 : 210)) / 360;
   const top = center.y - h / 2;
-  // Lumi vole de l'autre côté du sentier.
+  // Gribouille se tient de l'autre côté du sentier, tournée vers le réverbère.
   const side = lamp.x > lamp.pathCx ? -1 : 1;
 
   // Réverbères et décor triés de haut en bas, comme dans le parc.
@@ -73,7 +73,6 @@ export function LampView({ parkKey, index, hasExam, ground, lit, humeur, tall }:
           <stop offset="1" stopColor="#fff3b0" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <LumiDefs />
       <rect x={center.x - CROP_W / 2} y={top} width={CROP_W} height={h} fill={ground} />
       <path d={scene.path} fill="none" stroke={OUTLINE} strokeWidth="52" strokeLinecap="round" strokeLinejoin="round" />
       <path d={scene.path} fill="none" stroke={land.path} strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
@@ -94,9 +93,10 @@ export function LampView({ parkKey, index, hasExam, ground, lit, humeur, tall }:
         </g>
       ))}
       {sprites.map((s) => s.node)}
-      {/* Sous la bulle de Lumi et au-dessus du halo */}
-      <g transform={`translate(${center.x + side * 62} ${center.y + 2}) scale(0.78)`} className={styles.bob}>
-        <LumiArt humeur={humeur} />
+      <g transform={`translate(${center.x + side * 58} ${lamp.y + 14}) scale(0.7)`}>
+        <g className={styles.respire}>
+          <GribouilleArt humeur={humeur} miroir={side > 0} trait={1.6} />
+        </g>
       </g>
     </svg>
   );

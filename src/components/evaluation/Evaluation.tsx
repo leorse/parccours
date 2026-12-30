@@ -6,7 +6,7 @@ import { reponseEtape } from "../debug/reponses";
 import { getProgress, marquerVus, sauverDM, terminerEvaluation, useProgress, type EssaiDM } from "@/lib/progress";
 import { ETOILES, LIGHTS } from "../exam/rewards";
 import { avecCalcul, CalculetteContext } from "../lesson/Calculette";
-import { Lumi } from "../lesson/characters";
+import { Prof, ProfContext, ProfDit, useProf } from "../lesson/prof";
 import { ParkLamp } from "../park/LampView";
 import styles from "../lesson/lesson.module.css";
 import { choisir, construire, gabaritDe, nouvelleGraine } from "../lesson/notion/tirage";
@@ -16,7 +16,7 @@ import { NightScene, ParkScene } from "../lesson/scenes";
 import { analyser } from "../lesson/steps/Ouverte";
 import { lessonVars } from "../lesson/tokens";
 import type { Etape } from "../lesson/types";
-import { Button, Footer, Icons, LumiSays, Rich, Tag } from "../lesson/ui";
+import { Button, Footer, Icons, Rich, Tag } from "../lesson/ui";
 import { ChampReponse } from "./ChampReponse";
 import { LUMIERES_10, palier, SEUILS_10 } from "./lueurs";
 import { corriger, enonce, repondu, solution, texteReponse } from "./reponses";
@@ -139,76 +139,82 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
   }));
 
   return (
-    <div className={`${styles.root} ${fromPark ? styles.fromPark : ""}`} style={lessonVars(ground)}>
-      <div className={styles.column}>
-        {phase.k === "ouverture" && (
-          <>
-            <Entete titre={notion.titre} onBack={back} />
-            <div className={styles.body}>
-              <div className={styles.scene}>
-                <ParkScene ground={ground} lit={false} niveau={record?.meilleur} tall />
+    <ProfContext.Provider value={notion.ami}>
+      <div className={`${styles.root} ${fromPark ? styles.fromPark : ""}`} style={lessonVars(ground)}>
+        <div className={styles.column}>
+          {phase.k === "ouverture" && (
+            <>
+              <Entete titre={notion.titre} onBack={back} />
+              <div className={styles.body}>
+                <div className={styles.scene}>
+                  <ParkScene ground={ground} lit={false} niveau={record?.meilleur} tall />
+                </div>
+                <Tag icon="star">{nom}</Tag>
+                <div className={styles.kicker}>{label}</div>
+                <h1 className={styles.bigTitle}>{reverbere.titre}</h1>
+                <p className={styles.muted} style={{ margin: 0 }}>
+                  {reverbere.resume}
+                </p>
+                <div className={styles.chips}>
+                  {reverbere.puces.map((p) => (
+                    <span key={p} className={styles.chip}>
+                      {p}
+                    </span>
+                  ))}
+                  {record && (
+                    <span className={styles.chip}>
+                      Record : {record.note}/10
+                    </span>
+                  )}
+                </div>
+                <ProfDit humeur={dm ? "contente" : "calme"}>{reverbere.accroche}</ProfDit>
               </div>
-              <Tag icon="star">{nom}</Tag>
-              <div className={styles.kicker}>{label}</div>
-              <h1 className={styles.bigTitle}>{reverbere.titre}</h1>
-              <p className={styles.muted} style={{ margin: 0 }}>
-                {reverbere.resume}
-              </p>
-              <div className={styles.chips}>
-                {reverbere.puces.map((p) => (
-                  <span key={p} className={styles.chip}>
-                    {p}
-                  </span>
-                ))}
-                {record && (
-                  <span className={styles.chip}>
-                    Record : {record.note}/10
-                  </span>
-                )}
+              <Footer>
+                <Button onClick={commencer}>{enCours ? "Reprendre mon DM" : dm ? "Commencer" : "Entrer dans le contrôle"}</Button>
+              </Footer>
+            </>
+          )}
+
+          {phase.k === "questions" && <Questions dm={dm} nom={nom} copie={phase.copie} onChange={changer} onBack={back} onClose={quitter} onEnd={() => (dm ? setConfirme("rendre") : finir(phase.copie))} />}
+
+          {phase.k === "analyse" && (
+            <div className={styles.body} role="status" style={{ justifyContent: "center", alignItems: "center" }}>
+              <Prof humeur="pensive" size={72} className={styles.bob} />
+              <Correcteur />
+            </div>
+          )}
+
+          {phase.k === "resultat" &&
+            (phase.correction ? (
+              <Correction r={phase.r} onBack={back} />
+            ) : (
+              <Bilan r={phase.r} nom={nom} onBack={back} onExit={exit} onRetry={commencer} onCorrection={() => setPhase({ ...phase, correction: true })} />
+            ))}
+
+          {confirme && phase.k === "questions" && (
+            <div className={styles.dialog} role="alertdialog" aria-modal="true">
+              <div className={styles.card}>
+                <h3 className={styles.cardTitle}>{confirme === "quitter" ? "Quitter le contrôle ?" : "Rendre ton DM ?"}</h3>
+                <p style={{ margin: 0 }}>
+                  {confirme === "quitter"
+                    ? "Tout sera perdu : tu recommenceras à la question 1, avec de nouvelles valeurs."
+                    : `${phase.copie.qs.filter((q, i) => !repondu(q, phase.copie.reponses[i])).length} question(s) sans réponse. Après, tu ne pourras plus modifier.`}
+                </p>
+                <Button onClick={() => setConfirme(null)}>{confirme === "quitter" ? "Je continue" : "Pas encore"}</Button>
+                <Button variant="ko" onClick={confirme === "quitter" ? exit : () => finir(phase.copie)}>
+                  {confirme === "quitter" ? "Quitter" : "Rendre"}
+                </Button>
               </div>
-              <LumiSays humeur={dm ? "contente" : "calme"}>{reverbere.accroche}</LumiSays>
             </div>
-            <Footer>
-              <Button onClick={commencer}>{enCours ? "Reprendre mon DM" : dm ? "Commencer" : "Entrer dans le contrôle"}</Button>
-            </Footer>
-          </>
-        )}
-
-        {phase.k === "questions" && <Questions dm={dm} nom={nom} copie={phase.copie} onChange={changer} onBack={back} onClose={quitter} onEnd={() => (dm ? setConfirme("rendre") : finir(phase.copie))} />}
-
-        {phase.k === "analyse" && (
-          <div className={styles.body} role="status" style={{ justifyContent: "center", alignItems: "center" }}>
-            <Lumi humeur="pensive" size={72} className={styles.bob} />
-            <p>Lumi corrige ta copie…</p>
-          </div>
-        )}
-
-        {phase.k === "resultat" &&
-          (phase.correction ? (
-            <Correction r={phase.r} onBack={back} />
-          ) : (
-            <Bilan r={phase.r} nom={nom} onBack={back} onExit={exit} onRetry={commencer} onCorrection={() => setPhase({ ...phase, correction: true })} />
-          ))}
-
-        {confirme && phase.k === "questions" && (
-          <div className={styles.dialog} role="alertdialog" aria-modal="true">
-            <div className={styles.card}>
-              <h3 className={styles.cardTitle}>{confirme === "quitter" ? "Quitter le contrôle ?" : "Rendre ton DM ?"}</h3>
-              <p style={{ margin: 0 }}>
-                {confirme === "quitter"
-                  ? "Tout sera perdu : tu recommenceras à la question 1, avec de nouvelles valeurs."
-                  : `${phase.copie.qs.filter((q, i) => !repondu(q, phase.copie.reponses[i])).length} question(s) sans réponse. Après, tu ne pourras plus modifier.`}
-              </p>
-              <Button onClick={() => setConfirme(null)}>{confirme === "quitter" ? "Je continue" : "Pas encore"}</Button>
-              <Button variant="ko" onClick={confirme === "quitter" ? exit : () => finir(phase.copie)}>
-                {confirme === "quitter" ? "Quitter" : "Rendre"}
-              </Button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </ProfContext.Provider>
   );
+}
+
+function Correcteur() {
+  return <p>{useProf().nom} corrige ta copie…</p>;
 }
 
 function reprendre(reverbere: Reverbere, essai: EssaiDM | undefined): Copie | null {
@@ -259,7 +265,7 @@ function Questions({ dm, nom, copie, onChange, onBack, onClose, onEnd }: { dm: b
         </div>
         <ChampReponse key={i} e={qs[i]} value={reponses[i] ?? []} onChange={(v) => onChange({ ...copie, reponses: reponses.map((r, k) => (k === i ? v : r)) })} />
         <div className={styles.status}>
-          <Lumi humeur="calme" size={32} halo={false} />
+          <Prof humeur="calme" size={32} />
           <span className={styles.muted}>Pas de correction avant la fin. Tu peux revenir sur une question.</span>
         </div>
       </div>
@@ -306,9 +312,9 @@ function Bilan({ r, nom, onBack, onExit, onRetry, onCorrection }: { r: Resultat;
             <span key={s} className={styles.gaugeMark} style={{ left: `${s * 10}%`, background: LIGHTS[LUMIERES_10[k + 1]].glass }} />
           ))}
         </div>
-        <LumiSays humeur={p >= 3 ? "ravie" : "contente"}>
+        <ProfDit humeur={p >= 3 ? "ravie" : "contente"}>
           {message} <strong>+{r.gagne} lueurs</strong>
-        </LumiSays>
+        </ProfDit>
         {aRevoir.length > 0 && (
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>À revoir</h3>

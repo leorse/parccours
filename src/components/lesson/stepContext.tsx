@@ -1,13 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import type { Ami } from "./types";
 
 // Ce que l'écran de leçon fournit à chaque étape.
 export type StepApi = {
   index: number;
   ground: string;
-  ami?: Ami;
   sobre: boolean;
   /** Numéro du défi (« DÉFI 2 »), s'il y a lieu. */
   defi?: number;

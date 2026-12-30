@@ -5,11 +5,11 @@ import { useDebugEcran } from "@/lib/debug";
 import { recordExam, useProgress } from "@/lib/progress";
 import { reponseExamen } from "../debug/reponses";
 import styles from "../lesson/lesson.module.css";
-import { Lumi } from "../lesson/characters";
+import { Prof, ProfContext, ProfDit } from "../lesson/prof";
 import { NightScene, ParkScene } from "../lesson/scenes";
 import { lessonVars } from "../lesson/tokens";
-import type { Humeur, NiveauExamen, QuestionExamen, Recompense } from "../lesson/types";
-import { Button, Footer, Icons, LanternIcon, LumiSays, Tag } from "../lesson/ui";
+import type { Ami, Humeur, NiveauExamen, QuestionExamen, Recompense } from "../lesson/types";
+import { Button, Footer, Icons, LanternIcon, Tag } from "../lesson/ui";
 import { avecCalcul, CalculetteContext } from "../lesson/Calculette";
 import { bestReward, ETOILES, LIGHTS, NIVEAUX, nextTier, rewardFor, SEUILS } from "./rewards";
 
@@ -20,6 +20,8 @@ type Props = {
   chapterTitle: string;
   ground: string;
   questions: QuestionExamen[];
+  /** Le prof qui fait passer les épreuves. */
+  ami: Ami;
   onExit: () => void;
 };
 
@@ -47,7 +49,7 @@ const NOM_LUMIERE: Record<Recompense, string> = {
   platine: "Étoile de platine !",
 };
 
-export function ExamFlow({ chapterKey, label, chapterTitle, ground, questions, onExit }: Props) {
+export function ExamFlow({ chapterKey, label, chapterTitle, ground, ami, questions, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ k: "hub" });
   const progress = useProgress();
   const levels = progress.exams[chapterKey];
@@ -127,14 +129,16 @@ export function ExamFlow({ chapterKey, label, chapterTitle, ground, questions, o
   });
 
   return (
-    <div className={styles.root} style={lessonVars(ground)}>
-      <div className={styles.column}>
-        {phase.k === "hub" && <Hub label={label} chapterTitle={chapterTitle} best={best} levels={levels} onBack={back} onStart={start} onRules={() => setPhase({ k: "rules" })} />}
-        {phase.k === "rules" && <Rules onBack={back} />}
-        {phase.k === "exam" && <Question math={chapterKey.startsWith("math/")} p={phase} onBack={back} onClose={() => setPhase({ k: "hub" })} onChange={setPhase} onFinish={finish} />}
-        {phase.k === "result" && (phase.correction ? <Correction p={phase} onBack={back} /> : <Result p={phase} ground={ground} onBack={back} onExit={exit} onRetry={() => start(phase.niveau)} onCorrection={() => setPhase({ ...phase, correction: true })} />)}
+    <ProfContext.Provider value={ami}>
+      <div className={styles.root} style={lessonVars(ground)}>
+        <div className={styles.column}>
+          {phase.k === "hub" && <Hub label={label} chapterTitle={chapterTitle} best={best} levels={levels} onBack={back} onStart={start} onRules={() => setPhase({ k: "rules" })} />}
+          {phase.k === "rules" && <Rules onBack={back} />}
+          {phase.k === "exam" && <Question math={chapterKey.startsWith("math/")} p={phase} onBack={back} onClose={() => setPhase({ k: "hub" })} onChange={setPhase} onFinish={finish} />}
+          {phase.k === "result" && (phase.correction ? <Correction p={phase} onBack={back} /> : <Result p={phase} ground={ground} onBack={back} onExit={exit} onRetry={() => start(phase.niveau)} onCorrection={() => setPhase({ ...phase, correction: true })} />)}
+        </div>
       </div>
-    </div>
+    </ProfContext.Provider>
   );
 }
 
@@ -190,7 +194,7 @@ function Hub({
       <SimpleHeader title="Examen du chapitre" onBack={onBack} />
       <div className={styles.body}>
         <div className={styles.scene}>
-          <NightScene glass={best === "eteint" ? null : light.glass} halo={light.halo} platine={best === "platine"} etoiles={ETOILES[best]} humeur="contente" showLumi={false} />
+          <NightScene glass={best === "eteint" ? null : light.glass} halo={light.halo} platine={best === "platine"} etoiles={ETOILES[best]} humeur="contente" showGribouille={false} />
           <span className={styles.sceneLabel} style={{ fontSize: 13, background: light.pill }}>
             Grand réverbère · {best === "eteint" ? "éteint" : best === "lueur" ? "des lueurs" : light.nom}
           </span>
@@ -244,7 +248,7 @@ function Rules({ onBack }: { onBack: () => void }) {
     <>
       <SimpleHeader title="Les lumières du réverbère" onBack={onBack} />
       <div className={styles.body}>
-        <LumiSays>Ta meilleure lumière reste allumée sur le grand réverbère du chapitre !</LumiSays>
+        <ProfDit>Ta meilleure lumière reste allumée sur le grand réverbère du chapitre !</ProfDit>
         <div className={styles.card} style={{ padding: "4px 16px" }}>
           {rows.map((row) => (
             <div key={row.r} className={styles.rewardRow}>
@@ -342,7 +346,7 @@ function Question({
           )}
         </div>
         <div className={styles.status}>
-          <Lumi humeur="calme" size={32} halo={false} />
+          <Prof humeur="calme" size={32} />
           <span className={styles.muted}>Pas de correction pendant l&apos;examen : tu verras tout à la fin. Tu peux revenir sur une question.</span>
         </div>
       </div>
@@ -400,13 +404,13 @@ function Result({
           <p className={styles.muted} style={{ textAlign: "center", margin: 0 }}>
             Pas de note dans un petit défi : juste des lueurs.
           </p>
-          <LumiSays humeur={missed.length ? "contente" : "ravie"}>
+          <ProfDit humeur={missed.length ? "contente" : "ravie"}>
             {missed.length === 0
               ? "Sans faute ! Toutes les lueurs sont allumées."
               : missed.length === 1
                 ? `Une question t'a échappé : « ${missed[0]} ». Elle reviendra dans une prochaine leçon.`
                 : `Quelques questions t'ont échappé : « ${missed[0]} »… Elles reviendront dans une prochaine leçon.`}
-          </LumiSays>
+          </ProfDit>
         </div>
         <Footer>
           <Button onClick={onExit}>Continuer</Button>

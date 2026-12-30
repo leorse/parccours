@@ -2,7 +2,8 @@ import { useContext } from "react";
 import { LampView, ParkLamp } from "../park/LampView";
 import { landPalette, mix } from "../space/color";
 import { Bush, ConeTree, Lamp, RoundTree, Lantern } from "../space/decor";
-import { AMIS, LumiArt, LumiDefs, type HumeurAmi } from "./characters";
+import { GribouilleArt } from "../mascot/Gribouille";
+import { AMIS } from "./characters";
 import { HaloEtoiles } from "../space/stars";
 import { LUMIERES_10 } from "../evaluation/lueurs";
 import { LIGHTS } from "../exam/rewards";
@@ -14,7 +15,6 @@ const O = "#14102a";
 function Defs({ glow = "#fff3b0" }: { glow?: string }) {
   return (
     <>
-      <LumiDefs />
       <defs>
         <radialGradient id="scene-glow">
           <stop offset="0" stopColor={glow} stopOpacity="0.95" />
@@ -69,8 +69,10 @@ export function ParkScene({ ground, lit: litProp, humeur = "contente", tall = fa
       <g transform={`translate(${tall ? 268 : 282} ${tall ? 200 : 130}) scale(${tall ? 1.4 : 1.2})`}>
         <Lamp x={0} y={0} double={false} state={lit ? "on" : "next"} glass={reward?.glass} glowFill={niveau === 0 ? "none" : "url(#scene-glow)"} flickerClassName={styles.flicker} candleClassName={styles.candle} />
       </g>
-      <g transform={`translate(${note ? 100 : tall ? 150 : 160} ${tall ? (note ? 140 : 175) : 108}) scale(1.25)`} className={styles.bob}>
-        <LumiArt humeur={humeur} />
+      <g transform={`translate(${tall ? 118 : 130} ${tall ? 236 : 176}) scale(${tall ? 1.15 : 1})`}>
+        <g className={styles.respire}>
+          <GribouilleArt humeur={humeur} trait={1.6} />
+        </g>
       </g>
     </svg>
   );
@@ -205,59 +207,66 @@ const BACKDROPS: Record<Ami, (p: { ground: string }) => React.ReactElement> = {
   rainette: RainetteBackdrop,
 };
 
-// Position de l'ami et de Lumi dans chaque scène.
-const PLACES: Record<Ami, { ami: [number, number, number]; lumi: [number, number] }> = {
-  noisette: { ami: [76, 157, 1.2], lumi: [296, 62] },
-  pio: { ami: [84, 150, 1.05], lumi: [290, 66] },
-  fil: { ami: [118, 120, 1.05], lumi: [282, 82] },
-  bruno: { ami: [94, 152, 1.1], lumi: [312, 40] },
-  rainette: { ami: [88, 154, 1.15], lumi: [296, 56] },
+// Position (pieds, échelle) du prof et de Gribouille dans chaque scène.
+const PLACES: Record<Ami, { ami: [number, number, number]; gribouille: [number, number]; miroir: boolean }> = {
+  noisette: { ami: [76, 157, 1.2], gribouille: [290, 158], miroir: true },
+  pio: { ami: [84, 150, 1.05], gribouille: [282, 158], miroir: true },
+  fil: { ami: [118, 120, 1.05], gribouille: [270, 160], miroir: true },
+  // Le radeau occupe la droite : les deux sont sur la rive.
+  bruno: { ami: [50, 152, 1.05], gribouille: [130, 156], miroir: false },
+  // Gribouille reste au sec, au bord de la mare.
+  rainette: { ami: [88, 154, 1.15], gribouille: [284, 122], miroir: true },
 };
 
-/** Scène d'un dialogue : l'ami à gauche, Lumi à droite, avec leurs étiquettes de nom. */
-export function FriendScene({ ami, ground, humeur }: { ami: Ami; ground: string; humeur: HumeurAmi }) {
+/** Scène d'un dialogue : le prof de la leçon et Gribouille, avec leurs étiquettes de nom. */
+export function FriendScene({ ami, ground, humeur }: { ami: Ami; ground: string; humeur: Humeur }) {
   const Backdrop = BACKDROPS[ami];
   const { Art, nom } = AMIS[ami];
   const p = PLACES[ami];
   return (
     <div className={styles.scene}>
-      <svg viewBox="0 0 360 170" className={styles.sceneSvg} role="img" aria-label={`${nom} et Lumi`}>
+      <svg viewBox="0 0 360 170" className={styles.sceneSvg} role="img" aria-label={`${nom} et Gribouille`}>
         <Defs />
         <Backdrop ground={ground} />
         <g transform={`translate(${p.ami[0]} ${p.ami[1]}) scale(${p.ami[2]})`}>
-          <Art humeur={humeur} />
+          <Art humeur="contente" />
         </g>
-        <g transform={`translate(${p.lumi[0]} ${p.lumi[1]})`} className={styles.bob}>
-          <LumiArt />
+        <g transform={`translate(${p.gribouille[0]} ${p.gribouille[1]}) scale(0.94)`}>
+          <g className={styles.respire}>
+            <GribouilleArt humeur={humeur} miroir={p.miroir} trait={1.8} />
+          </g>
         </g>
       </svg>
       <span className={styles.nameTag} style={{ left: 10, bottom: 8 }}>
         {nom}
       </span>
-      <span className={styles.nameTag} style={{ right: 10, top: 8 }}>
-        Lumi
+      <span className={styles.nameTag} style={{ left: `${(p.gribouille[0] / 360) * 100}%`, bottom: 8, transform: "translateX(-50%)" }}>
+        Gribouille
       </span>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Lumi en grand (monologue)                                           */
+/* Le prof en grand (monologue)                                        */
 /* ------------------------------------------------------------------ */
 
-export function LumiStage({ ground, speaking }: { ground: string; speaking: boolean }) {
+export function ProfStage({ ami, ground, speaking }: { ami: Ami | null; ground: string; speaking: boolean }) {
   const land = landPalette(ground);
+  const humeur = speaking ? "ravie" : "contente";
+  const Art = ami && AMIS[ami].Art;
   return (
-    <svg viewBox="0 0 360 170" className={styles.sceneSvg} role="img" aria-label="Lumi fait le point">
+    <svg viewBox="0 0 360 170" className={styles.sceneSvg} role="img" aria-label={`${ami ? AMIS[ami].nom : "Gribouille"} fait le point`}>
       <Defs />
       <rect width="360" height="170" fill={ground} />
       <ConeTree x={46} y={110} s={0.75} fill={land.foliageDark} />
       <RoundTree x={312} y={100} s={0.75} crown={land.foliage} light={land.foliageLight} />
       <Bush x={40} y={162} s={0.9} fill={land.foliage} light={land.foliageLight} />
-      <g transform="translate(160 80) scale(2.1)" className={styles.bob}>
-        <LumiArt humeur={speaking ? "ravie" : "contente"} />
+      {/* Fil pend à son fil : elle est un peu plus haut */}
+      <g transform={`translate(170 ${ami === "fil" ? 138 : 158}) scale(1.6)`}>
+        <g className={styles.respire}>{Art ? <Art humeur={humeur} /> : <GribouilleArt humeur={humeur} trait={1.4} />}</g>
       </g>
-      <path d="M216 62 q10 18 0 36 M228 54 q14 26 0 52" fill="none" stroke={O} strokeWidth="3" strokeLinecap="round" opacity={speaking ? 1 : 0.55} />
+      <path d="M250 62 q10 18 0 36 M262 54 q14 26 0 52" fill="none" stroke={O} strokeWidth="3" strokeLinecap="round" opacity={speaking ? 1 : 0.55} />
     </svg>
   );
 }
@@ -266,13 +275,12 @@ export function LumiStage({ ground, speaking }: { ground: string; speaking: bool
 /* Nuit : résultat des examens                                         */
 /* ------------------------------------------------------------------ */
 
-export function NightScene({ glass, halo, platine = false, etoiles = 0, humeur, showLumi = true }: { glass: string | null; halo: string | null; platine?: boolean; etoiles?: 0 | 1 | 2 | 3; humeur: Humeur; showLumi?: boolean }) {
+export function NightScene({ glass, halo, platine = false, etoiles = 0, humeur, showGribouille = true }: { glass: string | null; halo: string | null; platine?: boolean; etoiles?: 0 | 1 | 2 | 3; humeur: Humeur; showGribouille?: boolean }) {
   const stars = [
     [30, 26], [92, 14], [150, 40], [226, 18], [290, 34], [334, 12], [60, 70], [318, 76],
   ];
   return (
     <svg viewBox="0 0 360 230" className={styles.sceneSvg} role="img" aria-label="Le grand réverbère, la nuit">
-      <LumiDefs />
       <defs>
         <radialGradient id="night-halo">
           <stop offset="0" stopColor={halo ?? "#000"} stopOpacity={halo ? 0.95 : 0} />
@@ -309,9 +317,11 @@ export function NightScene({ glass, halo, platine = false, etoiles = 0, humeur, 
         [[110, 60, 1.6], [250, 40, 1.3], [120, 120, 1], [268, 110, 1.1]].map(([x, y, s]) => (
           <path key={`${x}-${y}`} d="M0 -8 Q1.3 -1.3 8 0 Q1.3 1.3 0 8 Q-1.3 1.3 -8 0 Q-1.3 -1.3 0 -8Z" fill="#dce9ff" transform={`translate(${x} ${y}) scale(${s})`} className={styles.twinkle} />
         ))}
-      {showLumi && (
-        <g transform="translate(262 104) scale(1.1)" className={styles.bob}>
-          <LumiArt humeur={humeur} />
+      {showGribouille && (
+        <g transform="translate(276 212) scale(0.9)">
+          <g className={styles.respire}>
+            <GribouilleArt humeur={humeur} miroir trait={1.8} />
+          </g>
         </g>
       )}
     </svg>

@@ -64,7 +64,7 @@ export function Ordre({ e }: { e: OrdreEtape }) {
                 .filter((it) => !slots.includes(it.id))
                 .map((it) => (
                   <button key={it.id} type="button" className={styles.option} style={{ fontSize: 15, fontFamily: "var(--font-nunito)", fontWeight: 800 }} onClick={() => pick(it.id)}>
-                    <Rich text={it.texte} />
+                    <span><Rich text={it.texte} /></span>
                   </button>
                 ))}
             </div>

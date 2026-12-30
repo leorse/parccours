@@ -8,7 +8,7 @@ const COURSES: Record<string, string[]> = {
     "Décomposer un nombre en produit de facteurs premiers",
     "Simplifier une fraction pour la rendre irréductible",
   ],
-  // Les 4 blocs de notions du chapitre (22 notions ; N1 est rédigée, cf. lesson/notion/).
+  // Les 4 blocs de notions du chapitre (22 notions ; N1 à N3 sont rédigées, cf. lesson/notion/).
   "math/3ème/1": ["Comprendre les puissances", "La notation scientifique", "Utiliser les grandeurs", "Les priorités opératoires"],
   "math/3ème/2": [
     "Reconnaître une situation de proportionnalité",

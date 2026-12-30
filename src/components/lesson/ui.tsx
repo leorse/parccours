@@ -42,7 +42,7 @@ export function Rich({ text: raw }: { text: RichText }) {
 
 /** Texte brut, sans marques (lecture vocale, comparaison). */
 export function plain(text: string) {
-  return text.replace(/\*\*|==/g, "").replace(/\^\{?(\d+|n)\}?/g, " puissance $1");
+  return text.replace(/\*\*|==/g, "").replace(/\^\{?([−-]?)(\d+|n)\}?/g, (_, moins, n) => ` puissance ${moins ? "moins " : ""}${n}`);
 }
 
 /* ------------------------------------------------------------------ */

@@ -40,6 +40,11 @@ function bientot(parkKey: string, index: number, coursTitre: string): Lecon {
   };
 }
 
+/** Le parc a-t-il au moins une leçon rédigée ? */
+export function aDesLecons(parkKey: string) {
+  return !!LECONS[parkKey]?.length;
+}
+
 export function getLesson(parkKey: string, index: number, coursTitre: string): Lecon {
   return LECONS[parkKey]?.[index] ?? bientot(parkKey, index, coursTitre);
 }

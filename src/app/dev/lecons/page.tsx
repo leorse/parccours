@@ -6,15 +6,14 @@ import { ExamFlow } from "@/components/exam/ExamFlow";
 import { getExam, getLesson } from "@/components/lesson/content";
 import { islandColor } from "@/components/chapters/island";
 import { Evaluation } from "@/components/evaluation/Evaluation";
-import { getReverbere } from "@/components/lesson/notion";
+import { getReverbere, PARCS_NOTIONS } from "@/components/lesson/notion";
 import { NotionLesson } from "@/components/lesson/notion/NotionLesson";
-import { N1 } from "@/components/lesson/notion/n1";
 
 // Prévisualisation des leçons rédigées, sans passer par le parc (relecture des contenus).
-// /dev/lecons?l=<clé du parc>|<n° de leçon>  ou  ?e=<clé du chapitre>  ou  ?n=<n° de réverbère de N1>
+// /dev/lecons?l=<clé du parc>|<n° de leçon>  ou  ?e=<clé du chapitre>  ou  ?n=<n° de réverbère du parc des puissances>
 
-const PARC_N1 = "math/3ème/1/0";
-const CTX_N1 = "MATH · 3ème · Calculs numériques";
+const PARC_NOTIONS = "math/3ème/1/0";
+const CTX_NOTIONS = "MATH · 3ème · Calculs numériques";
 
 const ITEMS = [
   { label: "MATH 3ème · Les boîtes de Noisette", park: "math/3ème/0/0", i: 0, ground: islandColor(0, 0), ctx: "MATH · 3ème · Divisibilité et nombres premiers" },
@@ -36,14 +35,14 @@ export default function LeconsPreview() {
 
   if (sel?.startsWith("n:")) {
     const i = Number(sel.slice(2));
-    const rev = getReverbere(PARC_N1, i);
+    const rev = getReverbere(PARC_NOTIONS, i);
     if (rev) {
       const { notion, reverbere } = rev;
       const exit = () => setSel(null);
       return reverbere.type === "dm" || reverbere.type === "controle" ? (
-        <Evaluation parkKey={PARC_N1} index={i} notion={notion} reverbere={reverbere} ground={islandColor(0, 1)} label={CTX_N1} onExit={exit} />
+        <Evaluation parkKey={PARC_NOTIONS} index={i} notion={notion} reverbere={reverbere} ground={islandColor(0, 1)} label={CTX_NOTIONS} onExit={exit} />
       ) : (
-        <NotionLesson id={`${PARC_N1}/${i}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} ground={islandColor(0, 1)} label={CTX_N1} numero={i + 1} onExit={exit} onComplete={exit} />
+        <NotionLesson id={`${PARC_NOTIONS}/${i}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} ground={islandColor(0, 1)} label={CTX_NOTIONS} numero={i + 1} onExit={exit} onComplete={exit} />
       );
     }
   }
@@ -78,9 +77,9 @@ export default function LeconsPreview() {
   return (
     <main style={{ padding: 24, fontFamily: "system-ui", display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
       <h1 style={{ fontSize: 22, fontWeight: 700 }}>Leçons rédigées</h1>
-      {N1.reverberes.map((r, i) => (
-        <button key={r.titre} type="button" onClick={() => setSel(`n:${i}`)} style={{ textAlign: "left", padding: 12, border: "2px solid #14102a", borderRadius: 12 }}>
-          N1 · réverbère {i + 1} · {r.titre}
+      {PARCS_NOTIONS[PARC_NOTIONS].flatMap((n) => n.reverberes.map((r, k) => ({ r, k, id: n.id }))).map(({ r, k, id }, i) => (
+        <button key={i} type="button" onClick={() => setSel(`n:${i}`)} style={{ textAlign: "left", padding: 12, border: "2px solid #14102a", borderRadius: 12 }}>
+          {id} · réverbère {k + 1} · {r.titre}
         </button>
       ))}
       {ITEMS.map((it) => (

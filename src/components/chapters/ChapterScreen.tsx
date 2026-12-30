@@ -6,6 +6,8 @@ import styles from "./ChapterScreen.module.css";
 import { STARS, mulberry32, round } from "../space/sky";
 import { wrap } from "../space/text";
 import { SUBJECTS, YEARS } from "../subjects/data";
+import { chapitreDisponible } from "../lesson/disponible";
+import { PAS_ENCORE, PasEncoreDeCours, largeurEtiquette } from "../space/PasEncoreDeCours";
 import { CHAPTERS } from "./data";
 import { CLIFF, IslandArt, generateIsland, islandColor } from "./island";
 
@@ -23,6 +25,9 @@ const FONT_SIZE = 18;
 const LINE_H = 22;
 const CHAR_W = 10;
 const MAX_CHARS = 18;
+
+const VIDE = 0.9; // échelle de l'étiquette « Pas encore de cours »
+const VIDE_W = largeurEtiquette(VIDE);
 
 const ZOOM_MS = 900; // aligné sur la transition .zoomed du CSS
 
@@ -111,11 +116,14 @@ export function ChapterScreen({ subjectId, year, onBack, onSelectChapter, return
           h,
           lx,
           ly: cy - 4,
+          vide: !chapitreDisponible(subject.id, YEARS[y], i),
+          // Centrée sous le titre, sans sortir de l'écran.
+          videX: Math.min(388 - VIDE_W / 2, Math.max(12 + VIDE_W / 2, lx)),
           spec: generateIsland(s * 1000 + y * 100 + i + 1, islandRight ? 1 : -1),
           fill: islandColor(s, i),
         };
       }),
-    [chapters, s, y],
+    [chapters, s, y, subject.id],
   );
 
   // Vaguelettes décoratives sur la mer.
@@ -203,7 +211,7 @@ export function ChapterScreen({ subjectId, year, onBack, onSelectChapter, return
                 <g
                   role="button"
                   tabIndex={0}
-                  aria-label={c.title}
+                  aria-label={c.vide ? `${c.title} (${PAS_ENCORE})` : c.title}
                   className={styles.chapter}
                   onClick={() => pick(i)}
                   onKeyDown={(e) => {
@@ -243,6 +251,7 @@ export function ChapterScreen({ subjectId, year, onBack, onSelectChapter, return
                           </tspan>
                         ))}
                       </text>
+                      {c.vide && <PasEncoreDeCours x={c.videX} y={c.ly + c.h / 2 + 9} echelle={VIDE} />}
                     </g>
                   </g>
                 </g>

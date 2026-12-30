@@ -1,53 +1,15 @@
-import type { Etape, Option } from "../types";
+import type { Etape } from "../types";
+import { GABARITS_N2 } from "./gabarits-n2";
+import { GABARITS_N3 } from "./gabarits-n3";
+import { C, E, grille, melange, nb, pieges, qcm, type P } from "./outils";
 import type { Gabarit, GabaritId } from "./types";
 
 // Gabarits de la notion N1, « le sens de a^n ». Tirages finis : chacun peut être vérifié.
-
-/** Couple (a, n) : la puissance a^n. */
-export type P = { a: number; n: number };
-
-/** 12 345 → « 12 345 » (espace insécable). */
-export const nb = (v: number) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 const pw = ({ a, n }: P) => `${a}^{${n}}`;
 const produit = (a: number, n: number) => Array(n).fill(a).join(" × ");
 const val = ({ a, n }: P) => a ** n;
 const id = ({ a, n }: P) => `${a}^${n}`;
-
-export function melange<T>(items: T[], alea: () => number) {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(alea() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function grille(a0: number, a1: number, n0: number, n1: number, garde: (p: P) => boolean = () => true) {
-  const out: P[] = [];
-  for (let a = a0; a <= a1; a++) for (let n = n0; n <= n1; n++) if (garde({ a, n })) out.push({ a, n });
-  return out;
-}
-
-/** C : couples de calcul (a de 2 à 10, a^n ≤ 1 000, sans 2^2). */
-const C = () => grille(2, 10, 2, 9, (p) => val(p) <= 1000 && !(p.a === 2 && p.n === 2));
-/** E : couples d'écriture (a ≠ n, sans 2^4 ni 4^2 : a^n et n^a restent différents). */
-const E = () => grille(2, 9, 2, 5, ({ a, n }) => a !== n && !(a * n === 8 && a + n === 6));
-
-/** Messages par valeur fausse. Deux pièges qui tombent sur le même nombre partagent leur message. */
-function pieges(bonne: number, liste: [number, string][]) {
-  const out: Record<string, string> = {};
-  for (const [v, message] of liste) {
-    if (v === bonne || v < 0) continue;
-    out[v] = out[v] ? `${out[v]} ${message}` : message;
-  }
-  return out;
-}
-
-function qcm(enonce: string, bonne: string, fausses: [string, string][], explication: string, alea: () => number, extra: { contexte?: string; phrase?: string; grille?: boolean; tag?: string } = {}): Etape {
-  const options: Option[] = melange([{ texte: bonne }, ...fausses.map(([texte, pourquoi]) => ({ texte, pourquoi }))], alea);
-  return { k: "qcm", enonce, options, bonne: options.findIndex((o) => o.texte === bonne), explication, ...extra };
-}
 
 const MULTIPLIE = "L'exposant compte les facteurs, on ne multiplie pas par lui.";
 const ECHANGE = "Tu as échangé la base et l'exposant.";
@@ -516,4 +478,4 @@ const P4 = probleme("Problème : le volume d'un cube", () => grille(2, 9, 3, 3),
   ],
 }));
 
-export const GABARITS = { G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, P1, P2, P3, P4 } as unknown as Record<GabaritId, Gabarit>;
+export const GABARITS = { G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, P1, P2, P3, P4, ...GABARITS_N2, ...GABARITS_N3 } as unknown as Record<GabaritId, Gabarit>;

@@ -11,6 +11,8 @@ import { travelVars, type TravelDir } from "../space/travel";
 import { SUBJECTS, YEARS } from "../subjects/data";
 import { CHAPTERS } from "../chapters/data";
 import { islandColor } from "../chapters/island";
+import { coursDisponible } from "../lesson/disponible";
+import { PAS_ENCORE, PasEncoreDeCours, largeurEtiquette } from "../space/PasEncoreDeCours";
 import { getCourses } from "./data";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: ["600"] });
@@ -138,6 +140,10 @@ const TIP = 26;
 const POST_X = 200;
 const FIRST_SIGN_Y = 284;
 
+// Étiquette « Pas encore de cours » : sous le titre, dans le panneau agrandi.
+const VIDE = 0.82;
+const VIDE_H = 24;
+
 const TRAVEL_OUT_MS = 600; // aligné sur l'animation travelOut du CSS
 
 type Props = {
@@ -189,9 +195,10 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onSelectCo
   const signs = useMemo(() => {
     let top = FIRST_SIGN_Y;
     return courses.map((text, i) => {
+      const vide = !coursDisponible(subject.id, YEARS[y], chapterIndex, i);
       const lines = wrap(text, SIGN_CHARS);
-      const w = Math.min(244, Math.max(160, Math.max(...lines.map((l) => l.length)) * 9.4 + 50));
-      const h = lines.length * SIGN_LINE + 22;
+      const w = Math.min(244, Math.max(vide ? largeurEtiquette(VIDE) + TIP + 20 : 160, Math.max(...lines.map((l) => l.length)) * 9.4 + 50));
+      const h = lines.length * SIGN_LINE + 22 + (vide ? VIDE_H : 0);
       const left = i % 2 === 0;
       const cx = left ? POST_X - 8 : POST_X + 8;
       const x0 = cx - w / 2;
@@ -204,9 +211,9 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onSelectCo
         ? `M${x0 + TIP} ${y0} L${x1} ${y0} L${x1} ${y1} L${x0 + TIP} ${y1} L${x0} ${mid} Z`
         : `M${x0} ${y0} L${x1 - TIP} ${y0} L${x1} ${mid} L${x1 - TIP} ${y1} L${x0} ${y1} Z`;
       const textX = left ? (x0 + TIP + x1) / 2 : (x0 + x1 - TIP) / 2;
-      return { text, lines, d, x0, x1, y0, y1, mid, textX, left };
+      return { text, lines, d, x0, x1, y0, y1, mid, textX, left, vide, titreY: vide ? mid - VIDE_H / 2 : mid };
     });
-  }, [courses]);
+  }, [courses, subject.id, y, chapterIndex]);
 
   const postTop = FIRST_SIGN_Y - 22;
   const postBottom = Math.max(568, (signs.at(-1)?.y1 ?? 500) + 70);
@@ -321,7 +328,7 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onSelectCo
             <g
               role="button"
               tabIndex={0}
-              aria-label={sg.text}
+              aria-label={sg.vide ? `${sg.text} (${PAS_ENCORE})` : sg.text}
               className={`${styles.sign} ${picked === i ? styles.picked : ""}`}
               style={{ transformOrigin: `${POST_X}px ${sg.mid}px` }}
               onClick={() => pick(i)}
@@ -342,7 +349,7 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onSelectCo
               />
               <text
                 x={sg.textX}
-                y={sg.mid - ((sg.lines.length - 1) * SIGN_LINE) / 2 + SIGN_FONT * 0.35}
+                y={sg.titreY - ((sg.lines.length - 1) * SIGN_LINE) / 2 + SIGN_FONT * 0.35}
                 textAnchor="middle"
                 fontFamily={fredoka.style.fontFamily}
                 fontWeight="600"
@@ -355,6 +362,7 @@ export function CourseScreen({ subjectId, year, chapterIndex, onBack, onSelectCo
                   </tspan>
                 ))}
               </text>
+              {sg.vide && <PasEncoreDeCours x={sg.textX} y={sg.y1 - 19} echelle={VIDE} />}
             </g>
           </g>
         ))}

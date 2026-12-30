@@ -6,6 +6,8 @@ import styles from "./SubjectScreen.module.css";
 import { STARS } from "../space/sky";
 import { PlanetArt, PlanetDefs } from "./planet";
 import { PLANETS, SUBJECTS, YEARS } from "./data";
+import { planeteDisponible } from "../lesson/disponible";
+import { PAS_ENCORE, PasEncoreDeCours } from "../space/PasEncoreDeCours";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: ["600"] });
 
@@ -41,6 +43,11 @@ const CHEVRONS: Record<Move, { d: string; hit: [number, number]; label: string }
   prev: { d: "M44 394 L14 430 L44 466", hit: [29, 430], label: "Matière précédente" },
   next: { d: "M356 394 L386 430 L356 466", hit: [371, 430], label: "Matière suivante" },
 };
+
+/** Étiquette posée sur une planète sans aucun cours (repère local de la planète). */
+function EtiquettePlanete({ s, y }: Pos) {
+  return planeteDisponible(SUBJECTS[s].id, YEARS[y]) ? null : <PasEncoreDeCours echelle={0.88} />;
+}
 
 type Props = {
   /** Arrivée depuis le menu : fondu depuis le flash du portail. */
@@ -245,6 +252,7 @@ export function SubjectScreen({ intro = false, onSelect, initialSubjectId, initi
               <g key={`out-${leaving.s}-${leaving.y}`} className={EXIT[leaving.move]}>
                 <g transform={`translate(${CX} ${CY}) scale(${SCALE})`}>
                   <PlanetArt spec={PLANETS[leaving.s][leaving.y]} />
+                  <EtiquettePlanete s={leaving.s} y={leaving.y} />
                 </g>
               </g>
             )}
@@ -253,13 +261,14 @@ export function SubjectScreen({ intro = false, onSelect, initialSubjectId, initi
                 <g
                   transform={`translate(${CX} ${CY}) scale(${SCALE})`}
                   role="button"
-                  aria-label={`Choisir ${label}`}
+                  aria-label={`Choisir ${label}${planeteDisponible(subject.id, YEARS[pos.y]) ? "" : ` (${PAS_ENCORE})`}`}
                   className={styles.planet}
                   onClick={() => {
                     if (!swiped.current) select();
                   }}
                 >
                   <PlanetArt spec={PLANETS[pos.s][pos.y]} />
+                  <EtiquettePlanete s={pos.s} y={pos.y} />
                 </g>
               </g>
             </g>

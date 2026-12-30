@@ -108,7 +108,7 @@ export function Dialogue({ e }: { e: DialogueEtape }) {
                           disabled={solved || i !== lastIdx}
                           onClick={() => choose(i, k)}
                         >
-                          <Rich text={o} />
+                          <span><Rich text={o} /></span>
                         </button>
                       );
                     })}

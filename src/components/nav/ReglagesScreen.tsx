@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { setDebug, useDebug } from "@/lib/debug";
 import { deconnexion } from "@/lib/progress";
 import { SIMULATION_DISPONIBLE } from "@/lib/simulation";
 import { useCompte } from "./compte";
 import styles from "./NavBar.module.css";
 
 // Réglages : connexion au compte Google, qui sauvegarde la progression (D1).
-// En dev (`npm run dev`), un interrupteur simule la connexion.
+// En dev (`npm run dev`), des interrupteurs simulent la connexion et activent le mode debug.
 export function ReglagesScreen() {
   const { data, update } = useSession();
   const { statut, simule } = useCompte();
+  const debug = useDebug();
   const [attente, setAttente] = useState(false);
 
   async function seDeconnecter() {
@@ -83,6 +85,11 @@ export function ReglagesScreen() {
             <span>Simuler la connexion Google</span>
           </label>
           <p>Uniquement sous <code>npm run dev</code> : un compte de test, sauvegardé dans la base D1 locale. Une fois déployé, c&apos;est Google ou rien.</p>
+          <label className={styles.interrupteur}>
+            <input type="checkbox" checked={debug} onChange={(e) => setDebug(e.target.checked)} />
+            <span>Mode debug</span>
+          </label>
+          <p>Boutons flottants à droite de l&apos;écran : voir les réponses, choisir les scores et les étoiles, passer une étape.</p>
         </section>
       )}
     </div>

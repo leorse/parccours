@@ -121,13 +121,13 @@ export function AppFlow() {
     <>
       <NavBar active={navActive(state.screen)} onGo={go} locked={connecte ? [] : RESERVES} disabled={lastPark ? [] : ["parc"]} />
       <div className={navStyles.stage} data-stage>
-        <Screen state={state} setState={setState} home={home} statut={statut} />
+        <Screen state={state} setState={setState} statut={statut} />
       </div>
     </>
   );
 }
 
-function Screen({ state, setState, home, statut }: { state: State; setState: (s: State) => void; home: () => void; statut: Statut }) {
+function Screen({ state, setState, statut }: { state: State; setState: (s: State) => void; statut: Statut }) {
   const progress = useProgress();
   useDebugParc(
     state.screen === "park" || state.screen === "lesson" || state.screen === "exam"

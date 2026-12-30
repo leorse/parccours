@@ -389,9 +389,6 @@ export function MascotBody() {
 }
 
 // Bras qui montre le portail (animé séparément, pivot à l'épaule).
-export const SHOULDER_X = MASCOT_X + 50;
-export const SHOULDER_Y = MASCOT_Y - 112;
-
 export function MascotPointingArm() {
   return (
     <g transform={`translate(${MASCOT_X} ${MASCOT_Y})`}>

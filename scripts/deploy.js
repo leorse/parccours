@@ -117,7 +117,7 @@ async function main() {
   run("npx", migrateArgs);
 
   // APP_ENV doit être fixé au BUILD (pas seulement dans wrangler.jsonc) :
-  // les pages sans API dynamique (/, /chat, /progress) sont prérendues,
+  // les pages sans API dynamique (/, /dev/lecons) sont prérendues,
   // donc generateMetadata() ne voit process.env.APP_ENV qu'à ce moment-là,
   // jamais au runtime du Worker.
   run("npx", ["opennextjs-cloudflare", "build"], { APP_ENV: target });

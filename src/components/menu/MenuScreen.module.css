@@ -230,3 +230,56 @@
 		animation: none;
 	}
 }
+
+/* Grille fermée (élève non connecté) : bulle de Gribouille vers les réglages. */
+.bulle {
+	position: absolute;
+	left: 50%;
+	bottom: 31%;
+	transform: translateX(-50%);
+	width: min(300px, calc(100% - 32px));
+	padding: 14px 16px;
+	border-radius: 18px;
+	background: #fff8e6;
+	color: #2a170c;
+	box-shadow: 0 8px 24px #0008;
+	text-align: center;
+	font-family: var(--font-nunito), system-ui, sans-serif;
+	font-weight: 700;
+	font-size: 15px;
+	line-height: 1.35;
+	z-index: 5;
+	cursor: default;
+	animation: bulle 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.bulle::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: -10px;
+	margin-left: -10px;
+	border: 10px solid transparent;
+	border-bottom: 0;
+	border-top-color: #fff8e6;
+}
+
+.bulle button {
+	margin-top: 10px;
+	padding: 9px 22px;
+	border: 0;
+	border-radius: 999px;
+	background: #ffd25e;
+	color: #2a1f05;
+	font-family: var(--font-fredoka), system-ui, sans-serif;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+@keyframes bulle {
+	from {
+		opacity: 0;
+		transform: translateX(-50%) scale(0.8);
+	}
+}

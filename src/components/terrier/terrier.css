@@ -1,0 +1,58 @@
+/* Terrier de Gribouille (cf. docs/maquette-terrier.html). Toutes les règles sont
+   limitées à .terrier : le moteur (engine.ts) utilise des classes courtes (on, item, rm…). */
+.terrier{position:absolute;inset:0;overflow:hidden;background:#3a2315;color:#f3e9d8;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.terrier button{font:inherit;cursor:pointer;border:0}
+.terrier svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.terrier svg.drag{cursor:grabbing}
+.terrier .hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;font-weight:700;font-size:13px}
+.terrier .hud span,.terrier .hud button{background:#000a;border:1px solid #ffffff22;border-radius:999px;padding:4px 10px;color:#f3e9d8}
+.terrier .hud button{pointer-events:auto;margin:0;font-weight:700;font-size:13px;transition:opacity .3s}
+.terrier .hud button.hide{opacity:0;pointer-events:none}
+.terrier .hint{position:absolute;left:14px;right:14px;bottom:18px;text-align:center;padding:8px 12px;border-radius:12px;background:#000b;color:#e8d9bf;font-size:13px;transition:opacity .8s;pointer-events:none}
+.terrier .hint.gone{opacity:0}
+
+/* Morceaux de décor qui apparaissent */
+.terrier .rm{opacity:0;pointer-events:none}
+.terrier .rm.on{opacity:1;pointer-events:auto;transition:opacity .6s}
+.terrier .pop{transform:scale(.35);transition:transform .8s cubic-bezier(.2,1.3,.4,1)}
+.terrier .rm.on .pop{transform:scale(1)}
+.terrier .item{transform:scale(0);opacity:0;transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.2,1.5,.4,1),opacity .3s}
+.terrier .item.on{transform:scale(1);opacity:1}
+.terrier .zfog{opacity:0;transition:opacity 1.6s ease}
+.terrier .zfog.on{opacity:1}
+.terrier .tr.on{cursor:pointer}
+.terrier .fiche{position:absolute;left:12px;right:12px;top:48px;padding:10px 12px;border-radius:14px;background:#fff8e6;color:#2a170c;box-shadow:0 6px 18px #000a;font-size:13px;line-height:1.35;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;pointer-events:none;cursor:pointer}
+.terrier .fiche.on{opacity:1;transform:none;pointer-events:auto}
+.terrier .fiche b{font-size:15px}
+.terrier .fiche i{display:block;color:#8a6a45;font-size:12px;font-style:normal;font-weight:700}
+.terrier .fiche p{margin:5px 0 0}
+.terrier .fiche .seuil{float:right;font-weight:800;color:#b07a20}
+.terrier .click{cursor:pointer}
+.terrier .tun{visibility:hidden}
+.terrier .tun.on{visibility:visible;transition:stroke-dashoffset 1s ease-out}
+.terrier .sg{opacity:0;transition:opacity .6s .7s}
+.terrier .sg.on{opacity:1}
+.terrier .glow{animation:ter-flick 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes ter-flick{0%{opacity:.75;transform:scale(.95)}50%{opacity:1;transform:scale(1.04)}100%{opacity:.85;transform:scale(.98)}}
+.terrier .plat{animation:ter-plat 2s ease-in-out infinite alternate}
+@keyframes ter-plat{from{opacity:.5}to{opacity:1}}
+.terrier .lab{font:800 15px system-ui,sans-serif;fill:#fff3dc;paint-order:stroke;stroke:#1b0e06;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.terrier .mote{animation:ter-mote 7s linear infinite;transform-box:fill-box}
+@keyframes ter-mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(18px,-260px);opacity:0}}
+.terrier .ray{animation:ter-ray 6s ease-in-out infinite alternate}
+@keyframes ter-ray{from{opacity:.55}to{opacity:1}}
+
+/* Gribouille */
+.terrier #gb{cursor:pointer}
+.terrier .walking .fa{animation:ter-stepa .28s ease-in-out infinite alternate}
+.terrier .walking .fb{animation:ter-stepb .28s ease-in-out infinite alternate}
+.terrier .walking .bodyg{animation:ter-sway .28s ease-in-out infinite alternate}
+.terrier .sniff .headg{animation:ter-sniff .5s ease-in-out infinite alternate}
+@keyframes ter-stepa{from{transform:translateY(-2.5px)}to{transform:translateY(2.5px)}}
+@keyframes ter-stepb{from{transform:translateY(2.5px)}to{transform:translateY(-2.5px)}}
+@keyframes ter-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes ter-sniff{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.terrier .headg{transform-origin:0 -4px}
+.terrier .bodyg{transform-origin:0 0}
+.terrier #bub{transition:opacity .25s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.terrier *{animation:none!important;transition:none!important}}

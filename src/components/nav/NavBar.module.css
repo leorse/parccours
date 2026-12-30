@@ -1,0 +1,243 @@
+/* Hauteur de la barre : --barre (globals.css). Les écrans s'affichent dessous, dans .stage. */
+.bar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 50;
+	height: var(--barre);
+	padding-top: env(safe-area-inset-top);
+	display: flex;
+	justify-content: center;
+	align-items: stretch;
+	gap: 2px;
+	background: #120e26;
+	border-bottom: 1px solid #2c2552;
+	box-shadow: 0 2px 10px #0006;
+	font-family: var(--font-fredoka), system-ui, sans-serif;
+}
+
+.item {
+	position: relative;
+	flex: 1 1 0;
+	max-width: 96px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1px;
+	margin: 4px 0;
+	border: 0;
+	border-radius: 12px;
+	background: transparent;
+	color: #cfc9f2;
+	cursor: pointer;
+	transition: background 0.2s, color 0.2s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.item:hover:not(:disabled) {
+	background: #ffffff12;
+}
+
+.item:focus-visible {
+	outline: 2px solid #ffd25e;
+	outline-offset: -2px;
+}
+
+.item[data-active] {
+	background: #ffd25e26;
+	color: #ffd25e;
+}
+
+.item:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.icon {
+	width: 24px;
+	height: 24px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.label {
+	font-size: 10.5px;
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: 0.02em;
+}
+
+/* Zone des écrans, sous la barre. Le transform en fait le repère des éléments
+   en position: fixed des écrans (inset: 0), qui restent ainsi sous la barre. */
+.stage {
+	position: fixed;
+	top: var(--barre);
+	left: 0;
+	right: 0;
+	bottom: 0;
+	overflow: hidden;
+	transform: translateZ(0);
+}
+
+.prefs {
+	position: absolute;
+	inset: 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 32px 18px 48px;
+	gap: 16px;
+	background: #1b1638;
+	color: #e9e5ff;
+	font-family: var(--font-nunito), system-ui, sans-serif;
+	font-weight: 600;
+}
+
+.prefs h1 {
+	font-family: var(--font-fredoka), system-ui, sans-serif;
+	font-size: 26px;
+	font-weight: 600;
+	color: #ffd25e;
+}
+
+.carte {
+	width: 100%;
+	max-width: 380px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 16px;
+	border-radius: 16px;
+	background: #26204a;
+	border: 1px solid #3a3270;
+}
+
+.carte h2 {
+	font-family: var(--font-fredoka), system-ui, sans-serif;
+	font-size: 17px;
+	font-weight: 600;
+	color: #fff;
+}
+
+.carte p {
+	color: #b3add9;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.carte code {
+	font-family: var(--font-geist-mono), monospace;
+	font-size: 12.5px;
+	color: #e9e5ff;
+}
+
+.bouton,
+.boutonSecondaire {
+	align-self: stretch;
+	padding: 12px 16px;
+	border: 0;
+	border-radius: 999px;
+	font-family: var(--font-fredoka), system-ui, sans-serif;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.bouton {
+	background: #ffd25e;
+	color: #2a1f05;
+}
+
+.boutonSecondaire {
+	background: transparent;
+	color: #e9e5ff;
+	box-shadow: inset 0 0 0 2px #4a4290;
+}
+
+.bouton:disabled,
+.boutonSecondaire:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.profil {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.profil img,
+.profil > span {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	flex: none;
+}
+
+.profil > span {
+	display: grid;
+	place-items: center;
+	background: #ffd25e;
+	color: #2a1f05;
+	font-family: var(--font-fredoka), system-ui, sans-serif;
+	font-size: 20px;
+}
+
+.profil b {
+	display: block;
+	color: #fff;
+}
+
+.profil small {
+	display: block;
+	color: #b3add9;
+	font-size: 12.5px;
+}
+
+.profil .simule {
+	color: #ff9f6b;
+}
+
+.dev {
+	border: 1px dashed #ff9f6b88;
+	background: #2a1f3a;
+}
+
+.dev h2 {
+	color: #ff9f6b;
+}
+
+.interrupteur {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+	color: #fff;
+}
+
+.interrupteur input {
+	width: 20px;
+	height: 20px;
+	accent-color: #ff9f6b;
+}
+
+.verrou {
+	position: absolute;
+	top: 4px;
+	right: calc(50% - 21px);
+	width: 13px;
+	height: 13px;
+	stroke-width: 2.4;
+}
+
+/* Le cadenas reste net sur l'icône grisée. */
+.item:disabled:has(.verrou) {
+	opacity: 0.55;
+}

@@ -30,14 +30,13 @@ type Props = {
   subjectId: string;
   year: string;
   onBack: () => void;
-  onHome: () => void;
   /** Appelé quand le zoom sur l'île choisie est terminé. */
   onSelectChapter?: (index: number) => void;
   /** Retour depuis les cours : on part zoomé sur cette île et on dézoome. */
   returnFrom?: number;
 };
 
-export function ChapterScreen({ subjectId, year, onBack, onHome, onSelectChapter, returnFrom }: Props) {
+export function ChapterScreen({ subjectId, year, onBack, onSelectChapter, returnFrom }: Props) {
   const s = Math.max(0, SUBJECTS.findIndex((x) => x.id === subjectId));
   const y = Math.max(0, YEARS.indexOf(year));
   const subject = SUBJECTS[s];
@@ -253,7 +252,7 @@ export function ChapterScreen({ subjectId, year, onBack, onHome, onSelectChapter
         </svg>
       </div>
 
-      {/* En-tête fixe : retour, matière, accueil */}
+      {/* En-tête fixe : retour, matière */}
       <div className={styles.header}>
         <svg viewBox="0 0 400 120" className={styles.headerSvg}>
           <g
@@ -282,19 +281,6 @@ export function ChapterScreen({ subjectId, year, onBack, onHome, onSelectChapter
           >
             {pill.title}
           </text>
-
-          <g
-            role="button"
-            tabIndex={0}
-            aria-label="Accueil"
-            className={styles.icon}
-            onClick={onHome}
-            onKeyDown={(e) => e.key === "Enter" && onHome()}
-          >
-            <rect x="322" y="12" width="70" height="80" fill="transparent" />
-            <path d="M357 30 L385 56 L377 56 L377 80 L337 80 L337 56 L329 56 Z" fill="#0d0a1f" stroke="#0d0a1f" strokeWidth="4" strokeLinejoin="round" />
-            <rect x="351" y="64" width="12" height="16" fill="#3a3270" />
-          </g>
         </svg>
       </div>
 

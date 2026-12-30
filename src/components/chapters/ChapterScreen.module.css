@@ -6,7 +6,7 @@
 	-webkit-tap-highlight-color: transparent;
 	background: linear-gradient(180deg, #1b2150 0%, #26286a 40%, #3d3484 72%, #5d4192 100%);
 	/* Colonne au format téléphone : toute la largeur sur mobile, centrée sur grand écran */
-	--column: min(100vw, 50dvh);
+	--column: min(100vw, calc((100dvh - var(--barre, 0px)) / 2));
 }
 
 .sky {

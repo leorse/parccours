@@ -5,7 +5,7 @@ import { gain, SEUILS_10 } from "@/components/evaluation/lueurs";
 import type { NiveauExamen } from "@/components/lesson/types";
 
 // Progression de l'élève : gardée dans le navigateur, et synchronisée avec D1
-// (/api/progress) quand l'élève est connecté. Remplace SEEN / DEFAULT_SEEN.
+// (/api/progress) pour le compte connecté (cf. setCompte). Remplace SEEN / DEFAULT_SEEN.
 
 export type Progress = {
   v: 1;
@@ -23,7 +23,23 @@ export type Progress = {
   records: Record<string, Record10>;
   /** Clé du réverbère → dernier essai de DM (en cours, ou rendu). */
   dm: Record<string, EssaiDM>;
+  /** Dernier parc visité : le bouton « parc » de la barre y ramène. */
+  dernierParc?: DernierParc;
+  /** Ce que l'élève a déjà vu dans le terrier, par matière : seules les nouveautés sont animées. */
+  terrierVu: Record<string, PieceVue>;
 };
+
+export type DernierParc = {
+  subjectId: string;
+  year: string;
+  chapterIndex: number;
+  courseIndex: number;
+  dir: "left" | "right";
+  /** Date de la visite : la plus récente l'emporte à la synchronisation. */
+  maj: number;
+};
+
+export type PieceVue = { open: boolean; stars: number; platine: boolean };
 
 /** meilleur : niveau de 0 (éteint) à 3 (étoiles), puis 4 (platine). */
 export type Record10 = { meilleur: number; note: number; essais: number };
@@ -40,7 +56,9 @@ export type EssaiDM = {
 };
 
 const KEY = "parccours.progress";
-const EMPTY: Progress = { v: 1, seen: {}, lueurs: 0, exams: {}, missed: [], vus: {}, records: {}, dm: {} };
+/** Compte à qui appartient la progression gardée dans ce navigateur. */
+const OWNER_KEY = "parccours.progress.compte";
+const EMPTY: Progress = { v: 1, seen: {}, lueurs: 0, exams: {}, missed: [], vus: {}, records: {}, dm: {}, terrierVu: {} };
 
 let state: Progress = EMPTY;
 let loaded = false;
@@ -51,7 +69,7 @@ function parse(raw: string | null | undefined): Progress | null {
   try {
     const p = JSON.parse(raw) as Partial<Progress>;
     if (p?.v !== 1) return null;
-    return { ...EMPTY, ...p, seen: p.seen ?? {}, exams: p.exams ?? {}, missed: p.missed ?? [], vus: p.vus ?? {}, records: p.records ?? {}, dm: p.dm ?? {} };
+    return { ...EMPTY, ...p, seen: p.seen ?? {}, exams: p.exams ?? {}, missed: p.missed ?? [], vus: p.vus ?? {}, records: p.records ?? {}, dm: p.dm ?? {}, terrierVu: p.terrierVu ?? {} };
   } catch {
     return null;
   }
@@ -78,7 +96,13 @@ function merge(a: Progress, b: Progress): Progress {
   }
   const dm = { ...a.dm };
   for (const [k, e] of Object.entries(b.dm)) if (!dm[k] || e.maj > dm[k].maj) dm[k] = e;
-  return { v: 1, seen, exams, vus, records, dm, lueurs: Math.max(a.lueurs, b.lueurs), missed: [...new Set([...a.missed, ...b.missed])] };
+  const dernierParc = !a.dernierParc || (b.dernierParc && b.dernierParc.maj > a.dernierParc.maj) ? b.dernierParc : a.dernierParc;
+  const terrierVu = { ...a.terrierVu };
+  for (const [k, v] of Object.entries(b.terrierVu)) {
+    const cur = terrierVu[k];
+    terrierVu[k] = cur ? { open: cur.open || v.open, stars: Math.max(cur.stars, v.stars), platine: cur.platine || v.platine } : v;
+  }
+  return { v: 1, seen, exams, vus, records, dm, dernierParc, terrierVu, lueurs: Math.max(a.lueurs, b.lueurs), missed: [...new Set([...a.missed, ...b.missed])] };
 }
 
 function emit() {
@@ -93,17 +117,57 @@ function ensureLoaded() {
   } catch {
     state = EMPTY;
   }
-  // Synchronisation avec le serveur (ignorée si l'élève n'est pas connecté).
+}
+
+/** Compte connecté (identifiant Google, ou compte simulé en dev) ; null : pas de synchronisation. */
+let compte: string | null = null;
+
+/**
+ * Appelé quand la session change. À la connexion, la progression du navigateur est
+ * fusionnée avec celle de D1, sauf si elle appartient à un autre compte (elle est alors
+ * oubliée). Sans session, rien n'est effacé : une session injoignable (hors ligne)
+ * ne doit pas faire perdre la progression ; seule `deconnexion` l'efface.
+ */
+export function setCompte(id: string | null) {
+  ensureLoaded();
+  if (id === compte) return;
+  compte = id;
+  if (!id) return;
+  try {
+    const owner = window.localStorage.getItem(OWNER_KEY);
+    if (owner && owner !== id) {
+      state = EMPTY;
+      persistLocal();
+      emit();
+    }
+    window.localStorage.setItem(OWNER_KEY, id);
+  } catch {
+    /* stockage indisponible */
+  }
   fetch("/api/progress")
     .then((r) => (r.ok ? (r.json() as Promise<{ value: string | null }>) : null))
     .then((data) => {
-      const remote = parse(data?.value);
-      if (!remote) return;
-      state = merge(state, remote);
-      persistLocal();
-      emit();
+      if (compte !== id || !data) return;
+      const remote = parse(data.value);
+      // Renvoie le résultat de la fusion : ce qui n'était que sur cet appareil rejoint le compte.
+      save(remote ? merge(state, remote) : state);
     })
     .catch(() => {});
+}
+
+/** Déconnexion volontaire : la progression de ce navigateur est oubliée (appareil partagé). */
+export function deconnexion() {
+  ensureLoaded();
+  compte = null;
+  clearTimeout(envoi);
+  state = EMPTY;
+  try {
+    window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(OWNER_KEY);
+  } catch {
+    /* stockage indisponible */
+  }
+  emit();
 }
 
 function persistLocal() {
@@ -122,6 +186,7 @@ function save(next: Progress) {
   emit();
   // Envoi groupé : une réponse de DM se tape lettre par lettre.
   clearTimeout(envoi);
+  if (!compte) return;
   envoi = setTimeout(() => {
     fetch("/api/progress", {
       method: "POST",
@@ -155,6 +220,21 @@ export function completeLesson(parkKey: string, index: number, lueurs: number) {
     seen: { ...cur.seen, [parkKey]: Math.max(cur.seen[parkKey] ?? 0, index + 1) },
     lueurs: cur.lueurs + lueurs,
   });
+}
+
+/** Parc ouvert : le bouton « parc » de la barre y ramènera. */
+export function setDernierParc(parc: Omit<DernierParc, "maj">) {
+  const cur = getProgress();
+  const d = cur.dernierParc;
+  if (d && d.subjectId === parc.subjectId && d.year === parc.year && d.chapterIndex === parc.chapterIndex && d.courseIndex === parc.courseIndex && d.dir === parc.dir) return;
+  save({ ...cur, dernierParc: { ...parc, maj: Date.now() } });
+}
+
+/** Déblocages du terrier montrés à l'élève. */
+export function setTerrierVu(vu: Record<string, PieceVue>) {
+  const cur = getProgress();
+  if (JSON.stringify(cur.terrierVu) === JSON.stringify(vu)) return;
+  save({ ...cur, terrierVu: vu });
 }
 
 /** Résultat d'un examen : on garde le meilleur score par niveau. */

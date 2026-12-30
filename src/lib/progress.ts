@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { gain, SEUILS_10 } from "@/components/evaluation/lueurs";
 import type { NiveauExamen } from "@/components/lesson/types";
+import { oublierCle } from "./cleApi";
 
 // Progression de l'élève : gardée dans le navigateur, et synchronisée avec D1
 // (/api/progress) pour le compte connecté (cf. setCompte). Remplace SEEN / DEFAULT_SEEN.
@@ -138,6 +139,7 @@ export function setCompte(id: string | null) {
     if (owner && owner !== id) {
       state = EMPTY;
       persistLocal();
+      oublierCle();
       emit();
     }
     window.localStorage.setItem(OWNER_KEY, id);
@@ -155,12 +157,13 @@ export function setCompte(id: string | null) {
     .catch(() => {});
 }
 
-/** Déconnexion volontaire : la progression de ce navigateur est oubliée (appareil partagé). */
+/** Déconnexion volontaire : la progression et la clé API de ce navigateur sont oubliées (appareil partagé). */
 export function deconnexion() {
   ensureLoaded();
   compte = null;
   clearTimeout(envoi);
   state = EMPTY;
+  oublierCle();
   try {
     window.localStorage.removeItem(KEY);
     window.localStorage.removeItem(OWNER_KEY);

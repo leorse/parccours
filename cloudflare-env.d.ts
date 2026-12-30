@@ -11,7 +11,6 @@ interface __BaseEnv_CloudflareEnv {
 	AUTH_SECRET: string;
 	AUTH_GOOGLE_ID: string;
 	AUTH_GOOGLE_SECRET: string;
-	ONE_MIN_AI_API_KEY: string;
 	WORKER_SELF_REFERENCE: Fetcher /* parccours-dev */ | Service<typeof import("./.open-next/worker").default>;
 }
 declare namespace Cloudflare {
@@ -28,7 +27,6 @@ declare namespace Cloudflare {
 		AUTH_SECRET: string;
 		AUTH_GOOGLE_ID: string;
 		AUTH_GOOGLE_SECRET: string;
-		ONE_MIN_AI_API_KEY: string;
 		WORKER_SELF_REFERENCE: Fetcher /* parccours-dev */;
 	}
 	interface Env extends __BaseEnv_CloudflareEnv {}

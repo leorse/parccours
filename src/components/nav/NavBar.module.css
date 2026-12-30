@@ -241,3 +241,33 @@
 .item:disabled:has(.verrou) {
 	opacity: 0.55;
 }
+
+.formulaire {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.formulaire label {
+	color: #fff;
+	font-size: 14px;
+}
+
+.champ {
+	width: 100%;
+	padding: 12px 14px;
+	border: 2px solid #4a4290;
+	border-radius: 12px;
+	background: #1b1638;
+	color: #fff;
+	font-size: 16px;
+}
+
+.carte .succes {
+	color: #7fe3a1;
+}
+
+.carte .erreur {
+	color: #ff9f9f;
+}

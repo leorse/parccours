@@ -44,10 +44,10 @@
         <mxCell id="githubmain" value="GitHub — origin/main&#10;(référence pour le garde-fou)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="60" y="600" width="340" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="envfilesProd" value=".dev.vars (secrets PROD, hors git)&#10;AUTH_SECRET · AUTH_GOOGLE_ID/SECRET&#10;ONE_MIN_AI_API_KEY" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=6;" vertex="1" parent="1">
+        <mxCell id="envfilesProd" value=".dev.vars (secrets PROD, hors git)&#10;AUTH_SECRET · AUTH_GOOGLE_ID/SECRET" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=6;" vertex="1" parent="1">
           <mxGeometry x="60" y="680" width="340" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="envfilesDev" value=".dev.vars.dev (secrets DEV, hors git)&#10;AUTH_SECRET (≠ prod, sessions étanches)&#10;AUTH_GOOGLE_ID/SECRET + ONE_MIN_AI_API_KEY (partagés)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=6;" vertex="1" parent="1">
+        <mxCell id="envfilesDev" value=".dev.vars.dev (secrets DEV, hors git)&#10;AUTH_SECRET (≠ prod, sessions étanches)&#10;AUTH_GOOGLE_ID/SECRET (partagés)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=6;" vertex="1" parent="1">
           <mxGeometry x="60" y="760" width="340" height="60" as="geometry" />
         </mxCell>
         <mxCell id="pushsecrets" value="node scripts/push-secrets.js [--env dev]&#10;wrangler secret put (un par un, stdin)&#10;à relancer si les secrets disparaissent côté Cloudflare" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=11;align=left;spacingLeft=6;" vertex="1" parent="1">
@@ -66,7 +66,7 @@
         <mxCell id="varsProd" value="vars (wrangler.jsonc, non-secret)&#10;APP_ENV = prod" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="500" y="260" width="390" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="secretsProd" value="Secrets Cloudflare (chiffrés)&#10;AUTH_SECRET (prod)&#10;AUTH_GOOGLE_ID / SECRET&#10;ONE_MIN_AI_API_KEY" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="secretsProd" value="Secrets Cloudflare (chiffrés)&#10;AUTH_SECRET (prod)&#10;AUTH_GOOGLE_ID / SECRET" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="500" y="320" width="390" height="70" as="geometry" />
         </mxCell>
         <mxCell id="bindingsProd" value="Bindings : ASSETS · IMAGES&#10;WORKER_SELF_REFERENCE → parccours" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
@@ -86,7 +86,7 @@
         <mxCell id="varsDev" value="vars (wrangler.jsonc — env.dev, non-secret)&#10;APP_ENV = dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="980" y="260" width="390" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="secretsDev" value="Secrets Cloudflare (chiffrés)&#10;AUTH_SECRET (dev, ≠ prod)&#10;AUTH_GOOGLE_ID / SECRET (partagés)&#10;ONE_MIN_AI_API_KEY (partagé)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="secretsDev" value="Secrets Cloudflare (chiffrés)&#10;AUTH_SECRET (dev, ≠ prod)&#10;AUTH_GOOGLE_ID / SECRET (partagés)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="980" y="320" width="390" height="70" as="geometry" />
         </mxCell>
         <mxCell id="bindingsDev" value="Bindings : ASSETS · IMAGES&#10;WORKER_SELF_REFERENCE → parccours-dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">

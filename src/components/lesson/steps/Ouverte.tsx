@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { appelerIA } from "@/lib/cleApi";
 import styles from "../lesson.module.css";
 import { Lumi } from "../characters";
 import { useStep, useStepState } from "../stepContext";
@@ -37,13 +38,15 @@ function analyseLocale(q: QuestionOuverte, answer: string): Analyse {
 /**
  * Analyse par l'IA (route /api/lumi). Le modèle ne renvoie que des booléens par critère :
  * l'élève ne voit jamais de texte libre non contrôlé (verdict, critères et reformulation sont fixes).
+ * Sans clé API dans les Réglages, ou si l'appel échoue : analyse par mots-clés.
  */
 export async function analyser(q: QuestionOuverte, answer: string): Promise<Analyse> {
   try {
-    const res = await fetch("/api/lumi", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: q.question, criteres: q.criteres.map((c) => c.ok), suggestion: q.suggestion, reponse: answer.slice(0, MAX) }),
+    const res = await appelerIA("/api/lumi", {
+      question: q.question,
+      criteres: q.criteres.map((c) => c.ok),
+      suggestion: q.suggestion,
+      reponse: answer.slice(0, MAX),
     });
     if (!res.ok) throw new Error(String(res.status));
     const data = (await res.json()) as { criteres?: unknown };

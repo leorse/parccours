@@ -10,7 +10,7 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const SECRET_KEYS = ["AUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "ONE_MIN_AI_API_KEY"];
+const SECRET_KEYS = ["AUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET"];
 
 const envIndex = process.argv.indexOf("--env");
 const cfEnv = envIndex !== -1 ? process.argv[envIndex + 1] : null;

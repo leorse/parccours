@@ -5,6 +5,7 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { setDebug, useDebug } from "@/lib/debug";
 import { deconnexion } from "@/lib/progress";
 import { SIMULATION_DISPONIBLE } from "@/lib/simulation";
+import { CleApiCarte } from "./CleApiCarte";
 import { useCompte } from "./compte";
 import styles from "./NavBar.module.css";
 
@@ -76,6 +77,8 @@ export function ReglagesScreen() {
           </>
         )}
       </section>
+
+      {statut === "connecte" && <CleApiCarte />}
 
       {SIMULATION_DISPONIBLE && (
         <section className={`${styles.carte} ${styles.dev}`}>

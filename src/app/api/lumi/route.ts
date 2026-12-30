@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { streamChat } from "@/lib/oneMinAi";
+import { cleDeLaRequete, CleRefusee, streamChat } from "@/lib/oneMinAi";
 
 // Analyse d'une réponse à une question ouverte (« Lumi lit ta réponse »).
 // Le modèle reçoit une grille de critères et doit répondre en JSON strict :
@@ -42,6 +42,11 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const cle = cleDeLaRequete(request);
+  if (!cle) {
+    return Response.json({ error: "Missing API key" }, { status: 400 });
+  }
+
   const body = (await request.json().catch(() => ({}))) as Body;
   const { question, criteres, reponse } = body;
   if (typeof question !== "string" || question.length > 200 || !isStringArray(criteres, 5) || typeof reponse !== "string") {
@@ -61,7 +66,7 @@ Pour chaque critère, indique s'il est rempli par la réponse, avec bienveillanc
 Réponds UNIQUEMENT avec ce JSON, sans aucun autre texte : {"criteres":[${criteres.map(() => "true|false").join(",")}]}`;
 
   try {
-    const text = await readStream(await streamChat(prompt));
+    const text = await readStream(await streamChat(prompt, cle));
     const match = text.match(/\{[\s\S]*\}/);
     const parsed = match ? (JSON.parse(match[0]) as { criteres?: unknown }) : null;
     const oks = parsed?.criteres;
@@ -69,7 +74,8 @@ Réponds UNIQUEMENT avec ce JSON, sans aucun autre texte : {"criteres":[${criter
       return Response.json({ error: "Bad model output" }, { status: 502 });
     }
     return Response.json({ criteres: oks });
-  } catch {
+  } catch (e) {
+    if (e instanceof CleRefusee) return Response.json({ error: "API key rejected" }, { status: 403 });
     return Response.json({ error: "AI unavailable" }, { status: 503 });
   }
 }

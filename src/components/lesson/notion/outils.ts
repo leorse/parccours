@@ -1,4 +1,4 @@
-import type { Etape, Option } from "../types";
+import type { Critere, Etape, Option } from "../types";
 
 // Outils communs aux gabarits de toutes les notions.
 
@@ -42,3 +42,59 @@ export function grille(a0: number, a1: number, n0: number, n1: number, garde: (p
 export const C = () => grille(2, 10, 2, 9, (p) => p.a ** p.n <= 1000 && !(p.a === 2 && p.n === 2));
 /** E : couples d'écriture (a ≠ n, sans 2^4 ni 4^2 : a^n et n^a restent différents). */
 export const E = () => grille(2, 9, 2, 5, ({ a, n }) => a !== n && !(a * n === 8 && a + n === 6));
+
+/** Rang dans une suite : 1^{er}, 2^{e}… */
+export const rang = (n: number) => (n === 1 ? "1^{er}" : `${n}^{e}`);
+
+/** Signe moins typographique (le clavier de l'élève ne l'accepte pas : QCM ou trous). */
+export const MOINS = "−";
+const signe = (e: number | string) => String(e).replace("-", MOINS);
+/** a^e, prêt à afficher, avec un vrai signe moins si l'exposant est négatif. */
+export const pw = (a: number | string, e: number | string) => `${a}^{${signe(e)}}`;
+/** Clé d'une puissance, pour ne pas la réutiliser dans un essai. */
+export const cleDe = (a: number, e: number) => `${a}^${e}`;
+export const suite = (de: number, a: number) => Array.from({ length: a - de + 1 }, (_, i) => de + i);
+
+/** Question à réponse saisie au clavier (en position d'exposant si `exposant`). */
+export function saisie(titre: string, phrase: [string, string], attendu: number, fausses: [number, string][], explication: string, indice: string, exposant = false): Etape {
+  return { k: "nombre", titre, phrase, exposant, attendu, pieges: pieges(attendu, fausses.filter(([v]) => Number.isInteger(v))), explication, indice };
+}
+
+export function vraiFaux(gauche: string, droite: string, vrai: boolean, explication: string): Etape {
+  return {
+    k: "qcm",
+    tag: "Vrai ou faux",
+    enonce: "Cette égalité est-elle vraie ?",
+    contexte: `${gauche} = ${droite}`,
+    options: [
+      { texte: "Vrai", pourquoi: explication },
+      { texte: "Faux", pourquoi: explication },
+    ],
+    bonne: vrai ? 0 : 1,
+    explication,
+  };
+}
+
+/** Gribouille se trompe sur `calcul` ; l'élève choisit la bonne écriture. */
+export function aideGribouille(calcul: string, erreur: string, bonne: string, fausses: [string, string][], ok: string, fin: string, alea: () => number): Etape {
+  const options = melange([{ texte: bonne, ko: "" }, ...fausses.map(([texte, ko]) => ({ texte, ko }))], alea);
+  return {
+    k: "dialogue",
+    interactif: true,
+    titre: "Aide Gribouille",
+    repliques: [
+      { qui: "prof", texte: `Gribouille, combien vaut ${calcul} ?` },
+      { qui: "gribouille", texte: erreur },
+      { qui: "question", texte: `Aide Gribouille : combien vaut ${calcul} ?`, options: options.map((x) => x.texte), bonne: options.findIndex((x) => !x.ko), ok: `Oui ! ${ok}`, ko: ok, kos: options.map((x) => x.ko) },
+      { qui: "gribouille", texte: fin, humeur: "contente" },
+    ],
+  };
+}
+
+/** Deux nombres multipliés (ou additionnés) entre eux, sans lire l'exposant ou la base d'une puissance voisine. */
+export const calcule = (x: number, signe: string, y: number) => `(?<![\\d^])${x} ?(${signe}) ?${y}(?! ?\\^|\\d)`;
+
+/** Question rédigée : chaque critère est [acquis, manque, repli par mots-clés], le premier est le raisonnement. */
+export function ouverte(question: string, criteres: [string, string, string][], suggestion: string, erreur?: string): Etape {
+  return { k: "ouverte", question, criteres: criteres.map(([ok, manque, re]): Critere => ({ ok, manque, re })), suggestion, erreur };
+}

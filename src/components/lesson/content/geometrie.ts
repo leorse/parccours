@@ -16,7 +16,6 @@ const droites: Lecon = {
       k: "dialogue",
       interactif: false,
       titre: "Le pont de Fil",
-      invitation: "Gribouille a repéré un drôle de chantier dans les arbres… Touche « Lire l'histoire ».",
       repliques: [
         { qui: "gribouille", texte: "Fil ! Qu'est-ce que tu fabriques entre ces deux branches ?" },
         { qui: "prof", texte: "Un pont de fils ! Mes deux grands fils restent à la même distance, d'un bout à l'autre. Sinon, le pont penche." },
@@ -64,7 +63,6 @@ const droites: Lecon = {
       k: "dialogue",
       interactif: true,
       titre: "Aide Gribouille",
-      invitation: "Gribouille a tendu ses propres fils, et va avoir besoin de toi !",
       repliques: [
         { qui: "gribouille", texte: "Regarde mes deux fils, Fil : ils ne se touchent pas ici, donc ils sont parallèles !", humeur: "contente" },
         { qui: "prof", texte: "Attention : une droite est **infinie**. Regarde-les de plus près…" },

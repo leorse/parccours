@@ -27,7 +27,9 @@ export function choisir(sources: Source[], graine: number, vus: Vus): string[] {
     const { i, gid, g, domaine } = slot;
     // Aucune puissance partagée entre deux questions d'un même essai.
     const libres = domaine.filter((t) => g.couples(t).every((c) => !pris.has(c)));
-    const candidats = libres.length ? libres : domaine;
+    // Plus rien de libre (base 10, dans N4) : au moins, ne pas reposer exactement la même question.
+    const autres = domaine.filter((t) => !cles.includes(`${gid}:${g.cle(t)}`));
+    const candidats = libres.length ? libres : autres.length ? autres : domaine;
     const ordre = new Map((vus[gid] ?? []).map((c, k) => [c, k]));
     const neufs = candidats.filter((t) => !ordre.has(g.cle(t)));
     // Tout a été vu : la valeur la plus ancienne revient en premier.

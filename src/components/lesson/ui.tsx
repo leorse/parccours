@@ -42,7 +42,7 @@ export function Rich({ text: raw }: { text: RichText }) {
 
 /** Texte brut, sans marques (lecture vocale, comparaison). */
 export function plain(text: string) {
-  return text.replace(/\*\*|==/g, "").replace(/\^\{?([−-]?)(\d+|n)\}?/g, (_, moins, n) => ` puissance ${moins ? "moins " : ""}${n}`);
+  return text.replace(/\*\*|==/g, "").replace(/(\d)\^\{(er?)\}/g, "$1$2").replace(/\^(?:\{([^}]*)\}|(\d+|n))/g, (_, e, n) => ` puissance ${(e ?? n).replace(/^[−-]/, "moins ").replace(/[−-]/g, " moins ").replace(/\+/g, " plus ").replace(/×/g, " fois ").replace(/ +/g, " ")}`);
 }
 
 /* ------------------------------------------------------------------ */

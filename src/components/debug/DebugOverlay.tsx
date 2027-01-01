@@ -6,7 +6,7 @@ import { debugFixerExamen, debugFixerReverbere, useProgress } from "@/lib/progre
 import { getReverbere } from "../lesson/notion";
 import { getPark } from "../park/data";
 import { LIGHTS, NIVEAUX } from "../exam/rewards";
-import { LUMIERES_10 } from "../evaluation/lueurs";
+import { LUMIERES_10, surDe } from "../evaluation/lueurs";
 import type { NiveauExamen } from "../lesson/types";
 import styles from "./debug.module.css";
 
@@ -25,7 +25,8 @@ function Scores({ parkKey, chapterKey }: { parkKey: string; chapterKey: string }
       <h4>Scores du parc</h4>
       {Array.from({ length: total }, (_, i) => {
         const rev = getReverbere(parkKey, i)?.reverbere;
-        const evaluation = rev?.type === "dm" || rev?.type === "controle";
+        const sur = surDe(rev?.type);
+        const evaluation = sur !== null;
         const rec = progress.records[`${parkKey}/${i}`];
         const etat = i >= seen ? 0 : evaluation ? (rec?.meilleur ?? 1) : 1;
         const choix = evaluation ? [0, 1, 2, 3, 4] : [0, 1];
@@ -42,7 +43,7 @@ function Scores({ parkKey, chapterKey }: { parkKey: string; chapterKey: string }
                 aria-pressed={etat === l}
                 title={evaluation ? NOMS[l] : l ? "allumé" : "éteint"}
                 style={l ? { background: evaluation ? LIGHTS[LUMIERES_10[l]].glass : "#ffd23f" } : undefined}
-                onClick={() => debugFixerReverbere(parkKey, i, l, evaluation)}
+                onClick={() => debugFixerReverbere(parkKey, i, l, sur)}
               >
                 {l ? "" : "∅"}
               </button>

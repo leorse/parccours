@@ -16,7 +16,6 @@ const identites: Lecon = {
       k: "dialogue",
       interactif: false,
       titre: "Le radeau de Bruno",
-      invitation: "Gribouille arrive sur le chantier de Bruno… Touche « Lire l'histoire ».",
       repliques: [
         { qui: "gribouille", texte: "Bruno ! Qu'est-ce que tu construis ?" },
         { qui: "prof", texte: "Un radeau carré. Son côté mesurait x mètres, mais il était trop petit : j'ai ajouté 3 mètres." },
@@ -61,7 +60,6 @@ const identites: Lecon = {
       k: "dialogue",
       interactif: true,
       titre: "Aide Gribouille",
-      invitation: "Bruno sort son carnet et interroge Gribouille, qui va avoir besoin de toi !",
       repliques: [
         { qui: "prof", texte: "Dans mon carnet, j'ai noté 9x² − 25. À toi de la factoriser, Gribouille !" },
         { qui: "gribouille", texte: "Euh… je ne vois aucun facteur commun !" },

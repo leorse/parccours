@@ -143,7 +143,7 @@ Hors du cours, chaque nouveau passage change les chiffres, les réponses, les pi
 | --- | --- | --- | --- | --- |
 | G1 | Écrire aⁿ en produit | a de 2 à 9, n de 2 à 5, a ≠ n, sans 2⁴ ni 4² | n facteurs a | a facteurs n ; a × n ; a + n |
 | G2 | Écrire un produit en puissance | comme G1 | aⁿ | nᵃ ; a × n |
-| G3 | Nommer base et exposant | comme G1 | a et n | les deux inversés |
+| G3 | Nommer base et exposant | comme G1 | a et n | les deux inversés ; a × n |
 | G4 | Dire « a au carré / au cube » | a de 2 à 12, n = 2 ou 3 | carré ou cube | l'autre mot |
 | G5 | Juger ou corriger une écriture | comme G1, vraie ou fausse au hasard | selon le tirage | aⁿ = a × n ; nᵃ |
 | G6 | Trouver l'intrus | un couple de C | l'écriture a × n | trois écritures égales à aⁿ |
@@ -153,11 +153,10 @@ Hors du cours, chaque nouveau passage change les chiffres, les réponses, les pi
 | G10 | Comparer aⁿ et nᵃ | paires {2 ; 3}, {2 ; 5} à {2 ; 9}, {3 ; 4} à {3 ; 6} | la plus grande | l'autre ; « égales » |
 | G11 | Ranger 4 puissances | 4 couples de C aux résultats différents | ordre croissant |  |
 | G12 | Calculer « a au carré / au cube » | a de 2 à 12 (carré) ou à 10 (cube), sans 2² | aⁿ | a × n ; a + n |
-| G13 | Calculer une puissance de 10 | 10ⁿ, n de 2 à 6 | 10ⁿ | 10 × n ; 10 + n ; un zéro de trop ou de moins |
 | P1 | Nénuphars (double ou triple) | facteur 2 ou 3, 3 à 6 jours | aⁿ | a × n |
 | P2 | Secret | a de 2 à 5, tour 2 à 5, aⁿ ≤ 1 000, sans a = 2 au tour 2 (a × n donnerait la bonne réponse) | aⁿ | a × n ; total cumulé |
-| P3 | Coffres, sacs, billes | a de 2 à 9 | a³ | a × 3 ; a² |
-| P4 | Cube de petits cubes | arête de 2 à 9 | a³ | a × 3 ; a² |
+| P3 | Coffres, sacs, billes | a de 2 à 9, sauf 3 | a³ | a × 3 ; a² |
+| P4 | Cube de petits cubes | arête de 2 à 9, sauf 3 | a³ | a × 3 ; a² |
 
 ### Règles de tirage
 
@@ -179,9 +178,9 @@ Le DM se fait à son rythme ; le contrôle se fait d'une traite. Les deux compte
 | 2 | Écrire en puissance (G2, trous) | Écrire en puissance (G2, trous) |
 | 3 | Base et exposant (G3, trous) | Base et exposant (G3, trous) |
 | 4 | Calculer (G7, saisie) | Calculer (G7, saisie) |
-| 5 | Calculer (G7, saisie) | Calculer (G7, saisie) |
+| 5 | « Au carré / au cube » à calculer (G12, saisie) | Calculer (G7, saisie) |
 | 6 | Trouver l'exposant (G8, saisie) | « Au carré / au cube » à calculer (G12, saisie) |
-| 7 | Ranger (G11, ordre) | Puissance de 10 (G13, saisie) |
+| 7 | Ranger (G11, ordre) | Trouver l'exposant (G8, saisie) |
 | 8 | Problème (P1 ou P2) | Trouver la base (G9, saisie) |
 | 9 | Problème (P3 ou P4) | Comparer (G10, QCM) |
 | 10 | Explication rédigée (G1, question ouverte) | Problème (P4) |

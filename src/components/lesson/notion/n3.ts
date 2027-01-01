@@ -1,12 +1,9 @@
-import type { Etape } from "../types";
-import type { Format, GabaritId, Notion, Source } from "./types";
+import { dm, fixe, g, rappel } from "./fabrique";
+import type { Notion, Source } from "./types";
 
 // MATH · 3ème · Calculs numériques · Notion N3 « les exposants négatifs ».
 // Spec : docs/cours/3eme/maths/calculs-numeriques/N3-exposants-negatifs.md
 // Contenu provisoire, à faire relire par un enseignant.
-
-const fixe = (etape: Etape): Source => ({ source: "fixe", etape });
-const g = (gabarit: GabaritId, format: Format): Source => ({ source: "genere", gabarit, format });
 
 const VAUT = "Celle-ci vaut bien 1/9. Cherche celle qui vaut autre chose.";
 const MARCHE = "Descends une marche à la fois : 1 ÷ 3, puis encore ÷ 3.";
@@ -16,7 +13,6 @@ const cours: Source[] = [
     k: "dialogue",
     interactif: false,
     titre: "La feuille d'avant le départ",
-    invitation: "Gribouille veut remonter encore plus loin… Touche « Lire l'histoire ».",
     repliques: [
       { qui: "gribouille", texte: "Rainette, au départ tu avais 2^0, donc 1 nénuphar. Et avant ?" },
       { qui: "prof", texte: "Avant, sa feuille grandissait encore. Sa surface doublait chaque jour !" },
@@ -93,18 +89,17 @@ const cours: Source[] = [
     k: "dialogue",
     interactif: true,
     titre: "Aide Gribouille",
-    invitation: "Rainette pose une question à Gribouille… Touche « C'est parti ».",
     repliques: [
-      { qui: "prof", texte: "À toi, Gribouille : combien vaut 2^{−3} ?" },
-      { qui: "gribouille", texte: "Il y a un signe moins, donc 2^{−3} = −8 !" },
+      { qui: "prof", texte: "À toi, Gribouille : combien vaut 6^{−2} ?" },
+      { qui: "gribouille", texte: "Il y a un signe moins, donc 6^{−2} = −36 !" },
       {
         qui: "question",
-        texte: "Aide Gribouille : combien vaut 2^{−3} ?",
-        options: ["−8", "1/8", "−6"],
+        texte: "Aide Gribouille : combien vaut 6^{−2} ?",
+        options: ["−36", "1/36", "−12"],
         bonne: 1,
-        ok: "Oui ! Le signe moins de l'exposant veut dire 1 divisé par 2^3.",
-        ko: "Calcule 2^3, puis 1 divisé par le résultat.",
-        kos: ["1 ÷ 8 est un nombre positif. Le signe moins n'est que dans l'exposant.", "", "On ne multiplie pas 2 par −3. Calcule 2^3, puis 1 divisé par le résultat."],
+        ok: "Oui ! Le signe moins de l'exposant veut dire 1 divisé par 6^2.",
+        ko: "Calcule 6^2, puis 1 divisé par le résultat.",
+        kos: ["1 ÷ 36 est un nombre positif. Le signe moins n'est que dans l'exposant.", "", "On ne multiplie pas 6 par −2. Calcule 6^2, puis 1 divisé par le résultat."],
       },
       { qui: "gribouille", texte: "Une feuille peut être minuscule, mais jamais négative. J'ai compris !", humeur: "contente" },
     ],
@@ -141,6 +136,7 @@ const cours: Source[] = [
         { ok: "Tu conclus que le résultat est positif", manque: "Conclus : le résultat est positif", re: "positi|pas (un nombre |un resultat )?negati|jamais negati|(plus grand que|superieur a) (0|zero)" },
       ],
       suggestion: "2^{−3}, c'est 1 divisé par 2^3, donc 1/8. En divisant 1 par 8, on obtient un nombre positif.",
+      erreur: "[−-] ?(8|6)(?!\\d)|(resultat|nombre|reponse) (est )?negati",
     },
   }),
   fixe({
@@ -198,6 +194,23 @@ export const N3: Notion = {
         fixe({ k: "bilan", points: ["a^{−n} est positif quand a est positif.", "Si a est plus grand que 1, a^{−n} est plus petit que 1.", "Si a est plus grand que 1, plus l'exposant est petit, plus le résultat est petit."] }),
       ],
     },
+    rappel(
+      "Quelques défis sur les puissances et sur les exposants 1 et 0.",
+      [g("G2", "qcm"), g("N2-G4", "vraiFaux"), g("G7", "nombre"), g("N2-G3", "nombre"), g("G8", "nombre"), g("N2-G8", "ordre")],
+      ["Pour n entier au moins égal à 2, a^n est le produit de n facteurs égaux à a.", "a^1 est égal à a : un seul facteur.", "a^0 est égal à 1, pour tout nombre a non nul."],
+    ),
+    dm([
+      g("G7", "nombre"),
+      g("G11", "ordre"),
+      g(["P3", "P4"], "probleme"),
+      g("N2-G1", "nombre"),
+      g("N2-G2", "nombre"),
+      g("N2-G4", "vraiFaux"),
+      g("N3-G7", "trous"),
+      g("N3-G3", "nombre"),
+      g("N3-P1", "qcm"),
+      g("N3-G4", "ouverte"),
+    ]),
     {
       type: "controle",
       titre: "Contrôle sur 10",

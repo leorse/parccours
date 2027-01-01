@@ -13,15 +13,15 @@ import { choisir, construire, gabaritDe, nouvelleGraine } from "../lesson/notion
 import { GABARITS } from "../lesson/notion/gabarits";
 import type { Notion, Reverbere } from "../lesson/notion/types";
 import { NightScene, ParkScene } from "../lesson/scenes";
-import { analyser } from "../lesson/steps/Ouverte";
+import { analyser, reussie } from "../lesson/steps/Ouverte";
 import { lessonVars } from "../lesson/tokens";
 import type { Etape } from "../lesson/types";
 import { Button, Footer, Icons, Rich, Tag } from "../lesson/ui";
 import { ChampReponse } from "./ChampReponse";
-import { LUMIERES_10, palier, SEUILS_10 } from "./lueurs";
+import { LUMIERES_10, palier, PALIERS, surDe, type Sur } from "./lueurs";
 import { corriger, enonce, repondu, solution, texteReponse } from "./reponses";
 
-// DM et contrôle sur 10. Le DM est sauvegardé à chaque réponse et se reprend ;
+// DM et contrôle sur 10, examen sur 20. DM et examen sont sauvegardés à chaque réponse et se reprennent ;
 // le contrôle n'est gardé qu'en mémoire : le quitter, c'est le perdre.
 
 type Props = {
@@ -36,22 +36,29 @@ type Props = {
 };
 
 type Copie = { graine: number; cles: string[]; qs: Etape[]; reponses: (string[] | null)[]; i: number };
+/** Ce qui change entre les trois : nom affiché, note maximale, reprise possible. */
+type Genre = { nom: string; sur: Sur; garde: boolean; entrer: string; finir: string; rendre: string };
+const GENRES: Record<string, Omit<Genre, "sur">> = {
+  dm: { nom: "Devoir maison", garde: true, entrer: "Commencer", finir: "Rendre mon DM", rendre: "Rendre ton DM ?" },
+  controle: { nom: "Contrôle", garde: false, entrer: "Entrer dans le contrôle", finir: "Terminer l'examen", rendre: "" },
+  examen: { nom: "Examen", garde: true, entrer: "Commencer l'examen", finir: "Rendre ma copie", rendre: "Rendre ta copie ?" },
+};
 type Resultat = { copie: Copie; justes: boolean[]; note: number; gagne: number; avant: number | null };
 type Phase = { k: "ouverture" } | { k: "questions"; copie: Copie } | { k: "analyse" } | { k: "resultat"; r: Resultat; correction: boolean };
 
 export function Evaluation({ parkKey, index, notion, reverbere, ground, label, onExit }: Props) {
   const fromPark = !!useContext(ParkLamp);
-  const dm = reverbere.type === "dm";
+  const genre: Genre = { ...GENRES[reverbere.type], sur: surDe(reverbere.type) ?? 10 };
+  const { nom, sur, garde } = genre;
   const key = `${parkKey}/${index}`;
-  const nom = dm ? "Devoir maison" : "Contrôle";
   const progress = useProgress();
-  const enCours = dm ? reprendre(reverbere, progress.dm[key]) : null;
+  const enCours = garde ? reprendre(reverbere, progress.dm[key]) : null;
   const record = progress.records[key];
   const [phase, setPhase] = useState<Phase>({ k: "ouverture" });
   const [confirme, setConfirme] = useState<"quitter" | "rendre" | null>(null);
 
   function commencer() {
-    let copie = dm ? reprendre(reverbere, getProgress().dm[key]) : null;
+    let copie = garde ? reprendre(reverbere, getProgress().dm[key]) : null;
     if (!copie) {
       const graine = nouvelleGraine();
       const cles = choisir(reverbere.etapes, graine, getProgress().vus);
@@ -63,7 +70,7 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
 
   function changer(copie: Copie) {
     setPhase({ k: "questions", copie });
-    if (dm) sauverDM(key, { graine: copie.graine, cles: copie.cles, reponses: copie.reponses, i: copie.i });
+    if (garde) sauverDM(key, { graine: copie.graine, cles: copie.cles, reponses: copie.reponses, i: copie.i });
   }
 
   async function finir(copie: Copie) {
@@ -73,12 +80,12 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
       copie.qs.map(async (q, i) => {
         const r = copie.reponses[i];
         if (q.k !== "ouverte") return corriger(q, r);
-        // Question rédigée : le point est acquis à partir de 2 critères sur 3.
-        return repondu(q, r) ? (await analyser(q, r![0])).score >= 2 : false;
+        // Question rédigée : le point est acquis à partir de 2 critères sur 3, dont le raisonnement.
+        return repondu(q, r) ? reussie(await analyser(q, r![0])) : false;
       }),
     );
     const note = justes.filter(Boolean).length;
-    const { gagne, avant } = terminerEvaluation(parkKey, index, note, palier(note));
+    const { gagne, avant } = terminerEvaluation(parkKey, index, note, palier(note, sur), sur);
     setPhase({ k: "resultat", r: { copie, justes, note, gagne, avant }, correction: false });
   }
 
@@ -94,7 +101,7 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
     }
     onExit();
   };
-  const quitter = () => (dm || phase.k !== "questions" ? exit() : setConfirme("quitter"));
+  const quitter = () => (garde || phase.k !== "questions" ? exit() : setConfirme("quitter"));
   function back() {
     if (confirme) setConfirme(null);
     else if (phase.k === "questions") {
@@ -126,12 +133,12 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
     titre: phase.k === "questions" ? `${nom} · question ${phase.copie.i + 1}/${phase.copie.qs.length}` : nom,
     reponse: phase.k === "questions" ? reponseEtape(phase.copie.qs[phase.copie.i]) : undefined,
     valider: {
-      unite: "/ 10",
+      unite: `/ ${sur}`,
       min: 0,
-      max: 10,
-      defaut: 10,
+      max: sur,
+      defaut: sur,
       fn: (note) => {
-        terminerEvaluation(parkKey, index, note, palier(note));
+        terminerEvaluation(parkKey, index, note, palier(note, sur), sur);
         exit();
       },
     },
@@ -163,19 +170,19 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
                   ))}
                   {record && (
                     <span className={styles.chip}>
-                      Record : {record.note}/10
+                      Record : {record.note}/{sur}
                     </span>
                   )}
                 </div>
-                <ProfDit humeur={dm ? "contente" : "calme"}>{reverbere.accroche}</ProfDit>
+                <ProfDit humeur={garde ? "contente" : "calme"}>{reverbere.accroche}</ProfDit>
               </div>
               <Footer>
-                <Button onClick={commencer}>{enCours ? "Reprendre mon DM" : dm ? "Commencer" : "Entrer dans le contrôle"}</Button>
+                <Button onClick={commencer}>{enCours ? (reverbere.type === "dm" ? "Reprendre mon DM" : "Reprendre l'examen") : genre.entrer}</Button>
               </Footer>
             </>
           )}
 
-          {phase.k === "questions" && <Questions dm={dm} nom={nom} copie={phase.copie} onChange={changer} onBack={back} onClose={quitter} onEnd={() => (dm ? setConfirme("rendre") : finir(phase.copie))} />}
+          {phase.k === "questions" && <Questions genre={genre} copie={phase.copie} onChange={changer} onBack={back} onClose={quitter} onEnd={() => (garde ? setConfirme("rendre") : finir(phase.copie))} />}
 
           {phase.k === "analyse" && (
             <div className={styles.body} role="status" style={{ justifyContent: "center", alignItems: "center" }}>
@@ -188,13 +195,13 @@ export function Evaluation({ parkKey, index, notion, reverbere, ground, label, o
             (phase.correction ? (
               <Correction r={phase.r} onBack={back} />
             ) : (
-              <Bilan r={phase.r} nom={nom} onBack={back} onExit={exit} onRetry={commencer} onCorrection={() => setPhase({ ...phase, correction: true })} />
+              <Bilan r={phase.r} nom={nom} sur={sur} onBack={back} onExit={exit} onRetry={commencer} onCorrection={() => setPhase({ ...phase, correction: true })} />
             ))}
 
           {confirme && phase.k === "questions" && (
             <div className={styles.dialog} role="alertdialog" aria-modal="true">
               <div className={styles.card}>
-                <h3 className={styles.cardTitle}>{confirme === "quitter" ? "Quitter le contrôle ?" : "Rendre ton DM ?"}</h3>
+                <h3 className={styles.cardTitle}>{confirme === "quitter" ? "Quitter le contrôle ?" : genre.rendre}</h3>
                 <p style={{ margin: 0 }}>
                   {confirme === "quitter"
                     ? "Tout sera perdu : tu recommenceras à la question 1, avec de nouvelles valeurs."
@@ -244,7 +251,7 @@ function Entete({ titre, sub, onBack, onClose }: { titre: string; sub?: string; 
   );
 }
 
-function Questions({ dm, nom, copie, onChange, onBack, onClose, onEnd }: { dm: boolean; nom: string; copie: Copie; onChange: (c: Copie) => void; onBack: () => void; onClose: () => void; onEnd: () => void }) {
+function Questions({ genre, copie, onChange, onBack, onClose, onEnd }: { genre: Genre; copie: Copie; onChange: (c: Copie) => void; onBack: () => void; onClose: () => void; onEnd: () => void }) {
   const { qs, reponses, i } = copie;
   const faites = qs.filter((q, k) => repondu(q, reponses[k])).length;
   const pastRef = useRef<HTMLDivElement>(null);
@@ -254,7 +261,7 @@ function Questions({ dm, nom, copie, onChange, onBack, onClose, onEnd }: { dm: b
 
   return (
     <>
-      <Entete titre={nom} sub={`${faites} réponse${faites > 1 ? "s" : ""} sur ${qs.length}`} onBack={onBack} onClose={onClose} />
+      <Entete titre={genre.nom} sub={`${faites} réponse${faites > 1 ? "s" : ""} sur ${qs.length}`} onBack={onBack} onClose={onClose} />
       <div className={styles.body}>
         <div className={styles.pastilles} ref={pastRef} role="group" aria-label="Aller à une question">
           {qs.map((q, k) => (
@@ -272,7 +279,7 @@ function Questions({ dm, nom, copie, onChange, onBack, onClose, onEnd }: { dm: b
       <CalculetteContext.Provider value={qs[i].k !== "ouverte" && avecCalcul(qs[i])}>
         <Footer key={i}>
           {i === qs.length - 1 ? (
-            <Button onClick={onEnd}>{dm ? "Rendre mon DM" : "Terminer l'examen"}</Button>
+            <Button onClick={onEnd}>{genre.finir}</Button>
           ) : (
             <Button onClick={() => onChange({ ...copie, i: i + 1 })}>Suivante</Button>
           )}
@@ -282,8 +289,8 @@ function Questions({ dm, nom, copie, onChange, onBack, onClose, onEnd }: { dm: b
   );
 }
 
-function Bilan({ r, nom, onBack, onExit, onRetry, onCorrection }: { r: Resultat; nom: string; onBack: () => void; onExit: () => void; onRetry: () => void; onCorrection: () => void }) {
-  const p = palier(r.note);
+function Bilan({ r, nom, sur, onBack, onExit, onRetry, onCorrection }: { r: Resultat; nom: string; sur: Sur; onBack: () => void; onExit: () => void; onRetry: () => void; onCorrection: () => void }) {
+  const p = palier(r.note, sur);
   const light = LIGHTS[LUMIERES_10[p]];
   const aRevoir = [...new Set(r.copie.cles.filter((_, i) => !r.justes[i]).map((c) => GABARITS[gabaritDe(c)].libelle))];
   const nomLumiere = (k: number) => ["", "à 1 étoile", "à 2 étoiles", "à 3 étoiles", ""][k];
@@ -305,11 +312,11 @@ function Bilan({ r, nom, onBack, onExit, onRetry, onCorrection }: { r: Resultat;
         <div className={styles.scene}>
           <NightScene glass={p ? light.glass : null} halo={light.halo} platine={p === 4} etoiles={ETOILES[LUMIERES_10[p]]} humeur={p >= 3 ? "ravie" : p ? "contente" : "pensive"} />
         </div>
-        <div className={styles.score}>{r.note}/10</div>
-        <div className={styles.gauge} role="img" aria-label={`Score ${r.note} sur 10`}>
-          <div className={styles.gaugeFill} style={{ width: `${r.note * 10}%`, background: p ? light.glass : "#d9d2c2" }} />
-          {SEUILS_10.map((s, k) => (
-            <span key={s} className={styles.gaugeMark} style={{ left: `${s * 10}%`, background: LIGHTS[LUMIERES_10[k + 1]].glass }} />
+        <div className={styles.score}>{r.note}/{sur}</div>
+        <div className={styles.gauge} role="img" aria-label={`Score ${r.note} sur ${sur}`}>
+          <div className={styles.gaugeFill} style={{ width: `${(r.note / sur) * 100}%`, background: p ? light.glass : "#d9d2c2" }} />
+          {PALIERS[sur].map((s, k) => (
+            <span key={s} className={styles.gaugeMark} style={{ left: `${(s / sur) * 100}%`, background: LIGHTS[LUMIERES_10[k + 1]].glass }} />
           ))}
         </div>
         <ProfDit humeur={p >= 3 ? "ravie" : "contente"}>

@@ -1,16 +1,12 @@
-import { C, E, grille, melange, nb, pieges, qcm, type P } from "./outils";
+import { C, E, MOINS, cleDe as id, grille, melange, nb, ouverte, pieges, pw, qcm, type P } from "./outils";
 import type { Gabarit } from "./types";
 
 // Gabarits de la notion N3, « les exposants négatifs ». Tirages finis : chacun peut être vérifié.
 // Le clavier n'accepte ni signe moins ni fraction : ces réponses passent par un QCM ou des trous.
 
-const MOINS = "−";
-/** a^e, avec un vrai signe moins si l'exposant est négatif. */
-const pw = (a: number, e: number) => `${a}^{${e < 0 ? MOINS : ""}${Math.abs(e)}}`;
 const val = ({ a, n }: P) => a ** n;
 const fraction = (v: number) => `1/${nb(v)}`;
 const oppose = (v: number) => `${MOINS}${nb(v)}`;
-const id = (a: number, e: number) => `${a}^${e}`;
 const cle = ({ a, n }: P) => id(a, -n);
 const couples = (p: P) => [cle(p)];
 
@@ -103,6 +99,17 @@ const G4: Gabarit<P> = {
         calcul(p),
         alea,
         { grille: true },
+      ),
+    ouverte: (p) =>
+      ouverte(
+        `Pourquoi ${pw(p.a, -p.n)} n'est-il pas un nombre négatif ?`,
+        [
+          ["Tu dis que le signe moins veut dire « 1 divisé par »", "Dis ce que veut dire le signe moins de l'exposant", "divis|inverse|fraction|1 ?[/÷:]|(1|un) sur"],
+          [`Tu donnes la valeur ${fraction(val(p))}`, `Donne la valeur : ${fraction(val(p))}`, `1 ?[/÷:] ?(${val(p)}|${p.a})|(1|un) (sur|divise par) (${val(p)}|${p.a})`],
+          ["Tu conclus que le résultat est positif", "Conclus : le résultat est positif", "positi|pas (un nombre |un resultat )?negati|jamais negati|(plus grand que|superieur a) (0|zero)"],
+        ],
+        `${calcul(p)} En divisant 1 par ${nb(val(p))}, on obtient un nombre positif.`,
+        `[−-] ?(${val(p)}|${p.a * p.n})(?!\\d)|(resultat|nombre|reponse) (est )?negati`,
       ),
   },
 };
@@ -198,7 +205,6 @@ const G8: Gabarit<P & { dit: "valeur" | "produit" }> = {
         k: "dialogue",
         interactif: true,
         titre: "Aide Gribouille",
-        invitation: "Gribouille a un doute sur son calcul. Touche « C'est parti ».",
         repliques: [
           { qui: "prof", texte: `Gribouille, combien vaut ${pw(a, -n)} ?` },
           { qui: "gribouille", texte: dit === "valeur" ? `Il y a un signe moins, donc ${pw(a, -n)} = ${oppose(val(t))} !` : `${a} fois ${MOINS}${n}, donc ${pw(a, -n)} = ${oppose(a * n)} !` },

@@ -1,7 +1,13 @@
 import type { Etape } from "../types";
 import { GABARITS_N2 } from "./gabarits-n2";
 import { GABARITS_N3 } from "./gabarits-n3";
-import { C, E, grille, melange, nb, pieges, qcm, type P } from "./outils";
+import { GABARITS_N4 } from "./gabarits-n4";
+import { GABARITS_N5 } from "./gabarits-n5";
+import { GABARITS_N6 } from "./gabarits-n6";
+import { GABARITS_N7 } from "./gabarits-n7";
+import { GABARITS_N8 } from "./gabarits-n8";
+import { GABARITS_EXAMEN } from "./gabarits-examen";
+import { C, calcule, E, grille, melange, nb, pieges, qcm, type P } from "./outils";
 import type { Gabarit, GabaritId } from "./types";
 
 // Gabarits de la notion N1, « le sens de a^n ». Tirages finis : chacun peut être vérifié.
@@ -59,6 +65,7 @@ const G1: Gabarit<P> = {
         { ok: `Tu indiques ${p.n} facteurs`, manque: `Indique qu'il y a ${p.n} facteurs`, re: `${p.n} (facteurs|fois)|${["", "", "deux", "trois", "quatre", "cinq"][p.n]} (facteurs|fois)|${Array(p.n).fill(p.a).join(" ?(x|×|\\*) ?")}` },
       ],
       suggestion: `${pw(p)}, c'est ${produit(p.a, p.n)} : ${p.n} facteurs égaux à ${p.a}.`,
+      erreur: `${p.a} ?(\\+|plus) ?${p.a}|addition|${calcule(p.a, "x|×|\\*|fois", p.n)}`,
     }),
   },
 };
@@ -106,7 +113,11 @@ const G3: Gabarit<P> = {
       phrase: [`${pw(p)} a pour base `, " et pour exposant ", ""],
       mots: melange([String(p.a), String(p.n), String(p.a * p.n)], alea),
       attendus: [String(p.a), String(p.n)],
-      pieges: { [p.a * p.n]: `${p.a * p.n} n'apparaît pas dans ${pw(p)}.` },
+      pieges: {
+        [p.a]: `${p.a} est le nombre répété : c'est la base.`,
+        [p.n]: `${p.n} compte les facteurs : c'est l'exposant.`,
+        [p.a * p.n]: `${p.a * p.n} n'apparaît pas dans ${pw(p)}.`,
+      },
       explication: `La base ${p.a} est le nombre répété, l'exposant ${p.n} compte les facteurs.`,
       indice: "La base est en bas, l'exposant en haut à droite.",
     }),
@@ -170,7 +181,6 @@ const G5: Gabarit<P> = {
         k: "dialogue",
         interactif: true,
         titre: "Aide Gribouille",
-        invitation: "Gribouille a un doute sur son écriture. Touche « C'est parti ».",
         repliques: [
           { qui: "gribouille", texte: `Rainette, j'ai écrit : ${produit(p.a, p.n)} = ${pw({ a: p.n, n: p.a })}. C'est bon ?` },
           {
@@ -248,7 +258,7 @@ const G8: Gabarit<P> = {
       exposant: true,
       attendu: p.n,
       pieges: pieges(p.n, [
-        [p.n - 1, `Avec ${p.n - 1}, on obtient ${nb(p.a ** (p.n - 1))} : il manque un facteur.`],
+        [p.n - 1, p.n === 2 ? `Un seul facteur ${p.a} donne ${p.a} : il en manque un.` : `Avec ${p.n - 1}, on obtient ${nb(p.a ** (p.n - 1))} : il manque un facteur.`],
         [p.n + 1, `Avec ${p.n + 1}, on obtient ${nb(p.a ** (p.n + 1))} : il y a un facteur de trop.`],
       ]),
       explication: `${produit(p.a, p.n)} = ${nb(val(p))} : ${p.n} facteurs.`,
@@ -379,29 +389,7 @@ const G12: Gabarit<P> = {
   couples: (p) => [id(p)],
   exposant: (p) => p.n,
   formats: {
-    nombre: (p) => nombreDe(p, `Calcule « ${p.a} au ${p.n === 2 ? "carré" : "cube"} »`, [`${p.a} au ${p.n === 2 ? "carré" : "cube"} = `, ""]),
-  },
-};
-
-const G13: Gabarit<P> = {
-  libelle: "Calculer une puissance de 10",
-  tirages: () => grille(10, 10, 2, 6),
-  cle: id,
-  couples: (p) => [id(p)],
-  formats: {
-    nombre: (p) => ({
-      k: "nombre",
-      titre: "Calcule",
-      phrase: [`${pw(p)} = `, ""],
-      attendu: val(p),
-      pieges: pieges(val(p), [
-        [10 * p.n, MULTIPLIE],
-        [10 + p.n, REPETE],
-        [10 ** (p.n - 1), "Il manque un facteur 10."],
-        [10 ** (p.n + 1), "Il y a un facteur 10 de trop."],
-      ]),
-      explication: `${pw(p)} = ${produit(10, p.n)} = ${nb(val(p))}.`,
-    }),
+    nombre: (p) => nombreDe(p, "Calcule", [`${p.a} au ${p.n === 2 ? "carré" : "cube"} = `, ""]),
   },
 };
 
@@ -458,7 +446,10 @@ const P2 = probleme(
   }),
 );
 
-const P3 = probleme("Problème : des groupes dans des groupes", () => grille(2, 9, 3, 3), "Les billes", ({ a }) => ({
+/** Cubes, sans 3 : 3 × 3 = 3², deux pièges différents donneraient le même nombre. */
+const TROIS = () => grille(2, 9, 3, 3, (p) => p.a !== 3);
+
+const P3 = probleme("Problème : des groupes dans des groupes", () => TROIS(), "Les billes", ({ a }) => ({
   enonce: `**${a} coffres** contiennent chacun **${a} sacs** de **${a} billes**. Combien y a-t-il de billes ?`,
   unite: "billes",
   dessin: { k: "coffres", n: a },
@@ -468,7 +459,7 @@ const P3 = probleme("Problème : des groupes dans des groupes", () => grille(2, 
   ],
 }));
 
-const P4 = probleme("Problème : le volume d'un cube", () => grille(2, 9, 3, 3), "Le grand cube", ({ a }) => ({
+const P4 = probleme("Problème : le volume d'un cube", () => TROIS(), "Le grand cube", ({ a }) => ({
   enonce: `Un grand cube a **${a} petits cubes** sur chaque arête. Combien de petits cubes contient-il ?`,
   unite: "petits cubes",
   dessin: { k: "cube", arete: a },
@@ -478,4 +469,4 @@ const P4 = probleme("Problème : le volume d'un cube", () => grille(2, 9, 3, 3),
   ],
 }));
 
-export const GABARITS = { G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, P1, P2, P3, P4, ...GABARITS_N2, ...GABARITS_N3 } as unknown as Record<GabaritId, Gabarit>;
+export const GABARITS = { G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, P1, P2, P3, P4, ...GABARITS_N2, ...GABARITS_N3, ...GABARITS_N4, ...GABARITS_N5, ...GABARITS_N6, ...GABARITS_N7, ...GABARITS_N8, ...GABARITS_EXAMEN } as unknown as Record<GabaritId, Gabarit>;

@@ -10,27 +10,35 @@ import { Button, Footer, Icons, LanternIcon, Rich, Tag } from "../ui";
 
 const MAX = 200;
 
-export type Analyse = { score: number; criteres: { ok: boolean; texte: string }[]; verdict: string; suggestion: string; source: "ia" | "local" };
+export type Analyse = { score: number; /** La réponse contient une erreur : 1 lueur au plus. */ erreur: boolean; criteres: { ok: boolean; texte: string }[]; verdict: string; suggestion: string; source: "ia" | "local" };
 
+const ERREUR = "Attention, il y a une erreur dans ta réponse. Compare avec la mienne.";
 const VERDICTS = ["On y retourne ensemble ?", "C'est un bon début !", "Tu as compris l'idée !", "Parfait !"];
 
-function build(q: QuestionOuverte, oks: boolean[], source: Analyse["source"]): Analyse {
-  const score = oks.filter(Boolean).length;
+function build(q: QuestionOuverte, oks: boolean[], erreur: boolean, source: Analyse["source"]): Analyse {
+  const score = Math.min(oks.filter(Boolean).length, erreur ? 1 : 3);
   return {
     score,
+    erreur,
     criteres: q.criteres.map((c, i) => ({ ok: oks[i], texte: oks[i] ? c.ok : c.manque })),
-    verdict: VERDICTS[Math.min(3, score)],
+    verdict: erreur ? ERREUR : VERDICTS[score],
     suggestion: q.suggestion,
     source,
   };
 }
 
+/** Point acquis dans une évaluation : 2 critères sur 3, dont le raisonnement (le premier), et aucune erreur. */
+export const reussie = (a: Analyse) => !a.erreur && a.score >= 2 && a.criteres[0].ok;
+
 /** Repli sans IA : critères testés par mots-clés. */
 function analyseLocale(q: QuestionOuverte, answer: string): Analyse {
   const text = answer.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // « 5 × 5 × 5, et non 5 + 5 + 5 » est juste : on retire ce que l'élève nie.
+  const affirme = text.replace(/\b(et non|au lieu de|pas|jamais|ni)\b[^.;:!?]*/g, " ");
   return build(
     q,
     q.criteres.map((c) => new RegExp(c.re, "i").test(text)),
+    !!q.erreur && new RegExp(q.erreur, "i").test(affirme),
     "local",
   );
 }
@@ -49,10 +57,10 @@ export async function analyser(q: QuestionOuverte, answer: string): Promise<Anal
       reponse: answer.slice(0, MAX),
     });
     if (!res.ok) throw new Error(String(res.status));
-    const data = (await res.json()) as { criteres?: unknown };
+    const data = (await res.json()) as { criteres?: unknown; erreur?: unknown };
     const oks = data.criteres;
     if (!Array.isArray(oks) || oks.length !== q.criteres.length || !oks.every((b) => typeof b === "boolean")) throw new Error("format");
-    return build(q, oks as boolean[], "ia");
+    return build(q, oks as boolean[], data.erreur === true, "ia");
   } catch {
     return analyseLocale(q, answer);
   }

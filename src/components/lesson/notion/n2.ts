@@ -1,12 +1,9 @@
-import type { Etape } from "../types";
-import type { Format, GabaritId, Notion, Source } from "./types";
+import { dm, fixe, g, rappel } from "./fabrique";
+import type { Notion, Source } from "./types";
 
 // MATH · 3ème · Calculs numériques · Notion N2 « les exposants 1 et 0 ».
 // Spec : docs/cours/3eme/maths/calculs-numeriques/N2-exposants-1-et-0.md
 // Contenu provisoire, à faire relire par un enseignant.
-
-const fixe = (etape: Etape): Source => ({ source: "fixe", etape });
-const g = (gabarit: GabaritId, format: Format): Source => ({ source: "genere", gabarit, format });
 
 const VAUT_1 = "Celle-ci vaut 1, comme deux autres. Cherche celle qui vaut autre chose.";
 
@@ -15,7 +12,6 @@ const cours: Source[] = [
     k: "dialogue",
     interactif: false,
     titre: "Remonter le temps",
-    invitation: "Gribouille est de retour à la mare de Rainette… Touche « Lire l'histoire ».",
     repliques: [
       { qui: "gribouille", texte: "Rainette, tes nénuphars doublent toujours chaque jour ?" },
       { qui: "prof", texte: "Oui ! Après 3 jours, j'en avais 2^3, c'est-à-dire 8." },
@@ -86,20 +82,19 @@ const cours: Source[] = [
     k: "dialogue",
     interactif: true,
     titre: "Aide Gribouille",
-    invitation: "Rainette pose une question à Gribouille… Touche « C'est parti ».",
     repliques: [
-      { qui: "prof", texte: "À toi, Gribouille : combien vaut 5^0 ?" },
-      { qui: "gribouille", texte: "Zéro facteur, donc zéro. 5^0 = 0 !" },
+      { qui: "prof", texte: "À toi, Gribouille : combien vaut 9^0 ?" },
+      { qui: "gribouille", texte: "Zéro facteur, donc zéro. 9^0 = 0 !" },
       {
         qui: "question",
-        texte: "Aide Gribouille : combien vaut 5^0 ?",
-        options: ["0", "1", "5"],
+        texte: "Aide Gribouille : combien vaut 9^0 ?",
+        options: ["0", "1", "9"],
         bonne: 1,
         ok: "Oui ! Un nombre non nul à la puissance 0 vaut 1.",
         ko: "Un nombre non nul à la puissance 0 vaut 1.",
-        kos: ["Avant 5^1 = 5, on divise encore par 5 : 5 ÷ 5 ne fait pas 0.", "", "5, c'est 5^1 : un facteur. Avec l'exposant 0, il n'y en a plus."],
+        kos: ["Pour passer de 9^1 à 9^0, on divise par 9 : 9 ÷ 9 ne fait pas 0.", "", "9, c'est 9^1 : un facteur. Avec l'exposant 0, il n'y en a plus."],
       },
-      { qui: "gribouille", texte: "25, puis 5, puis 1 : on divise par 5 à chaque fois. J'ai compris !", humeur: "contente" },
+      { qui: "gribouille", texte: "81, puis 9, puis 1 : on divise par 9 à chaque fois. J'ai compris !", humeur: "contente" },
     ],
   }),
   fixe({
@@ -141,6 +136,7 @@ const cours: Source[] = [
         { ok: "Tu conclus que le résultat est 1", manque: "Conclus : le résultat est 1", re: "= ?1(?!\\d)|(donne|vaut|fait|reste|obtient|trouve|avait) (egal a )?(deja )?(1(?!\\d)|un\\b)|(1|un|seul) nenuphar" },
       ],
       suggestion: "2^1 = 2. Pour passer à 2^0, on divise par 2 : 2 ÷ 2 = 1. C'est le nénuphar du départ !",
+      erreur: "(=|vaut|donne|fait|est|obtient) ?(egal a )?(0(?![\\d.,])|zero)",
     },
   }),
   fixe({
@@ -180,6 +176,23 @@ export const N2: Notion = {
         fixe({ k: "bilan", points: ["Exposant 1 : le nombre lui-même.", "Exposant 0 : toujours 1, si le nombre n'est pas nul.", "L'exposant 0 ne donne jamais 0."] }),
       ],
     },
+    rappel(
+      "Quelques défis sur le sens de a puissance n, vu juste avant.",
+      [g("G3", "trous"), g("G5", "vraiFaux"), g("G7", "nombre"), g("G6", "qcm"), g("G8", "nombre"), g("G10", "qcm")],
+      ["Pour n entier au moins égal à 2, a^n est le produit de n facteurs égaux à a.", "En général, a^n n'est pas égal à a × n.", "Échanger la base et l'exposant change presque toujours le résultat."],
+    ),
+    dm([
+      g("G2", "trous"),
+      g("G7", "nombre"),
+      g("G8", "nombre"),
+      g("G9", "nombre"),
+      g("G10", "qcm"),
+      g(["P1", "P2"], "probleme"),
+      g("N2-G6", "trous"),
+      g("N2-G3", "nombre"),
+      g("N2-G8", "ordre"),
+      g("N2-G2", "ouverte"),
+    ]),
     {
       type: "controle",
       titre: "Contrôle sur 10",

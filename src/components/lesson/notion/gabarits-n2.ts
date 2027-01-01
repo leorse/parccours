@@ -1,4 +1,4 @@
-import { melange, nb, pieges, qcm } from "./outils";
+import { melange, nb, ouverte, pieges, qcm } from "./outils";
 import type { Gabarit } from "./types";
 
 // Gabarits de la notion N2, « les exposants 1 et 0 ». Tirages finis : chacun peut être vérifié.
@@ -41,6 +41,17 @@ const G2: Gabarit<A> = {
   formats: {
     qcm: ({ a }, alea) => qcm(`${pw(a, 0)} = ?`, "1", fausses0(a).map(([v, m]) => [fr(v), m]), explication0(a), alea, { grille: true }),
     nombre: ({ a }) => ({ k: "nombre", titre: "Calcule", phrase: [`${pw(a, 0)} = `, ""], attendu: 1, pieges: pieges(1, fausses0(a)), explication: explication0(a), indice: `Pars de ${pw(a, 1)} = ${fr(a)}, puis divise par ${fr(a)}.` }),
+    ouverte: ({ a }) =>
+      ouverte(
+        `Pourquoi ${pw(a, 0)} est-il égal à 1, et pas à 0 ?`,
+        [
+          [`Tu parles de diviser par ${fr(a)}, ou du nénuphar de départ`, `Parle de diviser par ${fr(a)}, ou du nénuphar de départ`, "divis|÷|nenuphar"],
+          [`Tu pars de ${pw(a, 1)} = ${fr(a)}, ou du jour 0`, `Pars de ${pw(a, 1)} = ${fr(a)}, ou du jour 0`, `depart|debut|jour 0|0 jour|\\^ ?1|puissance 1|exposant 1|${fr(a)} ?(÷|/|:|divise)`],
+          ["Tu conclus que le résultat est 1", "Conclus : le résultat est 1", "= ?1(?!\\d)|(donne|vaut|fait|reste|obtient|trouve) (egal a )?(1(?!\\d)|un\\b)"],
+        ],
+        `${pw(a, 1)} = ${fr(a)}. Pour passer à ${pw(a, 0)}, on divise par ${fr(a)} : ${fr(a)} ÷ ${fr(a)} = 1.`,
+        "(=|vaut|donne|fait|est|obtient) ?(egal a )?(0(?![\\d.,])|zero)",
+      ),
   },
 };
 
@@ -162,7 +173,6 @@ const G7: Gabarit<{ a: number; dit: number }> = {
         k: "dialogue",
         interactif: true,
         titre: "Aide Gribouille",
-        invitation: "Gribouille a un doute sur son calcul. Touche « C'est parti ».",
         repliques: [
           { qui: "prof", texte: `Gribouille, combien vaut ${pw(a, 0)} ?` },
           { qui: "gribouille", texte: dit === 0 ? `Zéro facteur, donc ${pw(a, 0)} = 0 !` : `L'exposant 0 ne change rien, donc ${pw(a, 0)} = ${a} !` },

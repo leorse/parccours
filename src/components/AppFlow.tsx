@@ -12,6 +12,7 @@ import { ExamFlow } from "./exam/ExamFlow";
 import { Evaluation } from "./evaluation/Evaluation";
 import { getReverbere } from "./lesson/notion";
 import { NotionLesson } from "./lesson/notion/NotionLesson";
+import { estEvaluation } from "./evaluation/lueurs";
 import { bestReward, ETOILES, LIGHTS } from "./exam/rewards";
 import { chapterKey, getExam, getLesson } from "./lesson/content";
 import { parkKey } from "./park/data";
@@ -242,7 +243,7 @@ function Screen({ state, setState, statut }: { state: State; setState: (s: State
       const rev = getReverbere(key, index);
       if (!rev) return zoomed(<LessonScreen key={`${key}/${index}`} lecon={getLesson(key, index, courseTitle)} {...screen} />);
       const { notion, reverbere } = rev;
-      if (reverbere.type === "dm" || reverbere.type === "controle") {
+      if (estEvaluation(reverbere.type)) {
         return zoomed(<Evaluation key={`${key}/${index}`} parkKey={key} index={index} notion={notion} reverbere={reverbere} ground={info.ground} label={screen.label} onExit={backToPark} />);
       }
       return zoomed(<NotionLesson key={`${key}/${index}`} id={`${key}/${index}`} notion={notion} reverbere={{ ...reverbere, type: reverbere.type }} {...screen} />);

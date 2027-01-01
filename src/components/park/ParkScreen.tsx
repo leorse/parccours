@@ -123,6 +123,7 @@ export function ParkScreen({ parkKey, ground, arriveDir, onBack, seen, onSelectL
   // Réverbères et décor triés de haut en bas : ce qui est plus bas passe devant.
   const sprites: Sprite[] = [
     ...scene.decor,
+    ...scene.panneaux,
     ...sideDecor,
     ...scene.lamps.map((l) => ({
       x: l.x,

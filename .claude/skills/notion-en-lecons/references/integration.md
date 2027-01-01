@@ -20,7 +20,7 @@ Le code fait foi : si la spec demande quelque chose d'incohérent avec lui, corr
 - **Identifiants de gabarits.** Ceux de N1 sont `G1`…`G13`, `P1`…`P4`, dans un registre unique `GABARITS`, et la progression de l'élève (`vus`) est indexée par ces identifiants. Une nouvelle notion utilise donc des identifiants préfixés (`N2-G1`) : élargir le type `GabaritId`, et mettre ses gabarits dans leur propre fichier ajouté à `GABARITS`. Ne pas renommer ceux de N1, la progression enregistrée serait perdue. Pas de « : » dans un identifiant (séparateur des clés).
 - **Ordre des notions dans un parc.** La progression compte les réverbères par position : ajouter une notion **à la fin** du parc. En insérer une au milieu décalerait les réverbères déjà allumés ; le signaler avant de le faire.
 - **Parc partagé.** Si l'utilisateur veut la notion dans plusieurs parcs, l'ajouter à chacun dans `PARCS_NOTIONS`.
-- `/dev/lecons?n=<i>` ne prévisualise que N1 : l'étendre pour la nouvelle notion si utile.
+- `/dev/lecons` liste tout le contenu rédigé, avec les réponses et les critères des questions IA. Une notion ajoutée à `PARCS_NOTIONS` y apparaît toute seule.
 
 ## Ce que le code ne sait pas encore faire
 

@@ -44,7 +44,7 @@ Dans l'ordre où elles ont été formulées :
 11. **Deux types de dialogue** :
     - **à lire seulement** (ils ouvrent une leçon) ;
     - **interactifs en plein cours**.
-12. **Les dialogues et les monologues sont vides au départ** : les répliques apparaissent au fur et à mesure.
+12. **Les dialogues et les monologues se lancent dès l'arrivée** : la première réplique est déjà là, les suivantes apparaissent au fur et à mesure.
 13. Une version **Histoire (Seconde Guerre mondiale)**, **sobre**, avec **un autre ami que Noisette**.
 14. Les leçons maquettées sont trop **expéditives**. En vrai, il faudra :
     - une leçon rien que pour le début d'un chapitre ;
@@ -152,7 +152,7 @@ Dans l'ordre où elles ont été formulées :
 - En dessous, des bulles façon messagerie :
   - l'ami (le prof) à gauche, sur fond jaune ;
   - Gribouille à droite, sur fond blanc.
-- **Démarre vide** : une invitation, puis le bouton **LIRE L'HISTOIRE**. Une réplique s'ajoute à chaque **SUITE**.
+- **Démarre tout de suite** : la première réplique est affichée dès l'arrivée, sans bouton de lancement. Une réplique s'ajoute à chaque **SUITE**.
 - **←** retire la dernière réplique.
 - La dernière réplique annonce le sujet de la leçon, puis vient **COMMENCER LA LEÇON** ou **CONTINUER**.
 - Gribouille change d'humeur (pensive, puis contente) une fois que le prof a donné la réponse.
@@ -164,12 +164,12 @@ Dans l'ordre où elles ont été formulées :
 - **SUITE est bloqué** tant que l'élève n'a pas répondu (bouton « AIDE GRIBOUILLE »).
 - Le retour s'affiche dans la carte, en vert ou en orange.
 - **←** annule aussi la réponse si l'on revient avant la question.
-- **Démarre vide** (« C'EST PARTI »).
+- **Démarre tout de suite**, sur la première réplique.
 - Le scénario type : l'ami interroge Gribouille, qui se trompe ou se bloque, et **l'élève l'aide** (« Aide Gribouille »).
 
 ### 5.4 Monologue « Rainette fait le point » (en plein cours)
 - Le prof en grand, avec un bouton **Écouter** (synthèse vocale à prévoir).
-- **Démarre vide**. Le bouton **ÉCOUTER RAINETTE** fait apparaître les bulles une par une avec SUITE, puis **À MOI DE JOUER**.
+- **Démarre tout de suite** : la première bulle est affichée dès l'arrivée, les autres viennent une par une avec SUITE, puis **À MOI DE JOUER**.
 - Il enchaîne sur une **question ouverte**.
 
 ### 5.5 Question ouverte analysée par l'IA
@@ -453,8 +453,8 @@ type Lecon = {
 
 type Etape =
   | { k: "carte"; tag: "NOTION" | "EXEMPLE" | "MÉTHODE" | "FRISE"; titre: string; bulle?: Bulle; corps: Bloc[]; ton?: Ton }
-  | { k: "dialogue"; interactif: boolean; repliques: Replique[] }          // démarre vide
-  | { k: "monologue"; bulles: string[]; suite?: QuestionOuverte }          // démarre vide
+  | { k: "dialogue"; interactif: boolean; repliques: Replique[] }          // démarre sur la 1re réplique
+  | { k: "monologue"; bulles: string[]; suite?: QuestionOuverte }          // démarre sur la 1re bulle
   | { k: "qcm"; enonce: string; phrase?: string; options: Option[]; bonne: number; ton?: Ton }
   | { k: "trous"; phrase: string[]; mots: string[]; attendus: string[] }
   | { k: "ordre"; items: { id: string; texte: string; date?: string }[]; ordre: string[] }

@@ -30,7 +30,10 @@ export type Critere = {
 
 export type QuestionOuverte = {
   question: string;
+  /** Le premier est le raisonnement attendu : sans lui, la question n'est pas réussie dans un DM ou un contrôle. */
   criteres: Critere[];
+  /** Repli par mots-clés : réponse qui contredit le cours (les négations, « et non 5 + 5 », sont ignorées). */
+  erreur?: string;
   suggestion: string;
 };
 
@@ -70,8 +73,6 @@ export type Etape = (
       k: "dialogue";
       interactif: boolean;
       titre: string;
-      /** Invitation affichée quand le dialogue est encore vide. */
-      invitation: string;
       repliques: Replique[];
     }
   | { k: "monologue"; bulles: Rich[]; suite?: QuestionOuverte }

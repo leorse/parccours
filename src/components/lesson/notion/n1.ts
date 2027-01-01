@@ -8,14 +8,13 @@ const fixe = (etape: Etape): Source => ({ source: "fixe", etape });
 const g = (gabarit: GabaritId | GabaritId[], format: Format, n?: 2 | 3): Source => ({ source: "genere", gabarit, format, n });
 
 const MULTIPLIE = "L'exposant compte les facteurs, on ne multiplie pas par lui.";
-const EGALE = "Celle-ci vaut bien 16. Cherche celle qui vaut autre chose.";
+const EGALE = "Celle-ci vaut bien 27. Cherche celle qui vaut autre chose.";
 
 const cours: Source[] = [
   fixe({
     k: "dialogue",
     interactif: false,
     titre: "L'histoire des nénuphars",
-    invitation: "Gribouille arrive au bord de la mare de Rainette… Touche « Lire l'histoire ».",
     repliques: [
       { qui: "gribouille", texte: "Rainette, il paraît que tes nénuphars sont un peu magiques ?" },
       { qui: "prof", texte: "Presque ! Leur nombre double chaque jour. Aujourd'hui, j'en ai un seul." },
@@ -88,12 +87,11 @@ const cours: Source[] = [
     k: "dialogue",
     interactif: true,
     titre: "Aide Gribouille",
-    invitation: "Rainette pose une question à Gribouille… Touche « C'est parti ».",
     repliques: [
-      { qui: "prof", texte: "À toi, Gribouille : combien vaut 3^4 ?" },
-      { qui: "gribouille", texte: "3^4, c'est 3 × 4, donc 12 !" },
-      { qui: "question", texte: "Aide Gribouille : combien vaut 3^4 ?", options: ["12", "81"], bonne: 1, ok: "Oui ! Quatre facteurs égaux à 3.", ko: MULTIPLIE },
-      { qui: "gribouille", texte: "3 × 3 × 3 × 3 = 81. J'ai compris !", humeur: "contente" },
+      { qui: "prof", texte: "À toi, Gribouille : combien vaut 4^3 ?" },
+      { qui: "gribouille", texte: "4^3, c'est 4 × 3, donc 12 !" },
+      { qui: "question", texte: "Aide Gribouille : combien vaut 4^3 ?", options: ["12", "64"], bonne: 1, ok: "Oui ! Trois facteurs égaux à 4.", ko: MULTIPLIE },
+      { qui: "gribouille", texte: "4 × 4 × 4 = 64. J'ai compris !", humeur: "contente" },
     ],
   }),
   fixe({
@@ -108,13 +106,13 @@ const cours: Source[] = [
     tag: "L'intrus",
     enonce: "Trouve l'intrus",
     options: [
-      { texte: "2^4", pourquoi: EGALE },
-      { texte: "4^2", pourquoi: EGALE },
-      { texte: "2 × 2 × 2 × 2", pourquoi: EGALE },
-      { texte: "2 × 4" },
+      { texte: "3^3", pourquoi: EGALE },
+      { texte: "27", pourquoi: EGALE },
+      { texte: "3 × 3 × 3", pourquoi: EGALE },
+      { texte: "3 × 3" },
     ],
     bonne: 3,
-    explication: "2 × 4 = 8, alors que les trois autres valent 16.",
+    explication: "3 × 3 = 9, alors que les trois autres valent 27.",
   }),
   fixe({
     k: "monologue",
@@ -127,11 +125,12 @@ const cours: Source[] = [
         { ok: "Tu indiques 3 facteurs", manque: "Indique qu'il y a 3 facteurs", re: "(3|trois) (facteurs|fois)|5 ?(x|×|\\*) ?5 ?(x|×|\\*) ?5" },
       ],
       suggestion: "5^3, c'est 5 × 5 × 5 : trois facteurs égaux à 5.",
+      erreur: "5 ?(\\+|plus) ?5|addition|(?<![\\d^])5 ?(x|×|\\*|fois) ?3(?!\\d)",
     },
   }),
   fixe({
     k: "bilan",
-    points: ["a^n est le produit de n facteurs égaux à a.", "a est la **base**, n est l'**exposant**.", "a^2 se lit « a au carré », a^3 « a au cube ».", "2^3 vaut **8**, et non 6."],
+    points: ["Pour n entier au moins égal à 2, a^n est le produit de n facteurs égaux à a.", "a est la **base**, n est l'**exposant**.", "a^2 se lit « a au carré », a^3 « a au cube ».", "2^3 vaut **8**, et non 6."],
   }),
 ];
 
@@ -181,7 +180,7 @@ export const N1: Notion = {
         g("G10", "qcm"),
         g("G11", "ordre"),
         g("G10", "monologue"),
-        fixe({ k: "bilan", points: ["Pour calculer a^n, on multiplie n facteurs égaux à a.", "a^n n'est pas égal à a × n.", "a^n et n^a sont en général différents."] }),
+        fixe({ k: "bilan", points: ["Pour calculer a^n, on multiplie n facteurs égaux à a.", "En général, a^n n'est pas égal à a × n.", "a^n et n^{a} sont en général différents."] }),
       ],
     },
     {
@@ -209,7 +208,7 @@ export const N1: Notion = {
         g("G2", "trous"),
         g("G3", "trous"),
         g("G7", "nombre"),
-        g("G7", "nombre"),
+        g("G12", "nombre"),
         g("G8", "nombre"),
         g("G11", "ordre"),
         g(["P1", "P2"], "probleme"),
@@ -230,7 +229,7 @@ export const N1: Notion = {
         g("G7", "nombre"),
         g("G7", "nombre"),
         g("G12", "nombre"),
-        g("G13", "nombre"),
+        g("G8", "nombre"),
         g("G9", "nombre"),
         g("G10", "qcm"),
         g("P4", "probleme"),

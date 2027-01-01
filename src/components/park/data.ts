@@ -8,6 +8,8 @@ export type ParkData = {
   parts: number[];
   /** Leçons déjà vues, dans l'ordre ; la suivante est la seule sélectionnable. */
   seen: number;
+  /** Titre de chaque partie, pour un parc de notions. */
+  titres?: string[];
 };
 
 export function hash(text: string) {
@@ -27,5 +29,5 @@ export function getPark(key: string, seen: number): ParkData {
   // Un parc de notions a exactement ses réverbères : une partie par notion.
   const parts = PARCS_NOTIONS[key]?.map((n) => n.reverberes.length) ?? Array.from({ length: 2 + Math.floor(rand() * 2) }, () => 3 + Math.floor(rand() * 3));
   const total = parts.reduce((a, b) => a + b, 0);
-  return { parts, seen: Math.min(seen, total) };
+  return { parts, seen: Math.min(seen, total), titres: PARCS_NOTIONS[key]?.map((n) => n.titre) };
 }

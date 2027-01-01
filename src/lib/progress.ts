@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { gain, SEUILS_10 } from "@/components/evaluation/lueurs";
+import { gain, PALIERS, type Sur } from "@/components/evaluation/lueurs";
 import type { NiveauExamen } from "@/components/lesson/types";
 import { oublierCle } from "./cleApi";
 
@@ -20,9 +20,9 @@ export type Progress = {
   missed: string[];
   /** Gabarit ("G7") → valeurs déjà vues, de la plus ancienne à la plus récente. */
   vus: Record<string, string[]>;
-  /** Clé du réverbère ("math/3ème/1/0/4") → record d'un DM ou d'un contrôle sur 10. */
+  /** Clé du réverbère ("math/3ème/1/0/4") → record d'un DM, d'un contrôle ou d'un examen. */
   records: Record<string, Record10>;
-  /** Clé du réverbère → dernier essai de DM (en cours, ou rendu). */
+  /** Clé du réverbère → dernier essai de DM ou d'examen (en cours, ou rendu). */
   dm: Record<string, EssaiDM>;
   /** Dernier parc visité : le bouton « parc » de la barre y ramène. */
   dernierParc?: DernierParc;
@@ -271,13 +271,13 @@ export function sauverDM(key: string, essai: Omit<EssaiDM, "maj">) {
   save({ ...cur, dm: { ...cur.dm, [key]: { ...essai, maj: Date.now() } } });
 }
 
-/** DM rendu ou contrôle terminé : le réverbère garde sa meilleure lumière. */
-export function terminerEvaluation(parkKey: string, index: number, note: number, lumiere: number) {
+/** DM rendu, contrôle ou examen terminé : le réverbère garde sa meilleure lumière. */
+export function terminerEvaluation(parkKey: string, index: number, note: number, lumiere: number, sur: Sur) {
   const cur = getProgress();
   const key = `${parkKey}/${index}`;
   const record = cur.records[key];
   const avant = record?.meilleur ?? null;
-  const gagne = gain(lumiere, avant);
+  const gagne = gain(lumiere, avant, sur);
   const essai = cur.dm[key];
   save({
     ...cur,
@@ -296,7 +296,7 @@ export function terminerEvaluation(parkKey: string, index: number, note: number,
  * pour une leçon ordinaire, 0 = éteint, 1 = allumé. Éteindre le réverbère i éteint aussi les suivants
  * (la progression d'un parc est une suite). Les lueurs déjà gagnées ne sont pas retirées.
  */
-export function debugFixerReverbere(parkKey: string, index: number, lumiere: number, evaluation: boolean) {
+export function debugFixerReverbere(parkKey: string, index: number, lumiere: number, sur: Sur | null) {
   const cur = getProgress();
   const key = `${parkKey}/${index}`;
   const records = { ...cur.records };
@@ -308,7 +308,7 @@ export function debugFixerReverbere(parkKey: string, index: number, lumiere: num
     seen = Math.min(seen, index);
   } else {
     seen = Math.max(seen, index + 1);
-    if (evaluation) records[key] = { meilleur: lumiere, note: SEUILS_10[lumiere - 1], essais: Math.max(records[key]?.essais ?? 0, 1) };
+    if (sur) records[key] = { meilleur: lumiere, note: PALIERS[sur][lumiere - 1], essais: Math.max(records[key]?.essais ?? 0, 1) };
   }
   save({ ...cur, seen: { ...cur.seen, [parkKey]: seen }, records, dm });
 }

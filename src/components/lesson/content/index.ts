@@ -45,6 +45,11 @@ export function aDesLecons(parkKey: string) {
   return !!LECONS[parkKey]?.length;
 }
 
+/** Leçons rédigées d'un parc, dans l'ordre des réverbères. */
+export function getLecons(parkKey: string): Lecon[] {
+  return LECONS[parkKey] ?? [];
+}
+
 export function getLesson(parkKey: string, index: number, coursTitre: string): Lecon {
   return LECONS[parkKey]?.[index] ?? bientot(parkKey, index, coursTitre);
 }

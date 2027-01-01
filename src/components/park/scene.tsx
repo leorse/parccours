@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { mulberry32, round } from "../space/sky";
 import type { landPalette } from "../space/color";
 import { getPark, hash } from "./data";
+import { wrap } from "../space/text";
 import { Birch, Bush, ConeTree, PARK_OUTLINE, RoundTree, Tuft, type LampState } from "../space/decor";
 
 // Géométrie et décor du parc, partagés par l'écran du parc et son gros plan sur un réverbère.
@@ -19,6 +20,8 @@ const SPACING = 125; // entre deux leçons d'une même partie
 // (≈ 82 de haut) monte vers la rivière et ne doit pas toucher le pont (62 de demi-longueur).
 const RIVER_GAP_BELOW = 150;
 const RIVER_GAP_ABOVE = 85;
+const PANNEAU_GAP = 55; // place du panneau entre la rivière et la première leçon d'une notion
+const PANNEAU_BAS = 58; // du réverbère au milieu de son panneau, situé juste avant lui
 const BOTTOM_PAD = 120;
 const TOP_PAD = 150;
 const EXAM_GAP = 150; // entre la dernière leçon et le grand réverbère du chapitre
@@ -110,10 +113,32 @@ export function Bridge({ x, y, angle }: { x: number; y: number; angle: number })
 }
 
 
+/** Panneau de bois en travers du sentier : le titre de la notion qui commence. */
+function Panneau({ y, titre }: { y: number; titre: string }) {
+  const lignes = wrap(titre.replace("^n", "ⁿ"), 30);
+  const w = Math.max(...lignes.map((l) => l.length)) * 8.4 + 34;
+  const h = lignes.length * 18 + 14;
+  return (
+    <g stroke={OUTLINE} strokeWidth="2.5" strokeLinejoin="round">
+      {[-1, 1].map((c) => (
+        <rect key={c} x={200 + c * (w / 2 - 22) - 4} y={y} width="8" height={h / 2 + 15} rx="2" fill="#8f5f36" />
+      ))}
+      <rect x={200 - w / 2} y={y - h / 2} width={w} height={h} rx="9" fill="#f3dcb0" />
+      <text textAnchor="middle" fontSize="15" fontWeight="600" fill={OUTLINE} stroke="none" style={{ fontFamily: "var(--font-fredoka), sans-serif" }}>
+        {lignes.map((l, i) => (
+          <tspan key={i} x="200" y={y + 5 + (i - (lignes.length - 1) / 2) * 18}>
+            {`${l} `}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
+
 /** Sentier, réverbères, rivières et décor du cadre central (ne dépend pas de l'écran). */
 export function buildScene(parkKey: string, land: Land, seen: number, hasExam: boolean) {
   const done = Math.min(seen, getPark(parkKey, seen).parts.reduce((a, b) => a + b, 0));
-  const { parts } = getPark(parkKey, seen);
+  const { parts, titres } = getPark(parkKey, seen);
   // Graine tirée de la clé entière : deux cours différents n'ont jamais le même décor.
   const rand = mulberry32(hash(parkKey) ^ 0x5bd1e995);
   const phase = rand() * Math.PI * 2;
@@ -121,15 +146,17 @@ export function buildScene(parkKey: string, land: Land, seen: number, hasExam: b
   // Distances depuis le bas : leçons et rivières.
   const lessonD: number[] = [];
   const riverD: number[] = [];
+  const panneauD: number[] = [];
   let d = BOTTOM_PAD;
   parts.forEach((count, p) => {
+    if (titres) panneauD.push(d - PANNEAU_BAS);
     for (let k = 0; k < count; k++) {
       lessonD.push(d);
       if (k < count - 1) d += SPACING;
     }
     if (p < parts.length - 1) {
       riverD.push(d + RIVER_GAP_BELOW);
-      d += RIVER_GAP_BELOW + RIVER_GAP_ABOVE;
+      d += RIVER_GAP_BELOW + RIVER_GAP_ABOVE + (titres ? PANNEAU_GAP : 0);
     }
   });
   const examD = hasExam ? d + EXAM_GAP : null;
@@ -172,6 +199,7 @@ export function buildScene(parkKey: string, land: Land, seen: number, hasExam: b
   const grand = examD === null ? null : { x: round(pathX(examD)), y: round(toY(examD)) };
 
   // Arbres et buissons, à l'écart du sentier, des réverbères et des rivières.
+  const panneaux = panneauD.map((dist) => round(toY(dist)));
   const decor: Sprite[] = [];
   const tries = Math.round(height / 9);
   for (let t = 0; t < tries; t++) {
@@ -182,9 +210,14 @@ export function buildScene(parkKey: string, land: Land, seen: number, hasExam: b
     if (riverYs.some((ry) => Math.abs(y - ry) < 70)) continue;
     if (lamps.some((l) => Math.abs(l.x - x) < 34 && Math.abs(l.y - y) < 40)) continue;
     if (grand && Math.abs(grand.x - x) < 70 && y < grand.y + 30 && y > grand.y - 140) continue;
+    // Un arbre planté juste devant un panneau en cacherait le titre.
+    if (panneaux.some((py) => y > py - 30 && y < py + 120 && x > 20 && x < 380)) continue;
     if (decor.some((o) => Math.abs(o.y - y) < 26 && Math.abs(o.x - x) < 44)) continue;
     decor.push({ x, y, node: decorItem(`c${t}`, x, y, rand, land) });
   }
 
-  return { height, path, lamps, rivers, riverYs, decor, seen: done, grand };
+  // À part du décor : la vignette d'une leçon ne les montre pas (ils y seraient coupés).
+  const signs: Sprite[] = panneaux.map((y, i) => ({ x: 200, y, node: <Panneau key={`p${i}`} y={y} titre={titres![i]} /> }));
+
+  return { height, path, lamps, rivers, riverYs, decor, panneaux: signs, seen: done, grand };
 }

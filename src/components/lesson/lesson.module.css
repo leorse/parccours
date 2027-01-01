@@ -1676,7 +1676,7 @@
 .numExp {
 	width: 2.8em;
 	font-size: 0.75em;
-	vertical-align: super;
+	vertical-align: 15px;
 }
 
 .anatomie {

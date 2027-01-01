@@ -1,0 +1,314 @@
+.page {
+	min-height: 100dvh;
+	padding: 16px;
+	background: #f4f2ec;
+	color: #1d2a4a;
+	font-family: var(--font-nunito), system-ui, sans-serif;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.tete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 12px 20px;
+	margin-bottom: 16px;
+}
+
+.tete h1 {
+	width: 100%;
+	font-size: 22px;
+	font-weight: 800;
+}
+
+.onglets {
+	display: flex;
+	gap: 6px;
+}
+
+.onglets button,
+.bouton,
+.principal {
+	min-height: 40px;
+	padding: 6px 14px;
+	border: 2px solid #14102a;
+	border-radius: 10px;
+	background: #fff;
+	color: #1d2a4a;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.onglets button[aria-pressed="true"],
+.principal {
+	background: #1d2a4a;
+	color: #fff;
+}
+
+.bouton:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.filtres {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	min-width: 0;
+}
+
+.filtres label {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	font-size: 13px;
+}
+
+.filtres select {
+	min-height: 40px;
+	max-width: min(360px, 88vw);
+	padding: 4px 8px;
+	border: 2px solid #14102a;
+	border-radius: 10px;
+	background: #fff;
+	color: #1d2a4a;
+	font-size: 16px;
+}
+
+.colonnes {
+	display: grid;
+	grid-template-columns: 340px minmax(0, 1fr);
+	gap: 20px;
+	align-items: start;
+}
+
+.liste {
+	position: sticky;
+	top: 12px;
+	max-height: calc(100dvh - 24px);
+	overflow-y: auto;
+	padding-right: 4px;
+}
+
+.liste h2 {
+	margin: 14px 0 6px;
+	font-size: 14px;
+	font-weight: 800;
+}
+
+.liste section:first-child h2 {
+	margin-top: 0;
+}
+
+.liste button {
+	display: flex;
+	width: 100%;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 4px;
+	padding: 8px 10px;
+	border: 1px solid #cfc9b8;
+	border-radius: 8px;
+	background: #fff;
+	text-align: left;
+	cursor: pointer;
+}
+
+.liste button[aria-current="true"] {
+	border-color: #14102a;
+	background: #ffe98f;
+}
+
+.liste small {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	color: #4a5368;
+}
+
+.badgeIA {
+	display: inline-block;
+	padding: 0 6px;
+	border-radius: 6px;
+	background: #5b3fa8;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 800;
+}
+
+.detail {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 760px;
+	min-width: 0;
+	overflow: visible;
+	scroll-margin-top: 12px;
+}
+
+.retour {
+	display: none;
+	align-self: flex-start;
+}
+
+.passer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.titre {
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.note {
+	max-width: 760px;
+	color: #4a5368;
+	font-size: 14px;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.carte {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid #cfc9b8;
+	border-radius: 12px;
+	background: #fff;
+	overflow-wrap: anywhere;
+}
+
+.carteTete {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	color: #4a5368;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.carteTete button {
+	flex: none;
+}
+
+.listeIA {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 820px;
+}
+
+.question {
+	font-size: 17px;
+	font-weight: 800;
+}
+
+.nom {
+	color: #5b3fa8;
+	font-weight: 800;
+}
+
+.nom::after {
+	content: " :";
+}
+
+.encart {
+	padding: 10px;
+	border-radius: 8px;
+	background: #f4f2ec;
+}
+
+.options {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.juste {
+	color: #2c6b55;
+}
+
+.trou {
+	padding: 0 6px;
+	border-radius: 6px;
+	background: #d7efe6;
+	color: #2c6b55;
+	font-weight: 800;
+}
+
+.dessin {
+	max-width: 400px;
+}
+
+.ia {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.ia h4 {
+	margin-top: 4px;
+	color: #5b3fa8;
+	font-size: 14px;
+	font-weight: 800;
+}
+
+.carte ol {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-left: 22px;
+	list-style: decimal;
+}
+
+.ia code {
+	font-size: 12px;
+}
+
+.vide {
+	padding: 40px 0;
+	color: #4a5368;
+}
+
+@media (max-width: 860px) {
+	.colonnes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.liste {
+		position: static;
+		max-height: none;
+	}
+
+	/* Sur téléphone : la liste, ou le détail. */
+	.colonnes[data-detail="true"] .liste,
+	.vide {
+		display: none;
+	}
+
+	.retour {
+		display: block;
+	}
+}
+
+.resume {
+	padding: 6px 0;
+	cursor: pointer;
+}
+
+details .encart {
+	margin-top: 8px;
+}

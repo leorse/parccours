@@ -18,7 +18,6 @@ const guerreMondiale: Lecon = {
       k: "dialogue",
       interactif: false,
       titre: "Le monument aux morts",
-      invitation: "Gribouille s'est arrêtée devant un monument, et Pio connaît son histoire… Touche « Lire l'histoire ».",
       repliques: [
         { qui: "gribouille", texte: "Pio, tu passes ici tous les jours avec ton courrier. C'est quoi, ce monument ?" },
         { qui: "prof", texte: "C'est le monument aux morts du village." },

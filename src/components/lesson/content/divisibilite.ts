@@ -16,7 +16,6 @@ const histoireNoisette: Lecon = {
       k: "dialogue",
       interactif: false,
       titre: "Les noisettes de Noisette",
-      invitation: "Gribouille arrive chez Noisette, et se pose déjà plein de questions… Touche « Lire l'histoire ».",
       repliques: [
         { qui: "gribouille", texte: "Oh là là, Noisette ! C'est quoi, ce gros tas de noisettes ?" },
         { qui: "prof", texte: "Mes provisions pour l'hiver : 36 noisettes ! Je les range dans des boîtes, avec autant de noisettes dans chaque boîte." },
@@ -165,7 +164,6 @@ const exercicesDiviseurs: Lecon = {
       k: "dialogue",
       interactif: true,
       titre: "Aide Gribouille",
-      invitation: "Noisette pose une question à Gribouille, qui va avoir besoin de toi !",
       repliques: [
         { qui: "prof", texte: "J'ai maintenant 24 noisettes. À toi, Gribouille : trouve-moi les diviseurs de 24, deux par deux !" },
         { qui: "gribouille", texte: "Je commence : 1 × 24 et 2 × 12 !", humeur: "contente" },
